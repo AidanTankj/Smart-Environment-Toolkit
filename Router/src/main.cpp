@@ -1,10 +1,9 @@
 #include <Arduino.h>
-
 #include <WiFi.h>
 
 String status = "Connected";
 
-const char *ap_ssid = "PicoW-APX";    //Access Point SSID
+const char *ap_ssid = "PicoW-R";    //Access Point SSID
 const char *ap_password= "123456789"; //Access Point Password
 
 uint8_t max_connections=1;//Maximum Connection Limit for AP
@@ -23,7 +22,8 @@ WiFiServer server(5263);
 void setup() {
   //Start the serial communication channel
   Serial.begin(115200);
-  while (!Serial); // Wait untill serial is available
+  // Do not wait for serial port to open, will not work if not connected to a computer
+  // while (!Serial); // Wait untill serial is available
   Serial.println();
  
   WiFi.mode(WIFI_AP);
@@ -51,6 +51,9 @@ void setup() {
   Serial.println("Base Station Started");
   Serial.println();
   Serial.println();
+  // Inbuilt LED on when the "router" is started.
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, HIGH);
 }
 
 void loop(){
