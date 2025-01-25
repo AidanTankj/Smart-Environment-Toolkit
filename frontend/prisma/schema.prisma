@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -17,7 +17,7 @@ model Task {
 }
 
 model Staff {
-  staffId        String   @id @default(cuid())
+  staffId   String   @id @default(cuid())
   name      String
   surname   String
   createdAt DateTime @default(now())
@@ -25,10 +25,18 @@ model Staff {
 }
 
 model Passenger {
-  passengerId        String   @id @default(cuid())
-  name      String
-  surname   String
+  passengerId  String   @id @default(cuid())
+  name         String
+  surname      String
   flightNumber String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Luggage {
+  luggageId   String   @id @default(cuid())
+  passengerId String
+  weight      Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
