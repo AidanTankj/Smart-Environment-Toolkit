@@ -16,6 +16,10 @@ model Staff {
   updatedAt DateTime @updatedAt
 }
 
+model Picos {
+  picoId String @id @default(cuid())
+}
+
 model Passenger {
   passengerId  String   @id @default(cuid())
   name         String
