@@ -23,3 +23,12 @@ model Staff {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Passenger {
+  passengerId        String   @id @default(cuid())
+  name      String
+  surname   String
+  flightNumber String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
