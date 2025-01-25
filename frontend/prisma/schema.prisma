@@ -8,7 +8,7 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-model Staff {
+model Staffs {
   staffId   String   @id @default(cuid())
   name      String
   surname   String
@@ -20,7 +20,7 @@ model Picos {
   picoId String @id @default(cuid())
 }
 
-model Passenger {
+model Passengers {
   passengerId  String   @id @default(cuid())
   name         String
   surname      String
@@ -29,7 +29,7 @@ model Passenger {
   updatedAt    DateTime @updatedAt
 }
 
-model Luggage {
+model Luggages {
   luggageId   String   @id @default(cuid())
   passengerId String
   weight      Int
