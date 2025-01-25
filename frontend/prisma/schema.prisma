@@ -14,10 +14,17 @@ model Staffs {
   surname   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  picoId String @unique
+  // connect to Picos
+  pico   Picos? @relation(fields: [picoId], references: [picoId])
 }
 
 model Picos {
-  picoId String @id @default(cuid())
+  picoId     String      @id @default(cuid())
+  Staffs     Staffs?
+  Passengers Passengers?
+  Luggages   Luggages?
 }
 
 model Passengers {
@@ -27,6 +34,9 @@ model Passengers {
   flightNumber String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  picoId String @unique
+  pico   Picos? @relation(fields: [picoId], references: [picoId])
 }
 
 model Luggages {
@@ -35,4 +45,7 @@ model Luggages {
   weight      Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  picoId String @unique
+  pico   Picos? @relation(fields: [picoId], references: [picoId])
 }
