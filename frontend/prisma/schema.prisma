@@ -49,3 +49,12 @@ model Luggages {
   picoId String @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
 }
+
+model Temperatures {
+  temperatureId String   @id @default(cuid())
+  value         Float
+  createdAt     DateTime @default(now())
+  zone          String
+
+  // TODO: do we need the id of the pico?
+}
