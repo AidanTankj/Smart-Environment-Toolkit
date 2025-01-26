@@ -15,9 +15,9 @@ model Staffs {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  picoId String @unique
-  // connect to Picos
-  pico   Picos? @relation(fields: [picoId], references: [picoId])
+  // Make picoId optional
+  picoId String? @unique
+  pico   Picos?  @relation(fields: [picoId], references: [picoId])
 }
 
 model Picos {
