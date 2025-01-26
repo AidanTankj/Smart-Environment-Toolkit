@@ -14,6 +14,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const { username, password } = body;
 
     // Validate input
+    console.log("Validating username and password");
     if (!username || !password) {
       return NextResponse.json(
         { error: "Username and password are required" },
@@ -22,6 +23,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     // Check if the username already exists
+    console.log("Checking if the username already exists");
     const existingStaff = await prisma.staffs.findUnique({
       where: { username },
     });
@@ -34,12 +36,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     // Encrypt the password using sha256
+    console.log("Encrypting the password");
     const encryptedPassword = crypto
       .createHash("sha256")
       .update(password)
       .digest("hex");
 
     // Check if the password already exists
+    console.log("Checking if the password already exists");
     const existingPassword = await prisma.staffs.findUnique({
       where: { password: encryptedPassword },
     });
@@ -52,6 +56,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     // Save the username and encrypted password to the database
+    console.log("Saving the username and encrypted password to the database");
     const newStaff = await prisma.staffs.create({
       data: {
         username,
@@ -60,6 +65,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     });
 
     // Return 200 OK response if successful and the new staff data
+    console.log(
+      "Returning 200 OK response if successful and the new staff data",
+    );
     return NextResponse.json(
       {
         message: "Staff created successfully",
