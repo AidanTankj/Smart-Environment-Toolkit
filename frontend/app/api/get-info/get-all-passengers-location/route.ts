@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -19,12 +18,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // Get the staff details
-    console.log("Getting all staff details");
-    const allStaffsLocations = await prisma.staffs.findMany({
+    // Get the passengeers details
+    console.log("Getting all passengers details");
+    const allPassengersLocations = await prisma.passengers.findMany({
       where: { picoId: { not: null } },
       select: {
-        staffId: true,
+        passengerId: true,
         picoId: true,
         xLocation: true,
         yLocation: true,
@@ -34,13 +33,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Return the token and user details
     const response = NextResponse.json(
       {
-        message: "All staff locations",
-        allStaffsLocations,
+        message: "All passengers locations",
+        allPassengersLocations,
       },
       { status: 200 },
     );
 
-    console.log("Returning all staff locations");
+    console.log("Returning all passengers locations");
     return response;
   } catch (error: unknown) {
     // Safely handle the error by checking its type
