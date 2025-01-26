@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import crypto from "crypto";
-import jwt from "jsonwebtoken";
-
-const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-very-long";
 
 // Define the API handler
 export async function GET(req: NextRequest): Promise<NextResponse> {
@@ -24,31 +20,26 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     // Get the staff details
     console.log("Getting all staff details");
-    const allStaffs = await prisma.staffs.findMany({
+    const allStaffsLocations = await prisma.staffs.findMany({
       where: { picoId: { not: null } },
+      select: {
+        staffId: true,
+        picoId: true,
+        xLocation: true,
+        yLocation: true,
+      },
     });
 
     // Return the token and user details
     const response = NextResponse.json(
       {
-        message: "Login successful",
-        token, // Return the JWT token
-        staff: {
-          id: existingStaff.staffId,
-          username: existingStaff.username,
-        },
+        message: "All staff locations",
+        allStaffsLocations,
       },
       { status: 200 },
     );
 
-    // Set the JWT token as a cookie
-    response.cookies.set("jwt", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60, // 1 hour
-    });
-
+    console.log("Returning all staff locations");
     return response;
   } catch (error: unknown) {
     // Safely handle the error by checking its type
