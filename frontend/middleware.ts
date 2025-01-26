@@ -12,20 +12,27 @@ export async function middleware(req: NextRequest) {
 
   // Check if the current path is a protected route
   if (protectedPaths.some((path) => req.nextUrl.pathname.startsWith(path))) {
-    // Get the token from the Authorization header
-    const token = req.headers.get("Authorization")?.replace("Bearer ", "");
+    // Get the token from cookies
+    const token = req.cookies.get("jwt")?.value;
 
     if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized: No token provided" },
+        { status: 401 },
+      );
     }
 
     try {
       // Verify the token
-      jwt.verify(token, SECRET_KEY);
+      const decoded = jwt.verify(token, SECRET_KEY);
+
+      // Pass the user info in headers
+      req.headers.set("user", JSON.stringify(decoded));
+
       return NextResponse.next(); // Allow access if the token is valid
     } catch (error) {
       return NextResponse.json(
-        { error: "Invalid or expired token" },
+        { error: "Forbidden: Invalid or expired token" },
         { status: 403 },
       );
     }
