@@ -87,7 +87,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     response.cookies.set("jwt", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      path: "/",
+      sameSite: process.env.NODE_ENV === "production" ? "strict" : "lax", // Allow flexibility in development
+      path: "/", // available on all routes
       maxAge: 60 * 60, // 1 hour
     });
 
