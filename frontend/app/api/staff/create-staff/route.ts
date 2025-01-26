@@ -21,11 +21,35 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
+    // Check if the username already exists
+    const existingStaff = await prisma.staffs.findUnique({
+      where: { username },
+    });
+
+    if (existingStaff) {
+      return NextResponse.json(
+        { error: "Username already exists. Find another one!" },
+        { status: 400 },
+      );
+    }
+
     // Encrypt the password using sha256
     const encryptedPassword = crypto
       .createHash("sha256")
       .update(password)
       .digest("hex");
+
+    // Check if the password already exists
+    const existingPassword = await prisma.staffs.findUnique({
+      where: { password: encryptedPassword },
+    });
+
+    if (existingPassword) {
+      return NextResponse.json(
+        { error: "Someone already has this password. Be careful!" },
+        { status: 400 },
+      );
+    }
 
     // Save the username and encrypted password to the database
     const newStaff = await prisma.staffs.create({
@@ -34,8 +58,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         password: encryptedPassword,
       },
     });
-
-    console.log("New staff created:", newStaff);
 
     // Return 200 OK response if successful and the new staff data
     return NextResponse.json(
