@@ -23,7 +23,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     // Get the staff details
-    const staff = await prisma.staffs.findMany({
+    console.log("Getting all staff details");
+    const allStaffs = await prisma.staffs.findMany({
       where: { picoId: { not: null } },
     });
 
