@@ -3,11 +3,44 @@ import express, { Request, Response } from 'express';
 //import { supabase } from './axiosInstance';
 import { QueryResult, QueryData, QueryError } from '@supabase/supabase-js'
 import {supabase} from './db';
+import mqtt from 'mqtt';
+
+// MQTT broker details
+const brokerUrl = 'mqtt://172.20.10.5'; // Use your laptop's local IP if needed
+const temperatureTopic = 'temperature/#';
+const locationTopic = 'location/#';
+
+// Connect to the MQTT broker
+const client = mqtt.connect(brokerUrl);
+
+client.on('connect', () => {
+    console.log('Connected to MQTT broker');
+    
+    // Subscribe to topics
+    client.subscribe(temperatureTopic, (err) => {
+        if (!err) console.log(`Subscribed to ${temperatureTopic}`);
+    });
+    client.subscribe(locationTopic, (err) => {
+        if (!err) console.log(`Subscribed to ${locationTopic}`);
+    });
+});
+
+client.on('message', (topic, message) => {
+    const data = JSON.parse(message.toString());
+    console.log(`Received data from ${topic}:`, data);
+
+    if (topic.startsWith('temperature/')) {
+        console.log(`Temperature from ${topic}: ${data.value}`);
+    } else if (topic.startsWith('location/')) {
+        console.log(`Location from ${topic}: ${data.position}`);
+    }
+});
+
+console.log('MQTT backend running...');
 
 async function insertPico(Id: string) {
 
   try {
-    //const response = await supabaseAxios.post('/picos', newData);
     const response = await supabase.from('/Picos').insert({ picoId: Id })
 
     console.log('Inserted data:', response);
@@ -69,8 +102,6 @@ async function insertTemperature(temperatureId: string, createdAt: Date, zone: n
 
 
 let date: Date = new Date(2018, 0O5, 0O5, 17, 23, 42, 11);  
-console.log("Date = " + date); //Date = Tue Jun 05 2018 17:23:42 GMT+0530 (IST)  
-
 async function insertVisitor(visitorId: string, createdAt: Date, updatedAt: Date, picoId: number) {
 
   try {
