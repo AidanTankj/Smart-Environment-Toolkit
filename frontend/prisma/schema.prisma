@@ -50,6 +50,8 @@ model Luggages {
   weight      Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  xLocation  Float    @default(0)
+  yLocation  Float    @default(0)
 
   picoId String @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
