@@ -2,6 +2,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum Role {
+  normal
+  super
+}
+
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
@@ -12,10 +17,11 @@ model Staffs {
   staffId   String   @id @default(cuid())
   username  String   @unique
   password  String   @unique
+  role      Role     @default(normal)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  xLocation Float   @default(0)
-  yLocation Float   @default(0)
+  xLocation Float    @default(0)
+  yLocation Float    @default(0)
 
   // Make picoId optional
   picoId String? @unique
@@ -37,6 +43,8 @@ model Passengers {
   flightNumber String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  xLocation    Float    @default(0)
+  yLocation    Float    @default(0)
 
   picoId String @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
@@ -48,6 +56,8 @@ model Luggages {
   weight      Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  xLocation   Float    @default(0)
+  yLocation   Float    @default(0)
 
   picoId String @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
@@ -55,7 +65,9 @@ model Luggages {
 
 model Temperatures {
   temperatureId String   @id @default(cuid())
-  value         Float
+  temp          Float
+  humidity      Float
+  pressure      Float
   createdAt     DateTime @default(now())
   zone          String
 

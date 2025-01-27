@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
+import { generateSecurePassword } from "@/lib/secure-password";
 
 // Define the API handler
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -11,13 +12,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     // Get the request body
     const body = await req.json();
-    const { username, password } = body;
+    const { username } = body;
 
     // Validate input
-    console.log("Validating username and password");
-    if (!username || !password) {
+    console.log("Validating username");
+    if (!username) {
       return NextResponse.json(
-        { error: "Username and password are required" },
+        { error: "Username is required" },
         { status: 400 },
       );
     }
@@ -34,6 +35,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         { status: 400 },
       );
     }
+
+    // Generate a secure password for the staff member
+    console.log("Generating a secure password");
+    const password = generateSecurePassword();
+    // This password will be sent to the frontend to the superstaff can give it to the staff member
 
     // Encrypt the password using sha256
     console.log("Encrypting the password");
@@ -74,6 +80,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         staff: {
           id: newStaff.id,
           username: newStaff.username,
+          // We want to show the created password in the frontend
+          password,
         },
       },
       { status: 201 },

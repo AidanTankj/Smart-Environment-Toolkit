@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -9,7 +8,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    // Confirm that the user is logged in
+    // Confirm that the staff is logged in
     const user = JSON.parse(req.headers.get("user") || "{}");
 
     if (!user) {
@@ -19,28 +18,24 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // Get the staff details
-    console.log("Getting all staff details");
-    const allStaffsLocations = await prisma.staffs.findMany({
-      where: { picoId: { not: null } },
-      select: {
-        staffId: true,
-        picoId: true,
-        xLocation: true,
-        yLocation: true,
-      },
-    });
+    // Fetch the latest temperature, humidity, and pressure values for each zone
+    console.log("Getting latest temperature details");
+    const values = await prisma.$queryRawUnsafe(`
+    SELECT DISTINCT ON (zone) zone, temp, humidity, pressure, createdAt
+    FROM "Temperatures"
+    ORDER BY zone ASC, createdAt DESC
+  `);
 
-    // Return the token and user details
+    // Return the latest values
     const response = NextResponse.json(
       {
-        message: "All staff locations",
-        allStaffsLocations,
+        message: "Latest temperature details",
+        values,
       },
       { status: 200 },
     );
 
-    console.log("Returning all staff locations");
+    console.log("Returning latest temperature details");
     return response;
   } catch (error: unknown) {
     // Safely handle the error by checking its type
