@@ -1,21 +1,84 @@
 import express, { Request, Response } from 'express';
-import bodyParser from 'body-parser';
-import cors from 'cors';
+//import { SerialPort } from 'serialport';
+//import { supabase } from './axiosInstance';
+import { QueryResult, QueryData, QueryError } from '@supabase/supabase-js'
+import {supabase} from './db';
 
-const app = express();
-const PORT = 5000;
+async function insertPico(Id: string) {
 
-// Middleware ?
-app.use(bodyParser.json());
-app.use(cors());
+  try {
+    //const response = await supabaseAxios.post('/picos', newData);
+    const response = await supabase.from('/Picos').insert({ picoId: Id })
 
-// Endpoint to receive temperature and later location 
-app.post('/api/upload-data', (req: Request, res: Response) => {
-    const { device_id, temperature, location, timestamp } = req.body;
+    console.log('Inserted data:', response);
+  } catch (error) {
+    console.error('Error inserting data:', error);
+  }
+}
 
-    console.log('Data received:', { device_id, temperature, location, timestamp });
-});
+insertPico("fsfds");
 
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+async function insertLuggage(luggageId: string, passengerId: number, weight: number,  createdAt: Date, updatedAt: Date, picoId: number, xLocation: number, yLocation:number) {
+
+  try {
+    const response = await supabase.from('/Luggages').insert({ luggageId: luggageId, passengerId:  passengerId, weight: weight, createdAt: createdAt, updatedAt: updatedAt, picoId: picoId, xLocation: xLocation, yLocation: yLocation})
+
+    console.log('Inserted data:', response);
+  } catch (error) {
+    console.error('Error inserting data:', error);
+  }
+}
+
+//Convert to date 
+const createdAt = new Date(1990, 4, 7);
+const updatedAt = new Date(1990, 4, 8);
+
+insertLuggage("dsds",3,4,createdAt,updatedAt,11,9,5);
+
+async function insertPassanger(passengerId: string, name: string, surname: string, flightNumber:string, createdAt:Date, updatedAt: Date, picoId: string, xLocation: number, yLocation: number) {
+  try {
+    const response = await supabase.from('/Passengers').insert({ passengerId: passengerId, name: name, surname: surname, flightNumber: flightNumber, createdAt: createdAt, updatedAt: updatedAt, picoId: picoId, xLocation: xLocation, yLocation:yLocation})
+
+    console.log('Inserted data:', response);
+  } catch (error) {
+    console.error('Error inserting data:', error);
+  }
+}
+
+async function insertStaff(staffId: string, createdAt: Date, updatedAt: Date, picoId: string, password: string, username: string, xLocation: number, yLocation:number, role: string) {
+
+  try {
+    const response = await supabase.from('/Staffs').insert({ staffId: staffId, createdAt: createdAt, updatedAt: updatedAt, picoId: picoId, password:password, username: username, xLocation: xLocation, yLocation: yLocation, role: role})
+
+    console.log('Inserted data:', response);
+  } catch (error) {
+    console.error('Error inserting data:', error);
+  }
+}
+
+async function insertTemperature(temperatureId: string, createdAt: Date, zone: number, humidity: number, pressure: number, temp: number) {
+
+  try {
+    const response = await supabase.from('/Temperatures').insert({ temperatureId: temperatureId, createdAt: createdAt, zone: zone, humidity: humidity, pressure: pressure, temp: temp})
+
+    console.log('Inserted data:', response);
+  } catch (error) {
+    console.error('Error inserting data:', error);
+  }
+}
+
+
+let date: Date = new Date(2018, 0O5, 0O5, 17, 23, 42, 11);  
+console.log("Date = " + date); //Date = Tue Jun 05 2018 17:23:42 GMT+0530 (IST)  
+
+async function insertVisitor(visitorId: string, createdAt: Date, updatedAt: Date, picoId: number) {
+
+  try {
+    const response = await supabase.from('/Visitors').insert({ visitorId: visitorId, createdAt: createdAt, updatedAt: updatedAt, picoId: picoId })
+
+    console.log('Inserted data:', response);
+  } catch (error) {
+    console.error('Error inserting data:', error);
+  }
+}
+
