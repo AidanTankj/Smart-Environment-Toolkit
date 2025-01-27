@@ -1,32 +1,47 @@
 import Image from "next/image";
-import { ProfileForm } from "@/components/ui/form";
+import { ProfileForm, ProfileForm2, ProfileForm3 } from "@/components/ui/form";
 import logo from "@/components/Aiport Logo2.svg";
 import Link from "next/link";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import HeaderFade from "@/components/ui/header-fade";
 
 export default function Home() {
   return (
-    <div className="bg-[url('@/components/bg2.jpg')] bg-[size:35%] grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-14 sm:p-11 font-[family-name:var(--font-geist-sans)]">
-      <header className="fixed top-0 left-0 w-full flex items-center justify-between px-8 py-2">
-        <div className="flex items-center">
-          <Image src={logo} alt="Logo" width={250} height={42} />
-        </div>
-
-        <Link href="/staffLogin">
-          <button className="mt-2 px-4 py-2 bg-black bg-opacity-50 text-white rounded-md hover:bg-black hover:bg-opacity-65">
-            Staff Login
-
-          </button>
-        </Link>
-      </header>
-
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
+    <div className="bg-[url('@/components/bg2.jpg')] bg-[size:35%] grid grid-rows-[20px_1fr_20px] justify-items-center min-h-screen p-8 pt-11 font-[family-name:var(--font-geist-sans)]">
+      <HeaderFade buttonText="Staff Login" buttonLink="/staffLogin"/>
+      <main className="w-full flex flex-col gap-8 row-start-2 items-center py-7">
         <div>
-          <h1 className="translate-x-[-5px] text-5xl font-bold text-white">
+          <h1 className="translate-x-[-5px] text-6xl font-bold text-white">
             Welcome
           </h1>
         </div>
-        <div className="w-full sm:w-64 max-w-md">
-          <ProfileForm />
+        <div className="w-full sm:w-70 max-w-md gap-6">
+          <Tabs defaultValue="passenger">
+            <TabsList>
+              <TabsTrigger value="passenger">Passenger</TabsTrigger>
+              <TabsTrigger value="staff">Staff</TabsTrigger>
+              <TabsTrigger value="luggage">Luggage</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="passenger" className="text-black bg-white bg-opacity-95 p-10 rounded-lg">
+              <h2 className="text-2xl font-bold">Passenger</h2>
+              <p>Pico registration for passengers.</p>
+              <ProfileForm />
+            </TabsContent>
+
+            <TabsContent value="staff" className="text-black bg-white bg-opacity-95 p-10 rounded-lg">
+              <h2 className="text-2xl font-bold">Staff</h2>
+              <p>Pico registration for staff members.</p>
+              <ProfileForm2 />
+            </TabsContent>
+
+            <TabsContent value="luggage" className="text-black bg-white bg-opacity-95 p-10 rounded-lg">
+              <h2 className="text-2xl font-bold">Luggage</h2>
+              <p>Pico registration for luggage.</p>
+              <ProfileForm3 />
+            </TabsContent>
+          </Tabs>
+
         </div>
 
       </main>

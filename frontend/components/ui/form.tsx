@@ -12,7 +12,7 @@ import {
   useFormContext,
 } from "react-hook-form"
 import { Button } from "@/components/ui/button"
-
+import { useRouter } from "next/navigation"
 import { Input } from "@/components/ui/input"
 
 import { cn } from "@/lib/utils"
@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
+import Link from "next/link"
 
  
 const formSchema = z.object({
@@ -28,21 +29,24 @@ const formSchema = z.object({
     .min(1, {
     message: "ID must be a number between 1 - 999",
   })
-  .max(999, {
+    .max(999, {
     message: "ID must be a number between 1 - 999",
   }),
-  fName: z
-    .string().min(2, {
-    message: "First name must be at least 2 characters.",
-  }),
-  lName: z
-    .string().min(2, {
-    message: "Last name must be at least 2 characters.",
-  }),
-  flightNo: z
+  passportNo: z
     .string()
-    .min(6, {
-      message: "Flight number must be atleast 6 characters.",
+    .regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
+      message: "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
+  }),
+})
+
+const formSchema2 = z.object({
+  picoId: z
+    .number()
+    .min(1, {
+    message: "ID must be a number between 1 - 999",
+  })
+    .max(999, {
+    message: "ID must be a number between 1 - 999",
   }),
   staffId: z
     .number()
@@ -51,7 +55,45 @@ const formSchema = z.object({
   }),
 })
 
+const formSchema3 = z.object({
+  picoId: z
+    .number()
+    .min(1, {
+    message: "ID must be a number between 1 - 999",
+  })
+    .max(999, {
+    message: "ID must be a number between 1 - 999",
+  }),
+  luggagepicoId: z
+    .number()
+    .min(1, {
+    message: "ID must be a number between 1 - 999",
+  })
+    .max(999, {
+    message: "ID must be a number between 1 - 999",
+  }),
+  passportNo: z
+    .string()
+    .regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
+      message: "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
+  }),
+})
 
+const formSchema4 = z.object({
+  password: z
+  .string()
+  .min(8, {
+    message: "Password must be at least 8 characters long",
+  })
+  .max(128, {
+    message: "Password must not exceed 128 characters",
+  }),
+  staffId: z
+    .number()
+    .min(1, {
+      message: "ID must be a number between 1 - 999",
+  }),
+})
 
 const Form = FormProvider
 
@@ -209,9 +251,7 @@ export function ProfileForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       picoId: undefined,
-      fName: "",
-      lName: "",
-      flightNo: "",
+      passportNo: "",
     },
   })
  
@@ -224,7 +264,7 @@ export function ProfileForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 text-gray-300">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4 text-gray-800">
         <FormField
           control={form.control}
           name="picoId"
@@ -236,6 +276,8 @@ export function ProfileForm() {
                   type="number"
                   placeholder="Enter your Pico ID"
                   {...field}
+                  value={field.value || ""}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -246,44 +288,12 @@ export function ProfileForm() {
 
         <FormField
           control={form.control}
-          name="fName"
+          name="passportNo"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>First Name</FormLabel>
+              <FormLabel>Passport Number</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your first name" {...field} 
-                  className="bg-white bg-opacity-90 text-black"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="lName"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Last Name</FormLabel>
-              <FormControl>
-                <Input placeholder="Enter your last name" {...field} 
-                  className="bg-white bg-opacity-90 text-black"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="flightNo"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Flight Number</FormLabel>
-              <FormControl>
-                <Input placeholder="Enter your flight number" {...field} 
+                <Input placeholder="Enter your Passport Number" {...field} 
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -299,22 +309,22 @@ export function ProfileForm() {
 }
 
 export function ProfileForm2() {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof formSchema2>>({
+    resolver: zodResolver(formSchema2),
     defaultValues: {
       picoId: undefined,
       staffId: undefined,
     },
   })
  
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.infer<typeof formSchema2>) {
 
     console.log(values)
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 text-gray-300">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4 text-gray-800">
         <FormField
           control={form.control}
           name="picoId"
@@ -326,6 +336,8 @@ export function ProfileForm2() {
                   type="number"
                   placeholder="Enter your Pico ID"
                   {...field}
+                  value={field.value || ""}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -341,7 +353,11 @@ export function ProfileForm2() {
             <FormItem>
               <FormLabel>Staff ID</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your staff ID" {...field} 
+                <Input 
+                  type="number"
+                  placeholder="Enter your Staff ID" {...field} 
+                  value={field.value || ""}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -356,6 +372,153 @@ export function ProfileForm2() {
   );
 }
 
+export function ProfileForm3() {
+  const form = useForm<z.infer<typeof formSchema3>>({
+    resolver: zodResolver(formSchema3),
+    defaultValues: {
+      picoId: undefined,
+      luggagepicoId: undefined,
+      passportNo: "",
+    },
+  })
+ 
+  function onSubmit(values: z.infer<typeof formSchema3>) {
+
+    console.log(values)
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4 text-gray-800">
+        <FormField
+          control={form.control}
+          name="picoId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Pico ID</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  placeholder="Enter your Pico ID"
+                  {...field}
+                  value={field.value || ""}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="luggagepicoId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Luggage Pico ID</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  placeholder="Enter your Luggage Pico ID"
+                  {...field}
+                  value={field.value || ""}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />    
+        <FormField
+          control={form.control}
+          name="passportNo"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Passport Number</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter your Passport Number" {...field} 
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
+      </form>
+    </Form>
+  );
+}
+
+export function ProfileForm4() {
+  const router = useRouter();
+
+  const form = useForm<z.infer<typeof formSchema4>>({
+    resolver: zodResolver(formSchema4),
+    defaultValues: {
+      staffId: undefined,
+      password: "",
+    },
+  })
+  
+  function onSubmit(values: z.infer<typeof formSchema4>) {
+    //Submit button function
+    
+    router.push("/dashboard"); 
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4 text-gray-800">
+        <FormField
+          control={form.control}
+          name="staffId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Staff ID</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  placeholder="Enter your Staff ID"
+                  {...field}
+                  value={field.value || ""}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Password</FormLabel>
+              <FormControl>
+                <Input
+                  type="password" 
+                  placeholder="Enter your password" 
+                  {...field} 
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
+
+        
+      </form>
+    </Form>
+  );
+}
 
 export {
   useFormField,
