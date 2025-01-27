@@ -59,7 +59,9 @@ model Luggages {
 
 model Temperatures {
   temperatureId String   @id @default(cuid())
-  value         Float
+  temp          Float
+  humidity      Float
+  pressure      Float
   createdAt     DateTime @default(now())
   zone          String
 
