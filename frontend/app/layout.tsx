@@ -7,6 +7,9 @@ import { AppSidebar } from "@/components/app-sidebar"
 import Sidebar from "@/components/ui/sidebar1";
 import HeaderFade from "@/components/ui/header-fade";
 import React from "react";
+import type { AppProps } from "next/app";
+import { usePathname } from "next/navigation";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,14 +21,31 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode;}) {
+  const pathname = usePathname(); // Get the current route
+  const isRootPage = pathname === "/"; // Check if it's the root page
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
-  return (
-    
+
+  if (isRootPage) {
+    return (
+      <html lang="en">
+        <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}> 
+          <div className="flex h-screen">               
+            <header>
+              <div className="flex-1">
+                <HeaderFade isSidebarOpen={false} noSidebar={"w-full"}/>
+              </div>
+            </header>
+            <main className="flex-1 bg-gray-100">
+              {children}
+            </main>
+          </div>
+       </body>
+      </html>
+    );
+  }
+
+  return (  
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}> 
         <div className="flex h-screen">
@@ -37,7 +57,7 @@ export default function RootLayout({
           }`}>                 
             <header>
               <div className="flex-1">
-                <HeaderFade isSidebarOpen={isSidebarOpen}/>
+                <HeaderFade isSidebarOpen={isSidebarOpen} noSidebar={"w-[calc(100%-4.8rem)]"}/>
               </div>
               {/* Add buttons, links, or other header elements */}
             </header>

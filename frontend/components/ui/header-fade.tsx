@@ -14,27 +14,24 @@ import {
 } from "@/components/ui/sheet"
 import { ProfileForm4 } from "./form";
 import React from "react";
+import { Nosifer } from "next/font/google";
 
 interface HeaderProps {
   buttonText: string;
   buttonLink: string;
 }
 
-export default function HeaderFade({ isSidebarOpen }: { isSidebarOpen: boolean }) {
+export default function HeaderFade({ isSidebarOpen, noSidebar }: { isSidebarOpen: boolean; noSidebar: String }) {
   const [isScrolled, setIsScrolled] = React.useState(false);
   React.useEffect(() =>
     {
-    console.log("isScrolled state:", isScrolled);
     const handleScroll = () => {
-      console.log("Scroll event triggered! ScrollY:", window.scrollY);
       setIsScrolled(window.scrollY > 0);
     };
-  
-    console.log("Scroll listener added to:", window);
+
     window.addEventListener("scroll", handleScroll);
   
     return () => {
-      console.log("Scroll listener removed.");
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
@@ -48,14 +45,14 @@ export default function HeaderFade({ isSidebarOpen }: { isSidebarOpen: boolean }
       <div
         className={`fixed transition-all duration-300 h-24 ${
           isScrolled ? "bg-gray-400 bg-opacity-10 backdrop-blur-md" : "bg-transparent"
-        } ${ isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-4rem)]"
+        } ${ isSidebarOpen ? "w-[calc(100%-16rem)]" : noSidebar
         }`}
       >
       </div>
 
       <div
         className={`fixed top-0 flex justify-between items-center px-8 py-2 transition-all duration-300 ${
-          isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-4.5rem)]"
+          isSidebarOpen ? "w-[calc(100%-16rem)]" : noSidebar
         }`}
       >
         {/* Left: Logo */}
