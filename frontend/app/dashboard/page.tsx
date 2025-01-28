@@ -12,9 +12,17 @@ export default function Home() {
       <HeaderFadeDashboard/>
 
       
-
+<div>
+  
+</div>
       <main className="w-full flex flex-col gap-8 row-start-2 items-center py-7">
+
+        
       </main>
+      
+
+      
     </div>
+    
   );
 }
