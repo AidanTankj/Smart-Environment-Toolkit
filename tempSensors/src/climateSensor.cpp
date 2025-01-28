@@ -59,11 +59,12 @@ double tempValue(Adafruit_SSD1306 &display, Bme68x &bme) {
 
             display.print(F("Temp:     "));
             display.print(String(data.temperature - 4.49));
-            display.print(F("'C"));
+            display.println(F("'C"));
             display.display();
 
             if (data.gas_index == 2) // Sequential mode sleeps after this measurement
                 delay(250);
+            display.fillRect(0, 32, 128, 28, SSD1306_BLACK);
         } while (nFieldsLeft);
     }
 

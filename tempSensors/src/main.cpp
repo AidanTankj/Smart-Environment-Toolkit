@@ -3,7 +3,7 @@
 #include <Adafruit_SSD1306.h>
 #include "bme68xLibrary.h"
 #include "climateSensor.h"
-#include <WebSockets.h>
+#include <WebSocketsClient.h>
 #include <WiFi.h> 
 
 // Define OLED screen dimensions
@@ -29,6 +29,33 @@ WiFiClient client;
 const char* serverIP = "192.168.0.255"; // Replace with your server's IP
 const int serverPort = 8081;                // Replace with your server's port
 String serverURL = String("ws://") + serverIP + ":" + String(serverPort);
+WebSocketsClient webClient;    // Websocket client instance
+
+// Callback function for websocket events
+void webSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
+  switch (type) {
+    case WStype_DISCONNECTED:
+      Serial.println("[WebSocket] Disconnected");
+      break;
+
+    case WStype_CONNECTED:
+      Serial.println("[WebSocket] Connected to server");
+      webClient.sendTXT("Hello from Sensor!"); // Send initial message
+      break;
+
+    case WStype_TEXT:
+      Serial.print("[WebSocket] Received: ");
+      Serial.println((char*)payload);
+      break;
+
+    case WStype_BIN:
+      Serial.println("[WebSocket] Received binary data");
+      break;
+
+    default:
+      break;
+  }
+}
 
 
 void setup() {
@@ -49,7 +76,7 @@ void setup() {
     display.setTextColor(SSD1306_WHITE);
     display.setCursor(0, 0);
     
-    // Initialize the climate sensor and OLED display
+    // Initialize the climate sensor
     initClimateSensor(display, bme);
 
     // Connect to WiFi
@@ -63,12 +90,16 @@ void setup() {
     Serial.println("Connected to WiFi");
     display.println("Connected to WiFi");
 
+    // Initialise websocket connection
+    webClient.begin(serverIP, serverPort);
+    webClient.onEvent(webSocketEvent);
+
 }
 
 void loop() {
     // Read and display climate values
     display.setCursor(0, 32);
     double tempData = tempValue(display, bme);
-    delay(1000);
+    delay(2000);
 }
 
