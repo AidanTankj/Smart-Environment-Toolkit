@@ -77,7 +77,7 @@ void loop() {
     // Read and display climate values
     display.setCursor(0, 32);
     double tempData = tempValue(display, bme);
-    delay(10000);
+    delay(1000);
 
     // Calculate position
     // for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
@@ -86,9 +86,8 @@ void loop() {
     // }
 
     // int zone = calculatePosition();
-
     strip.clear();
-    gerald(strip);
+    blinkRed(strip);
 
 }
 
