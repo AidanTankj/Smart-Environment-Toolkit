@@ -6,3 +6,4 @@
 
 void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel strip);
 void blinkRed(int delayTime, Adafruit_NeoPixel strip);
+void gerald(Adafruit_NeoPixel strip);

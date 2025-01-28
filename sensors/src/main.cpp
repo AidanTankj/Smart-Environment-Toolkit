@@ -16,19 +16,24 @@
 #define NEW_GAS_MEAS (BME68X_GASM_VALID_MSK | BME68X_HEAT_STAB_MSK | BME68X_NEW_DATA_MSK)
 #define SCREEN_ADDRESS 0x3C ///< See datasheet for Address; 0x3D for 128x64, 0x3C for 128x32
 
+// Define for LED strip
+#define PIN_WS2812B  6  // The ESP8266 pin that connects to WS2812B
+#define NUM_PIXELS   3  // The number of LEDs (pixels) on WS2812B
+#define DELAY_INTERVAL 500
+
 // Create display and sensor objects
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
 //WiFI           
-const char* ssid = "Lesley";
+const char* ssid = "Kitchen";
 const char* password = "Havana12";
 int port = 4242;
 WiFiServer server(port);
 WiFiClient client;
 
 // Instance of the LED strip
-Adafruit_NeoPixel strip = Adafruit_NeoPixel(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
 
 
 
@@ -66,8 +71,6 @@ void setup() {
 
     // Initialise LED strip
     strip.begin();
-    strip.show();
-
 }
 
 void loop() {
@@ -77,15 +80,15 @@ void loop() {
     delay(10000);
 
     // Calculate position
-    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
-        display.clearDisplay();
-        updateSignals();
-        delay(1);   // short delay
-    }
+    // for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
+    //     updateSignals();
+    //     delay(1);   // short delay
+    // }
 
-    int zone = calculatePosition();
+    // int zone = calculatePosition();
 
-    blinkRed(500, strip);
+    strip.clear();
+    gerald(strip);
 
 }
 

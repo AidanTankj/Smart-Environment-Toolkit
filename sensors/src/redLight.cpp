@@ -2,8 +2,8 @@
 
 // Function to set all LEDs to a specific color
 void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel strip) {
-    for (int i = 0; i < NUM_PIXELS; i++) {
-        strip.setPixelColor(i, strip.Color(red, green, blue));
+    for (int pixel = 0; pixel < NUM_PIXELS; pixel++) { // for each pixel
+        strip.setPixelColor(pixel, strip.Color(red, green, blue)); // it only takes effect if pixels.show() is called
     }
     strip.show();
 }
@@ -12,6 +12,42 @@ void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel stri
 void blinkRed(int delayTime, Adafruit_NeoPixel strip) {
     setAllLEDs(255, 0, 0, strip); // Set all LEDs to red
     delay(delayTime);      // Wait for the specified delay
-    setAllLEDs(0, 0, 0, strip);   // Turn off all LEDs
-    delay(delayTime);      // Wait for the specified delay
+    strip.clear();
+}
+
+void gerald(Adafruit_NeoPixel strip) {
+    // turn pixels to green one by one with delay between each pixel
+    for (int pixel = 0; pixel < NUM_PIXELS; pixel++) { // for each pixel
+        strip.setPixelColor(pixel, strip.Color(255, 0, 0)); // it only takes effect if pixels.show() is called
+        strip.show();   // send the updated pixel colors to the WS2812B hardware.
+        delay(DELAY_INTERVAL); // pause between each pixel
+        strip.clear();
+
+        strip.setPixelColor(pixel, strip.Color(255, 255, 0)); // it only takes effect if pixels.show() is called
+        strip.show();   // send the updated pixel colors to the WS2812B hardware.
+        delay(DELAY_INTERVAL); // pause between each pixel
+        strip.clear();
+
+        strip.setPixelColor(pixel, strip.Color(0,255, 0)); // it only takes effect if pixels.show() is called
+        strip.show();   // send the updated pixel colors to the WS2812B hardware.
+        delay(DELAY_INTERVAL); // pause between each pixel
+        strip.clear();
+    }
+
+    // turn off all pixels for two seconds
+    strip.clear();
+    strip.show(); // send the updated pixel colors to the WS2812B hardware.
+    delay(2000);     // off time
+
+    // turn on all pixels to red at the same time for two seconds
+    for (int pixel = 0; pixel < NUM_PIXELS; pixel++) { // for each pixel
+        strip.setPixelColor(pixel, strip.Color(80, 200, 140)); // it only takes effect if pixels.show() is called
+    }
+    strip.show(); // send the updated pixel colors to the WS2812B hardware.
+    delay(2000);     // on time
+
+    // turn off all pixels for one seconds
+    strip.clear();
+    strip.show(); // send the updated pixel colors to the WS2812B hardware.
+    delay(2000);   
 }
