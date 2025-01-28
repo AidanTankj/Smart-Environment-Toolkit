@@ -7,6 +7,8 @@
 #include <WiFi.h> 
 #include "redLight.h"
 #include <Adafruit_NeoPixel.h>
+#include <PubSubClient.h>
+#include "MQTTConnection.h"
 
 // Define OLED screen dimensions
 #define SCREEN_WIDTH 128
@@ -31,6 +33,12 @@ const char* password = "Havana12";
 int port = 4242;
 WiFiServer server(port);
 WiFiClient client;
+
+// MQTT broker 
+const char* mqttServer = "172.20.10.5"; // My laptops local IP
+const int mqttPort = 1883;
+PubSubClient mqttClient(client); // Broker instance
+
 
 // Instance of the LED strip
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
@@ -69,11 +77,17 @@ void setup() {
     Serial.println("Connected to WiFi.");
     display.println("Connected to WiFi.");
 
+    // Connect to MQTT broker
+    connectToMQTT(mqttServer, mqttPort, mqttClient);
+
     // Initialise LED strip
     strip.begin();
 }
 
 void loop() {
+    // Maintain connection to broker
+    maintainConnection(mqttServer, mqttPort, mqttClient);
+
     // Read and display climate values
     display.setCursor(0, 32);
     double tempData = tempValue(display, bme);
