@@ -2,12 +2,15 @@
 #include "WiFi.h"
 
 #include "Display.h"
+#include "Buzzer.h"
 
 // which user am I
 // TODO: get this from the backend after connecting to internet
 const int USER_ID = 0;
+const char* LOCATION = "Newcastle Airport";
 
 Display display = Display();
+Buzzer buzzer = Buzzer();
 
 // The expected number of Wifi Sources the device should look for
 const int NUM_WIFI_SOURCES = 3;
@@ -17,21 +20,55 @@ const int NUM_SOURCE_HISTORY = 10;
 // stores each measurement
 int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY] = {0};
 
+// Checks if no valid pico's found
+const int FINDING_TRIES = 5;  // how many times the pico will check for a nearby router
+int notThere = 0;
+int buzzerTone = 800;
+
 /**
- * 
+ * Starts an alarm on the PICO
+ */
+void startAlarm() {
+    display.prepare();
+    display.printf("Return to %s", LOCATION);
+    display.display();
+
+    buzzer.playTone(buzzerTone);
+    if (buzzerTone == 800) buzzerTone = 900;
+    else buzzerTone = 800;
+}
+
+/**
+ * @brief Stop's the alarm on the PICO
+ */
+void stopAlarm() {
+    display.prepare();
+    display.display();
+    buzzer.stop();
+}
+
+/**
+ * @brief check's all nearby wifi networks and updates network history
  */
 void updateSignals() {
     int networks = WiFi.scanNetworks();
+    
+    // shift all info
+    for (int id = 0; id < NUM_WIFI_SOURCES; id++) {
+        for (int j = 1; j < NUM_SOURCE_HISTORY; j++)
+            wifiSignals[id][j - 1] = wifiSignals[id][j];
+        wifiSignals[id][NUM_SOURCE_HISTORY - 1] = 0;
+    }
+
     for (int i = 0; i < networks; i++) {
         String name = String(WiFi.SSID(i));
         if (!name.startsWith("PicoW-R")) continue;
-        
+
         unsigned int id = name.substring(7).toInt() - 1;
 
         int volume = WiFi.RSSI(i);
 
         // shift source history by 1 and add volume to the end
-        for (int j = 1; j < NUM_SOURCE_HISTORY; j++) wifiSignals[id][j - 1] = wifiSignals[id][j];
         wifiSignals[id][NUM_SOURCE_HISTORY - 1] = volume;
         
         // DEBUGGING
@@ -39,10 +76,12 @@ void updateSignals() {
         //     Serial.printf("%d, %d | ", id, wifiSignals[id][0]);
         // Serial.printf("\n");
     }
+
 }
 
 /**
- * 
+ * @brief get's the position of the PICO
+ * @return the ID of the closest router
  */
 int calculatePosition(){
     // static unsigned int position = 0;   // start with invalid position of id 0
@@ -94,10 +133,27 @@ int calculatePosition(){
 }
 
 /**
- * 
+ * @brief Get's the location of the PICO and send's it to the backend
  */
 void sendPosition() {
     calculatePosition();
+    // TODO: ADD THE SENDING TO BACKEND CODE
+}
+
+/**
+ * @brief Checks whether a 2D array is empty
+ * @param arr the Array to check in the form Arr[row][col]
+ * @param rows how many rows in the array
+ * @param cols how many columns in the array
+ * @returns true or false
+ */
+bool isEmpty(int arr[][NUM_SOURCE_HISTORY], int rows) {
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < NUM_SOURCE_HISTORY; j++) {
+            if (arr[i][j] != 0) return false;
+        }
+    }
+    return true;
 }
 
 void setup() {
@@ -138,7 +194,11 @@ void loop() {
     for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
         display.clearDisplay();
         updateSignals();
+        if (isEmpty(wifiSignals, NUM_WIFI_SOURCES)) {
+            startAlarm();
+        }
         delay(1);   // short delay
     }
+    stopAlarm();
     sendPosition();
 }
