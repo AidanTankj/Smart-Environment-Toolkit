@@ -50,7 +50,7 @@ double tempValue(Adafruit_SSD1306 &display, Bme68x &bme) {
         do {
             nFieldsLeft = bme.getData(data);
 
-            Serial.print(String(data.temperature - 4.49));
+            Serial.println("Temperature: " + String(data.temperature - 4.49));
 
             // display.clearDisplay();
             // display.setTextSize(1);

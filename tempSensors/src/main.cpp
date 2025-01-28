@@ -19,28 +19,32 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
 //WiFI             // Port server is listening
-const char* ssid = "Lesley";
+const char* ssid = "Kitchen";
 const char* password = "Havana12";
 int port = 4242;
 WiFiServer server(port);
 WiFiClient client;
 
 // WebSocket server address
-const char* serverIP = "192.168.0.255"; // Replace with your server's IP
-const int serverPort = 8081;                // Replace with your server's port
+const char* serverIP = "192.168.0.164"; 
+const int serverPort = 8081;               
 String serverURL = String("ws://") + serverIP + ":" + String(serverPort);
-WebSocketsClient webClient;    // Websocket client instance
+WebSocketsClient webSocket;    // Websocket client instance
 
 // Callback function for websocket events
 void webSocketEvent(WStype_t type, uint8_t* payload, size_t length) {
-  switch (type) {
+    Serial.print("WStype = ");   
+    Serial.println(type); 
+
+    switch (type) {
     case WStype_DISCONNECTED:
+
       Serial.println("[WebSocket] Disconnected");
       break;
 
     case WStype_CONNECTED:
       Serial.println("[WebSocket] Connected to server");
-      webClient.sendTXT("Hello from Sensor!"); // Send initial message
+      webSocket.sendTXT("Hello from Sensor!"); // Send initial message
       break;
 
     case WStype_TEXT:
@@ -87,19 +91,22 @@ void setup() {
         Serial.println("Connecting to WiFi...");
         display.println("Connecting to WiFi...");
     }
-    Serial.println("Connected to WiFi");
-    display.println("Connected to WiFi");
+    Serial.println("Connected to WiFi.");
+    display.println("Connected to WiFi.");
 
     // Initialise websocket connection
-    webClient.begin(serverIP, serverPort);
-    webClient.onEvent(webSocketEvent);
-
+    webSocket.begin(serverIP, serverPort, "/");
+    webSocket.onEvent(webSocketEvent);
+    display.println("Connected to server.");
 }
 
 void loop() {
+    webSocket.loop();
+
     // Read and display climate values
     display.setCursor(0, 32);
     double tempData = tempValue(display, bme);
-    delay(2000);
+    delay(10000);
+
 }
 
