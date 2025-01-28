@@ -20,7 +20,7 @@ model Staffs {
   role      Role     @default(normal)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  zoneN     String
+  zoneN     String?
 
   // Make picoId optional
   picoId String? @unique
