@@ -20,8 +20,7 @@ model Staffs {
   role      Role     @default(normal)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  xLocation Float    @default(0)
-  yLocation Float    @default(0)
+  zoneN     String
 
   // Make picoId optional
   picoId String? @unique
@@ -43,8 +42,7 @@ model Passengers {
   flightNumber String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-  xLocation    Float    @default(0)
-  yLocation    Float    @default(0)
+  zoneN        Int
 
   picoId String @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
@@ -56,8 +54,7 @@ model Luggages {
   weight      Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  xLocation   Float    @default(0)
-  yLocation   Float    @default(0)
+  zoneN       Int
 
   picoId String @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
@@ -69,7 +66,7 @@ model Temperatures {
   humidity      Float
   pressure      Float
   createdAt     DateTime @default(now())
-  zone          String
+  zoneN         Int
 
   // TODO: do we need the id of the pico?
 }
@@ -78,6 +75,7 @@ model Visitors {
   visitorId String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  zoneN     Int
 
   // Make picoId optional
   picoId String? @unique
