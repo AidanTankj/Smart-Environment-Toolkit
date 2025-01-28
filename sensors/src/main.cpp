@@ -43,6 +43,9 @@ const char* mqttTopic = "sensor/type";      // Topic for getting the type the pi
 // Instance of the LED strip
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
 
+// Pico type (staff, passenger, luggage)
+String type;
+
 
 void setup() {
     Serial.begin(115200);
@@ -80,6 +83,7 @@ void setup() {
     connectToMQTT(mqttServer, mqttPort, mqttClient);
     mqttClient.setCallback(callback);                       // Set the callback function
     mqttClient.subscribe("sensor/type");                    // Subscribe to topic 
+    type = lastMessage;                                     // The type of the pico received from server
 
     // Initialise LED strip
     strip.begin();
