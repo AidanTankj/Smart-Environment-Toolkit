@@ -12,13 +12,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     // Get the request body
     const body = await req.json();
-    const { username } = body;
+    const { username, name, surname } = body;
 
     // Validate input
-    console.log("Validating username");
-    if (!username) {
+    console.log("Validating username, name, surname");
+    if (!username || !name || !surname) {
       return NextResponse.json(
-        { error: "Username is required" },
+        { error: "Username, name and surname are required" },
         { status: 400 },
       );
     }
@@ -80,6 +80,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         staff: {
           id: newStaff.id,
           username: newStaff.username,
+          name,
+          surname,
           // We want to show the created password in the frontend
           password,
         },
