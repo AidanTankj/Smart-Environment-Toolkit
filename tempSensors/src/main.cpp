@@ -11,12 +11,15 @@
 #define SCREEN_HEIGHT 64
 #define OLED_RESET -1
 
+#define NEW_GAS_MEAS (BME68X_GASM_VALID_MSK | BME68X_HEAT_STAB_MSK | BME68X_NEW_DATA_MSK)
+#define SCREEN_ADDRESS 0x3C ///< See datasheet for Address; 0x3D for 128x64, 0x3C for 128x32
+
 // Create display and sensor objects
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
 //WiFI             // Port server is listening
-const char* ssid = "Kicthen";
+const char* ssid = "Kitchen";
 const char* password = "Havana12";
 int port = 4242;
 WiFiServer server(port);
@@ -31,28 +34,36 @@ String serverURL = String("ws://") + serverIP + ":" + String(serverPort);
 void setup() {
     Serial.begin(115200);
 
-    // Initialize display with I2C address
-    if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_I2C_ADDRESS))
-    {
+    //Initialising OLED display
+    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
         Serial.println(F("SSD1306 allocation failed"));
-        for (;;)
-            ; // Halt the program if the display fails to initialize
+        for (;;); // Stop execution
     }
 
-    // Clears display at the start
-    display.clearDisplay();
     display.display();
+    delay(2000);
+    display.clearDisplay(); //Clear the OLED display buffer
+
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(0, 0);
+    
+    // Initialize the climate sensor and OLED display
+    initClimateSensor(display, bme);
 
     // Connect to WiFi
+    display.println("Connecting to WiFi...");
     WiFi.begin(ssid, password);
+
     while (WiFi.status() != WL_CONNECTED) {
         delay(1000);
         Serial.println("Connecting to WiFi...");
+        display.println("Connecting to WiFi...");
     }
     Serial.println("Connected to WiFi");
+    display.print("Connected to WiFi");
 
-    // Initialize the climate sensor and OLED display
-    initClimateSensor(display, bme);
 }
 
 void loop() {

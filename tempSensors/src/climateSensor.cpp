@@ -7,14 +7,14 @@
 
 // Initialize the climate sensor and OLED display
 void initClimateSensor(Adafruit_SSD1306 &display, Bme68x &bme) {
-    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
-        Serial.println(F("SSD1306 allocation failed"));
-        for (;;); // Stop execution
-    }
+    // if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    //     Serial.println(F("SSD1306 allocation failed"));
+    //     for (;;); // Stop execution
+    // }
 
-    display.display();
-    delay(2000);
-    display.clearDisplay(); //Clear the OLED display buffer
+    // display.display();
+    // delay(2000);
+    // display.clearDisplay(); //Clear the OLED display buffer
 
     // Initialize climate sensor
     bme.begin(0x76, Wire);
@@ -52,10 +52,10 @@ double tempValue(Adafruit_SSD1306 &display, Bme68x &bme) {
 
             Serial.print(String(data.temperature - 4.49));
 
-            display.clearDisplay();
-            display.setTextSize(1);
-            display.setTextColor(SSD1306_WHITE);
-            display.setCursor(0, 0);
+            // display.clearDisplay();
+            // display.setTextSize(1);
+            // display.setTextColor(SSD1306_WHITE);
+            // display.setCursor(0, 0);
 
             display.print(F("Temp:     "));
             display.print(String(data.temperature - 4.49));
