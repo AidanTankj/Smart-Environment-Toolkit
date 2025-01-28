@@ -3,50 +3,89 @@
 #include <Adafruit_SSD1306.h>
 #include "bme68xLibrary.h"
 #include "climateSensor.h"
-#include "wifi.h"
+#include "location.h"
+#include <WiFi.h> 
+#include "redLight.h"
+#include <Adafruit_NeoPixel.h>
 
 // Define OLED screen dimensions
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 #define OLED_RESET -1
 
+#define NEW_GAS_MEAS (BME68X_GASM_VALID_MSK | BME68X_HEAT_STAB_MSK | BME68X_NEW_DATA_MSK)
+#define SCREEN_ADDRESS 0x3C ///< See datasheet for Address; 0x3D for 128x64, 0x3C for 128x32
+
 // Create display and sensor objects
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
-//WiFI 
-#define SERVER_IP "192.168.10.1"        // Server IP 
-#define SERVER_PORT 5200                // Port server is listening
-const char* ssid = "Kitchen";
+//WiFI           
+const char* ssid = "Lesley";
 const char* password = "Havana12";
 int port = 4242;
 WiFiServer server(port);
 WiFiClient client;
 
+// Instance of the LED strip
+Adafruit_NeoPixel strip = Adafruit_NeoPixel(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
+
+
 
 void setup() {
-    Wire.begin();
     Serial.begin(115200);
 
-    //Connect to Wifi
-    connect_manager(ssid, password);
+    //Initialising OLED display
+    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+        Serial.println(F("SSD1306 allocation failed"));
+        for (;;); // Stop execution
+    }
 
-    // Initialize the climate sensor and OLED display
+    display.display();
+    delay(2000);
+    display.clearDisplay(); //Clear the OLED display buffer
+
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(0, 0);
+    
+    // Initialize the climate sensor
     initClimateSensor(display, bme);
+
+    // Connect to WiFi
+    WiFi.begin(ssid, password);
+
+    while (WiFi.status() != WL_CONNECTED) {
+        delay(1000);
+        Serial.println("Connecting to WiFi...");
+        display.println("Connecting to WiFi...");
+    }
+    Serial.println("Connected to WiFi.");
+    display.println("Connected to WiFi.");
+
+    // Initialise LED strip
+    strip.begin();
+    strip.show();
+
 }
 
 void loop() {
     // Read and display climate values
+    display.setCursor(0, 32);
     double tempData = tempValue(display, bme);
-    delay(1000);
+    delay(10000);
 
-    // Sending temperature data
-    if (client.connected()) {
-        send_data(&client, 1, 1, tempData);
-    } else {
-        Serial.println("Client not connected. Reconnecting...");
-        client.connect(SERVER_IP, SERVER_PORT);
+    // Calculate position
+    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
+        display.clearDisplay();
+        updateSignals();
+        delay(1);   // short delay
     }
 
-    delay(1000); 
+    int zone = calculatePosition();
+
+    blinkRed(500, strip);
+
 }
+
