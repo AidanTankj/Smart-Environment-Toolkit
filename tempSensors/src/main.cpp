@@ -19,14 +19,14 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
 //WiFI             // Port server is listening
-const char* ssid = "Kitchen";
+const char* ssid = "Lesley";
 const char* password = "Havana12";
 int port = 4242;
 WiFiServer server(port);
 WiFiClient client;
 
 // WebSocket server address
-const char* serverIP = "192.168.1.100"; // Replace with your server's IP
+const char* serverIP = "192.168.0.255"; // Replace with your server's IP
 const int serverPort = 8081;                // Replace with your server's port
 String serverURL = String("ws://") + serverIP + ":" + String(serverPort);
 
@@ -53,7 +53,6 @@ void setup() {
     initClimateSensor(display, bme);
 
     // Connect to WiFi
-    display.println("Connecting to WiFi...");
     WiFi.begin(ssid, password);
 
     while (WiFi.status() != WL_CONNECTED) {
@@ -62,12 +61,13 @@ void setup() {
         display.println("Connecting to WiFi...");
     }
     Serial.println("Connected to WiFi");
-    display.print("Connected to WiFi");
+    display.println("Connected to WiFi");
 
 }
 
 void loop() {
     // Read and display climate values
+    display.setCursor(0, 32);
     double tempData = tempValue(display, bme);
     delay(1000);
 }
