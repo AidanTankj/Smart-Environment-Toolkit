@@ -16,8 +16,8 @@ datasource db {
 model Staffs {
   staffId   String   @id @default(cuid())
   username  String   @unique
-  name      String   @default(normal)  
-  surname   String   @default(normal)
+  name      String
+  surname   String
   password  String   @unique
   role      Role     @default(normal)
   createdAt DateTime @default(now())
@@ -46,16 +46,18 @@ model Passengers {
   updatedAt    DateTime @updatedAt
   zoneN        Int
 
-  picoId String @unique
-  pico   Picos? @relation(fields: [picoId], references: [picoId])
+  picoId   String     @unique
+  pico     Picos?     @relation(fields: [picoId], references: [picoId])
+  luggages Luggages[]
 }
 
 model Luggages {
-  luggageId   String   @id @default(cuid())
-  passengerId Passengers? @relation(fields: [passengerId], references: [passengerId])
+  luggageId   String     @id @default(cuid())
+  passengerId String // Scalar field to store the foreign key
+  passenger   Passengers @relation(fields: [passengerId], references: [passengerId]) // Relation field
   weight      Int
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
   zoneN       Int
 
   picoId String @unique
