@@ -12,6 +12,7 @@ void connectToMQTT(const char* mqttServer, int mqttPort, PubSubClient mqttClient
     }
 }
 
+// Maintain connection to broker
 void maintainConnection(const char* mqttServer, int mqttPort, PubSubClient mqttClient) {
     if (!mqttClient.connected()) {
         Serial.println("Reconnecting to MQTT broker...");
@@ -23,4 +24,30 @@ void maintainConnection(const char* mqttServer, int mqttPort, PubSubClient mqttC
         }
     }
     mqttClient.loop();
+}
+
+// Function to process the received message
+String messageReceived(char* topic, byte* payload, unsigned int length) {
+    Serial.print("Message received on topic: ");
+    Serial.println(topic);
+
+    // Convert payload to string
+    String message;
+    for (int i = 0; i < length; i++) {
+        message += (char)payload[i];
+    }
+
+    Serial.print("Message: ");
+    Serial.println(message);
+
+    return message; // You can use this value elsewhere if needed
+}
+
+// MQTT callback function
+void callback(char* topic, byte* payload, unsigned int length) {
+    // Call the messageReceived function to process the message
+    String message = messageReceived(topic, payload, length);
+
+    Serial.print("Message: ");
+    Serial.println(message);
 }

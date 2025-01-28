@@ -35,10 +35,10 @@ WiFiServer server(port);
 WiFiClient client;
 
 // MQTT broker 
-const char* mqttServer = "172.20.10.5"; // My laptops local IP
+const char* mqttServer = "172.20.10.5";     // My laptops local IP
 const int mqttPort = 1883;
-PubSubClient mqttClient(client); // Broker instance
-
+PubSubClient mqttClient(client);            // Broker instance
+const char* mqttTopic = "sensor/type";     // Topic for getting the type the pico is
 
 // Instance of the LED strip
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
