@@ -1,5 +1,8 @@
 #include "MQTTConnection.h"
 
+// Global variable to store the last received message
+String lastMessage;
+
 // Connect to MQTT broker
 void connectToMQTT(const char* mqttServer, int mqttPort, PubSubClient mqttClient) {
     mqttClient.setServer(mqttServer, mqttPort);
@@ -46,8 +49,8 @@ String messageReceived(char* topic, byte* payload, unsigned int length) {
 // MQTT callback function
 void callback(char* topic, byte* payload, unsigned int length) {
     // Call the messageReceived function to process the message
-    String message = messageReceived(topic, payload, length);
+    lastMessage = messageReceived(topic, payload, length);
 
     Serial.print("Message: ");
-    Serial.println(message);
+    Serial.println(lastMessage);
 }
