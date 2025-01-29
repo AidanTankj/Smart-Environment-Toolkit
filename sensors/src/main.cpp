@@ -43,7 +43,7 @@ const char* mqttTopic = "sensor/type";      // Topic for getting the type the pi
 // Instance of the LED strip
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
 
-// Pico type (staff, passenger, luggage)
+// Pico type (staff, passenger, luggage, visitor)
 String type;
 
 
@@ -99,12 +99,15 @@ void loop() {
     delay(1000);
 
     // Calculate position
-    // for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
-    //     updateSignals();
-    //     delay(1);   // short delay
-    // }
+    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
+        updateSignals();
+        delay(1);   // short delay
+    }
 
-    // int zone = calculatePosition();
+    int zone = calculatePosition(); // Assuming 1 - check in area, 2 - security, 3 - boarding
+
+
+
     strip.clear();
     blinkRed(strip);
 

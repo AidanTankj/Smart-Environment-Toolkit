@@ -81,3 +81,36 @@ int calculatePosition(){
 
     return closestStations[0][0];
 }
+
+/*
+    Calculates whether user is in the right zone 
+    Returns true if user is authorised and false if not
+*/
+bool authorisedZone(int zone, String type) {
+    switch (zone) {
+        // Check in zone
+        case 1:
+            if (type == "Visitor" || type == "Staff") {
+                return true;
+            } else {
+                return false;
+            }
+
+        // Security zone
+        case 2:
+            if (type == "Luggage" || type == "Passenger" || type == "Staff") {
+                return true;
+            } else {
+                return false;
+            }
+
+        // Boarding zone
+        case 3:
+            if (type == "Luggage" || type == "Passenger" || type == "Staff") {
+                return true;
+            } else {
+                return false;
+            }
+    }
+
+}
