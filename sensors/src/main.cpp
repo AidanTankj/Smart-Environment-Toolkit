@@ -38,7 +38,8 @@ WiFiClient client;
 const char* mqttServer = "172.20.10.5";     // My laptops local IP
 const int mqttPort = 1883;
 PubSubClient mqttClient(client);            // Broker instance
-const char* mqttTopic = "sensor/type";      // Topic for getting the type the pico is
+const char* typeTopic = "sensor/type";      // Topic for getting the type the pico is
+const char* locationTopic = "sensor/location";
 
 // Instance of the LED strip
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
@@ -105,8 +106,12 @@ void loop() {
     }
 
     int zone = calculatePosition(); // Assuming 1 - check in area, 2 - security, 3 - boarding
+    String zoneStr = String(zone);  // Convert zone to string
 
-    bool isAuthourised = authorisedZone(zone, type);
+    // Sending location data
+    mqttClient.publish(locationTopic, zoneStr.c_str());
+
+    bool isAuthourised = authorisedZone(zone, type); // Checks if user is allowed in the zone 
 
     // If user is unauthorised in zone, flash red
     if (!isAuthourised) {
