@@ -1,4 +1,4 @@
-#include "redLight.h"
+#include "light.h"
 
 // Function to set all LEDs to a specific color
 void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel strip) {
@@ -22,6 +22,10 @@ void blinkRed(Adafruit_NeoPixel strip) {
     strip.clear(); // Clear all pixels (set to black/off)
     strip.show();  // Send the update to turn them off
     delay(DELAY_INTERVAL); // Keep the LEDs off for a while
+}
+
+void greenLight(Adafruit_NeoPixel strip) {
+
 }
 
 void gerald(Adafruit_NeoPixel strip) {

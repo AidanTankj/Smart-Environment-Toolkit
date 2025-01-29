@@ -5,7 +5,7 @@
 #include "climateSensor.h"
 #include "location.h"
 #include <WiFi.h> 
-#include "redLight.h"
+#include "light.h"
 #include <Adafruit_NeoPixel.h>
 #include <PubSubClient.h>
 #include "MQTTConnection.h"
@@ -118,6 +118,5 @@ void loop() {
         strip.clear();
         blinkRed(strip);
     }
-
 }
 
