@@ -106,10 +106,13 @@ void loop() {
 
     int zone = calculatePosition(); // Assuming 1 - check in area, 2 - security, 3 - boarding
 
+    bool isAuthourised = authorisedZone(zone, type);
 
-
-    strip.clear();
-    blinkRed(strip);
+    // If user is unauthorised in zone, flash red
+    if (!isAuthourised) {
+        strip.clear();
+        blinkRed(strip);
+    }
 
 }
 

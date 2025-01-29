@@ -9,6 +9,6 @@
 // Function declarations
 void updateSignals();
 int calculatePosition();
-
+bool authorisedZone(int zone, String type);
 
 #endif
