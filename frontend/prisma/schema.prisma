@@ -44,7 +44,7 @@ model Passengers {
   surname   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  zoneN     Int      @default(0)
+  zoneN     String   @default("0")
 
   picoId   String     @unique
   pico     Picos?     @relation(fields: [picoId], references: [picoId])
