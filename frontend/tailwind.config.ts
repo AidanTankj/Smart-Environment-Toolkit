@@ -27,7 +27,10 @@ export default {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
-  		}
+  		},
+		backgroundImage: {
+        'dashboard-bg': "url('@/components/bg2.jpg')", // Change path accordingly
+      }
   	}
   },
   plugins: [require("tailwindcss-animate")],

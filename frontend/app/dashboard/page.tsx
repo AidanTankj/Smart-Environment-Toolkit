@@ -5,15 +5,14 @@ import {
   CustomAlertDialog,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button";
-import Home from "./home/home";
-import Maps from "./maps";
-import Staff from "./staff";
+import Home from "./home/maps";
+import Maps from "./home/maps";
+import Staff from "./staff/staff";
 import Sidebar from "@/components/ui/sidebar1";
 import React from "react";
 import DashboardClient from "@/app/components/dashboardClient"
 
 export default function Page() {
-  return <DashboardClient />;
-
+  return <DashboardClient pages={{ home: <Home />, about: <Maps />, staff: <Staff /> }} />;
 }
 

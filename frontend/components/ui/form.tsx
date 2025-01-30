@@ -95,6 +95,27 @@ const formSchema4 = z.object({
   }),
 })
 
+const formSchema5 = z.object({
+  name: z
+    .string()
+    .min(2, { message: "Name must be at least 2 characters long." })
+    .max(50, { message: "Name must be at most 50 characters long." })
+    .regex(/^[A-Za-z\s]+$/, { message: "Name can only contain letters and spaces." }),
+
+  surname: z
+    .string()
+    .min(2, { message: "Surname must be at least 2 characters long." })
+    .max(50, { message: "Surname must be at most 50 characters long." })
+    .regex(/^[A-Za-z\s]+$/, { message: "Surname can only contain letters and spaces." }),
+
+  username: z
+    .string()
+    .min(4, { message: "Username must be at least 4 characters long." })
+    .max(20, { message: "Username must be at most 20 characters long." })
+    .regex(/^[A-Za-z0-9]+$/, { message: "Username can only contain letters and numbers." }),
+});
+
+
 const Form = FormProvider
 
 type FormFieldContextValue<
@@ -504,6 +525,83 @@ export function ProfileForm4() {
                   type="password" 
                   placeholder="Enter your password" 
                   {...field} 
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
+
+        
+      </form>
+    </Form>
+  );
+}
+
+export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) {
+  const router = useRouter();
+  
+  const form = useForm<z.infer<typeof formSchema5>>({
+    resolver: zodResolver(formSchema5),
+    defaultValues: {
+      name: "",
+      surname: "",
+      username: "",
+    },
+  })
+  
+  function onSubmit(values: z.infer<typeof formSchema5>) {
+    //Submit button function
+
+    setOpen(false);
+    router.refresh(); 
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 text-gray-800">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter your name" {...field} 
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="surname"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Surname</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter your surname" {...field} 
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="username"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Username</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter your preferred username" {...field} 
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>

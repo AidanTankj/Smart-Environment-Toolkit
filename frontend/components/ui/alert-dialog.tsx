@@ -137,7 +137,7 @@ export const CustomAlertDialog = () => {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button className="mt-4 px-4 py-2 bg-red-600 bg-opacity-90 text-white rounded-md hover:bg-red-800 hover:bg-opacity-80">Logout</Button>
+        <Button className="max-lg:hidden mt-4 px-4 py-2 bg-red-600 bg-opacity-90 text-white rounded-md hover:bg-red-800 hover:bg-opacity-80">Logout</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -149,7 +149,7 @@ export const CustomAlertDialog = () => {
         <AlertDialogFooter>
         <AlertDialogCancel>Cancel</AlertDialogCancel>
         <Link href="/">
-          <AlertDialogAction className=" bg-red-600 hover:bg-red-800">
+          <AlertDialogAction className="bg-red-600 hover:bg-red-800">
             Logout
           </AlertDialogAction>
         </Link>

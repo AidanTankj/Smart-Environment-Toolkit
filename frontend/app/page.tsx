@@ -3,7 +3,6 @@ import { ProfileForm, ProfileForm2, ProfileForm3 } from "@/components/ui/form";
 import logo from "@/components/Aiport Logo2.svg";
 import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import HeaderFade from "@/components/ui/header-fade";
 
 export default function Home() {
   return (
