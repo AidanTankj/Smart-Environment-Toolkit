@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function Sidebar({ isOpen, toggleSidebar }: { isOpen: boolean; toggleSidebar: () => void }) {
+export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSelectedSection  }: { isOpen: boolean; toggleSidebar: () => void; selectedSection: string; setSelectedSection: (section: string) => void }) {
   return (
     <div
       className={`fixed h-full bg-gray-800 text-white transition-all duration-300 ${
@@ -14,10 +14,25 @@ export default function Sidebar({ isOpen, toggleSidebar }: { isOpen: boolean; to
         {isOpen ? "Close" : "Open"}
       </button>
       <nav className="mt-4">
-        <ul>
-          <li className="p-4">Home</li>
-          <li className="p-4">About</li>
-          <li className="p-4">Contact</li>
+      <ul>
+          <li 
+            className={`p-4 cursor-pointer hover:bg-gray-700 ${selectedSection === "home" && "bg-gray-700"}`}
+            onClick={() => setSelectedSection("home")}
+          >
+            Home
+          </li>
+          <li 
+            className={`p-4 cursor-pointer hover:bg-gray-700 ${selectedSection === "about" && "bg-gray-700"}`}
+            onClick={() => setSelectedSection("about")}
+          >
+            Map
+          </li>
+          <li 
+            className={`p-4 cursor-pointer hover:bg-gray-700 ${selectedSection === "contact" && "bg-gray-700"}`}
+            onClick={() => setSelectedSection("contact")}
+          >
+            Staff
+          </li>
         </ul>
       </nav>
     </div>

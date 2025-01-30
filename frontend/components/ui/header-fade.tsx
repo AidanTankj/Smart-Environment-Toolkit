@@ -21,7 +21,7 @@ interface HeaderProps {
   buttonLink: string;
 }
 
-export default function HeaderFade({ isSidebarOpen, noSidebar }: { isSidebarOpen: boolean; noSidebar: String }) {
+export function HeaderFade({ isSidebarOpen, noSidebar }: { isSidebarOpen: boolean; noSidebar: String }) {
   const [isScrolled, setIsScrolled] = React.useState(false);
   React.useEffect(() =>
     {

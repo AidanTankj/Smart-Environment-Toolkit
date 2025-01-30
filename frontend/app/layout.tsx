@@ -5,11 +5,12 @@ import "./globals.css";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
 import Sidebar from "@/components/ui/sidebar1";
-import HeaderFade from "@/components/ui/header-fade";
+import {HeaderFade} from "@/components/ui/header-fade";
 import React from "react";
 import type { AppProps } from "next/app";
 import { usePathname } from "next/navigation";
 import { HeaderFadeDashboard } from "@/components/ui/header-fade";
+import { useState } from "react";
 
 
 const geistSans = Geist({
@@ -26,6 +27,8 @@ export default function RootLayout({ children }: { children: React.ReactNode;}) 
   const pathname = usePathname(); // Get the current route
   const isRootPage = pathname === "/"; // Check if it's the root page
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
+  const [selectedSection, setSelectedSection] = useState("home");
+
 
   if (isRootPage) {
     return (
@@ -48,9 +51,15 @@ export default function RootLayout({ children }: { children: React.ReactNode;}) 
 
   return (  
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}> 
+   <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      >
+        {children}
+      </body>
+
+{/*       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}> 
         <div className="flex h-screen">
-          <Sidebar isOpen={isSidebarOpen} toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
+          <Sidebar selectedSection={selectedSection} setSelectedSection={setSelectedSection} isOpen={isSidebarOpen} toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
 
           <div
             className={`flex flex-col flex-1 transition-all duration-300 ${
@@ -60,21 +69,17 @@ export default function RootLayout({ children }: { children: React.ReactNode;}) 
               <div className="flex-1">
                 <HeaderFadeDashboard isSidebarOpen={isSidebarOpen}/>
               </div>
-              {/* Add buttons, links, or other header elements */}
             </header>
-
- {/*            <header className="flex-1 max-w-full px-4">
-             <HeaderFade buttonText="Staff Login" buttonLink="/staffLogin"/>
-            </header> */}
             
             <main className="flex-1 bg-gray-100">
-             {children}
+
+              {children}
             </main>
 
           </div>
         </div>
  
-      </body>
+      </body> */}
     </html>
   );
 }
