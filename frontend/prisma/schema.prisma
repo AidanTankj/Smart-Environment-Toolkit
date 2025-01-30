@@ -83,3 +83,12 @@ model Visitors {
   picoId String? @unique
   pico   Picos?  @relation(fields: [picoId], references: [picoId])
 }
+
+model FlightInfo {
+  // passport, flight number, 
+  // keeping it simple for now
+  flightN  String @id @default(cuid())
+  name     String
+  surname  String
+  passport String @unique
+}
