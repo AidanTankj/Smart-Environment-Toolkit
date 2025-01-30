@@ -9,6 +9,7 @@ import HeaderFade from "@/components/ui/header-fade";
 import React from "react";
 import type { AppProps } from "next/app";
 import { usePathname } from "next/navigation";
+import { HeaderFadeDashboard } from "@/components/ui/header-fade";
 
 
 const geistSans = Geist({
@@ -57,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode;}) 
           }`}>                 
             <header>
               <div className="flex-1">
-                <HeaderFade isSidebarOpen={isSidebarOpen} noSidebar={"w-[calc(100%-4.8rem)]"}/>
+                <HeaderFadeDashboard isSidebarOpen={isSidebarOpen}/>
               </div>
               {/* Add buttons, links, or other header elements */}
             </header>

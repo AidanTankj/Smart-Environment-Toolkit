@@ -83,8 +83,8 @@ export default function HeaderFade({ isSidebarOpen, noSidebar }: { isSidebarOpen
   );
 }
 
-export function HeaderFadeDashboard() {
-  const [isScrolled, setIsScrolled] = useState(true);
+export function HeaderFadeDashboard({ isSidebarOpen}: { isSidebarOpen: boolean }) {
+  const [isScrolled, setIsScrolled] = useState(false);
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 50) {
@@ -101,18 +101,29 @@ export function HeaderFadeDashboard() {
   }, []);
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50">
-      <div
-        className={`transition-all duration-300 ${
-          isScrolled ? "bg-black bg-opacity-10 backdrop-blur-md" : "bg-transparent"
-        } h-24`}
-      ></div>
+    <header
+      className="fixed top-0 z-50 transition-all duration-300 
+      ">
 
-      <div className="fixed top-0 left-0 w-full flex items-center justify-between px-8 py-2">
+      <div
+        className={`fixed transition-all duration-300 h-24 ${
+          isScrolled ? "bg-gray-400 bg-opacity-10 backdrop-blur-md" : "bg-transparent"
+        } ${ isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-4.8rem)]"
+        }`}
+      >
+      </div>
+
+      <div
+        className={`fixed top-0 flex justify-between items-center px-8 py-2 transition-all duration-300 ${
+          isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-4.8rem)]"
+        }`}
+      >
         <div className="flex items-center">
           <Image src={logo} alt="Logo" width={250} height={42} />
         </div>
+
         <CustomAlertDialog />
+
       </div>
     </header>
   );
