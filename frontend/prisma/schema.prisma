@@ -14,7 +14,7 @@ datasource db {
 }
 
 model Staffs {
-  staffId   String   @id @default(cuid())
+  staffId   String   @id @default("")
   username  String   @unique
   name      String
   surname   String
