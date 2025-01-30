@@ -24,9 +24,12 @@ void blinkRed(Adafruit_NeoPixel strip) {
     delay(DELAY_INTERVAL); // Keep the LEDs off for a while
 }
 
-void greenLight(Adafruit_NeoPixel strip) {
-
-}
+// Change pin lights according to 
+// void greenLight(Adafruit_NeoPixel strip, String type) {
+//     switch (type) {
+    
+//     }
+// }
 
 void gerald(Adafruit_NeoPixel strip) {
     // turn pixels to green one by one with delay between each pixel

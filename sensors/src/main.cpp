@@ -28,8 +28,8 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
 //WiFI           
-const char* ssid = "Kitchen";
-const char* password = "Havana12";
+const char* ssid = "iPhone Danylo XR";
+const char* password = "11301729";
 int port = 4242;
 WiFiServer server(port);
 WiFiClient client;
@@ -39,18 +39,32 @@ const char* mqttServer = "172.20.10.5";     // My laptops local IP
 const int mqttPort = 1883;
 PubSubClient mqttClient(client);            // Broker instance
 const char* typeTopic = "sensor/type";      // Topic for getting the type the pico is
-const char* locationTopic = "sensor/location";
+const char* locationTopic = "location/";
+const char* temperatureTopic = "temperature/";
 
 // Instance of the LED strip
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
 
 // Pico type (staff, passenger, luggage, visitor)
+const String picoID = "pico_1";
 String type;
 
 
 void setup() {
     Serial.begin(115200);
+    Serial.println("Hello");
 
+    // Connect to WiFi
+    WiFi.begin(ssid, password);
+
+    while (WiFi.status() != WL_CONNECTED) {
+        delay(1000);
+        Serial.println("Connecting to WiFi...");
+        display.println("Connecting to WiFi...");
+    }
+    Serial.println("Connected to WiFi.");
+    display.println("Connected to WiFi.");
+    
     //Initialising OLED display
     if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
         Serial.println(F("SSD1306 allocation failed"));
@@ -69,26 +83,28 @@ void setup() {
     // Initialize the climate sensor
     initClimateSensor(display, bme);
 
-    // Connect to WiFi
-    WiFi.begin(ssid, password);
-
-    while (WiFi.status() != WL_CONNECTED) {
-        delay(1000);
-        Serial.println("Connecting to WiFi...");
-        display.println("Connecting to WiFi...");
-    }
-    Serial.println("Connected to WiFi.");
-    display.println("Connected to WiFi.");
 
     // Connect to MQTT broker
     connectToMQTT(mqttServer, mqttPort, mqttClient);
     mqttClient.setCallback(callback);                       // Set the callback function
-    mqttClient.subscribe("sensor/type");                    // Subscribe to topic 
+    // mqttClient.subscribe("sensor/type");                    // Subscribe to topic 
     type = lastMessage;                                     // The type of the pico received from server
 
     // Initialise LED strip
     strip.begin();
 }
+
+
+void sendData(String topic, String value) {
+    if (mqttClient.connected()) {
+        String jsonPayload = "{\"id\": \"" + picoID + "\", \"value\": \"" + value + "\"}";
+        mqttClient.publish(topic.c_str(), jsonPayload.c_str());
+        Serial.println("Data sent: " + jsonPayload);
+    } else {
+        Serial.println("MQTT not connected");
+    }
+}
+
 
 void loop() {
     // Maintain connection to broker
@@ -97,26 +113,35 @@ void loop() {
     // Read and display climate values
     display.setCursor(0, 32);
     double tempData = tempValue(display, bme);
+    String tempDataStr = String(tempData);
+    // String tempString = "id:1,value:" + tempDataStr;
+    // Serial.println(tempString);
+
+    sendData(temperatureTopic, tempDataStr);
     delay(1000);
 
-    // Calculate position
-    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
-        updateSignals();
-        delay(1);   // short delay
-    }
+    // sendData(temperatureTopic, tempDataStr);
 
-    int zone = calculatePosition(); // Assuming 1 - check in area, 2 - security, 3 - boarding
-    String zoneStr = String(zone);  // Convert zone to string
+    // // Calculate position
+    // for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
+    //     updateSignals();
+    //     delay(1);   // short delay
+    // }
+
+    // int zone = calculatePosition(); // Assuming 1 - check in area, 2 - security, 3 - boarding
+    // String zoneStr = String(zone);  // Convert zone to string
 
     // Sending location data
-    mqttClient.publish(locationTopic, zoneStr.c_str());
+    // mqttClient.publish(locationTopic, zoneStr.c_str());
+    // Sending temperature data
+    // mqttClient.publish(temperatureTopic, tempString.c_str());
 
-    bool isAuthourised = authorisedZone(zone, type); // Checks if user is allowed in the zone 
+    // bool isAuthourised = authorisedZone(zone, type); // Checks if user is allowed in the zone 
 
     // If user is unauthorised in zone, flash red
-    if (!isAuthourised) {
-        strip.clear();
-        blinkRed(strip);
-    }
+    // if (!isAuthourised) {
+    //     strip.clear();
+    //     blinkRed(strip);
+    // }
 }
 

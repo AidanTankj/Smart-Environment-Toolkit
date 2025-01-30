@@ -7,12 +7,18 @@ String lastMessage;
 void connectToMQTT(const char* mqttServer, int mqttPort, PubSubClient mqttClient) {
     mqttClient.setServer(mqttServer, mqttPort);
     mqttClient.setKeepAlive(60); // Set keep-alive to 60 seconds
-    if (mqttClient.connect("pico-client")) {
+    if (mqttClient.connect("pico-client", "status/esp32", 1, true, "Offline")) {
         Serial.println("Connected to MQTT broker");
     } else {
         Serial.println("Failed to connect to MQTT broker");
         Serial.println("State: " + String(mqttClient.state()));
     }
+
+    // while (!mqttClient.connect("pico-client")) {
+    //     Serial.println("Failed to connect to MQTT broker");
+    //     Serial.println("State: " + String(mqttClient.state()));
+    // }
+    // Serial.println("Connected to MQTT broker");
 }
 
 // Maintain connection to broker

@@ -111,6 +111,9 @@ bool authorisedZone(int zone, String type) {
             } else {
                 return false;
             }
-    }
 
+        // Default case to handle unexpected zone values
+        default:
+            return false;
+    }
 }
