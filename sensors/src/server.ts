@@ -52,6 +52,17 @@ async function checkZone(picoId: number) {
   }
 }
 
+async function convertToLuggage(picoId: number) {
+  const { data: visitor, error } = await findVisitorById(picoId);
+
+  if (error) {
+      console.error('Error:', error.message);
+  } else if (visitor) {
+      console.log('Visitor found:', visitor);
+  } else {
+      console.log('Visitor not found.');
+  }
+}
 
 
 console.log('MQTT backend running...');
@@ -69,6 +80,8 @@ async function insertPico(Id: string) {
 
 insertPico("fsfds");
 
+
+const now = new Date();
 async function insertLuggage(luggageId: string, passengerId: number, weight: number,  createdAt: Date, updatedAt: Date, picoId: number, xLocation: number, yLocation:number) {
 
   try {
