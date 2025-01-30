@@ -1,18 +1,18 @@
 import express, { Request, Response } from 'express';
-//import { SerialPort } from 'serialport';
-//import { supabase } from './axiosInstance';
 import { QueryResult, QueryData, QueryError } from '@supabase/supabase-js'
 import {supabase} from './db';
 import mqtt from 'mqtt';
+import findVisitorById from "./findVisitorById";
 
 // MQTT broker details
-const brokerUrl = 'mqtt://172.20.10.5'; // Use your laptop's local IP if needed
+const brokerUrl = 'mqtt://172.20.10.5'; // Use your laptop's local IP 
 const temperatureTopic = 'temperature/#';
 const locationTopic = 'location/#';
 
 // Connect to the MQTT broker
 const client = mqtt.connect(brokerUrl);
 
+// Subscribing to the Picos
 client.on('connect', () => {
     console.log('Connected to MQTT broker');
     
@@ -25,16 +25,34 @@ client.on('connect', () => {
     });
 });
 
+
+//Recieved messages
 client.on('message', (topic, message) => {
     const data = JSON.parse(message.toString());
     console.log(`Received data from ${topic}:`, data);
 
     if (topic.startsWith('temperature/')) {
         console.log(`Temperature from ${topic}: ${data.value}`);
+
     } else if (topic.startsWith('location/')) {
         console.log(`Location from ${topic}: ${data.position}`);
+        checkZone(1);
     }
 });
+
+async function checkZone(picoId: number) {
+  const { data: visitor, error } = await findVisitorById(picoId);
+
+  if (error) {
+      console.error('Error:', error.message);
+  } else if (visitor) {
+      console.log('Visitor found:', visitor);
+  } else {
+      console.log('Visitor not found.');
+  }
+}
+
+
 
 console.log('MQTT backend running...');
 
@@ -102,6 +120,7 @@ async function insertTemperature(temperatureId: string, createdAt: Date, zone: n
 
 
 let date: Date = new Date(2018, 0O5, 0O5, 17, 23, 42, 11);  
+
 async function insertVisitor(visitorId: string, createdAt: Date, updatedAt: Date, picoId: number) {
 
   try {
