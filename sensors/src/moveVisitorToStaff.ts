@@ -34,7 +34,7 @@ const moveVisitorToStaff = async (visitorId: number): Promise<{ success: boolean
         // Step 2: Add the visitor to the staff table
         const { error: insertError } = await handleSupabaseQuery(
             async () => supabase
-                .from('/Luggages')
+                .from('/Staff')
                 .insert([visitor]),
             'add visitor to luggage table'
         );

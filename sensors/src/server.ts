@@ -33,6 +33,9 @@ client.on('message', (topic, message) => {
 
     if (topic.startsWith('temperature/')) {
         console.log(`Temperature from ${topic}: ${data.value}`);
+        const picoId = data.id; // Extract Pico ID
+        const temperature = parseFloat(data.value); // Extract Temperature and convert to number
+        insertTemperature(picoId, temperature)
 
     } else if (topic.startsWith('location/')) {
         console.log(`Location from ${topic}: ${data.position}`);
@@ -65,7 +68,7 @@ async function convertToLuggage(picoId: number) {
 }
 
 
-console.log('MQTT backend running...');
+//console.log('MQTT backend running...');
 
 async function insertPico(Id: string) {
 
@@ -78,10 +81,8 @@ async function insertPico(Id: string) {
   }
 }
 
-insertPico("fsfds");
+//insertPico("fsfds");
 
-
-const now = new Date();
 async function insertLuggage(luggageId: string, passengerId: number, weight: number,  createdAt: Date, updatedAt: Date, picoId: number, xLocation: number, yLocation:number) {
 
   try {
@@ -97,7 +98,7 @@ async function insertLuggage(luggageId: string, passengerId: number, weight: num
 const createdAt = new Date(1990, 4, 7);
 const updatedAt = new Date(1990, 4, 8);
 
-insertLuggage("dsds",3,4,createdAt,updatedAt,11,9,5);
+//insertLuggage("dsds",3,4,createdAt,updatedAt,11,9,5);
 
 async function insertPassanger(passengerId: string, name: string, surname: string, flightNumber:string, createdAt:Date, updatedAt: Date, picoId: string, xLocation: number, yLocation: number) {
   try {
@@ -119,21 +120,28 @@ async function insertStaff(staffId: string, createdAt: Date, updatedAt: Date, pi
     console.error('Error inserting data:', error);
   }
 }
-
-async function insertTemperature(temperatureId: string, createdAt: Date, zone: number, humidity: number, pressure: number, temp: number) {
+insertTemperature(2, 2);
+async function insertTemperature(zoneN: number,  temp: number) {
 
   try {
-    const response = await supabase.from('/Temperatures').insert({ temperatureId: temperatureId, createdAt: createdAt, zone: zone, humidity: humidity, pressure: pressure, temp: temp})
+      const { data, error } = await supabase
+          .from('/Temperatures')  // Correct table reference
+          .insert([{temp: temp, zoneN: zoneN }]);
 
-    console.log('Inserted data:', response);
-  } catch (error) {
-    console.error('Error inserting data:', error);
+      if (error) {
+          console.error("Supabase Insert Error:", error);
+          return;
+      }
+
+      console.log("Inserted data:", data);
+  } catch (err) {
+      console.error("Network or Fetch Error:", err);
   }
 }
 
 
-let date: Date = new Date(2018, 0O5, 0O5, 17, 23, 42, 11);  
-
+//let date: Date = new Date(2018, 0O5, 0O5, 17, 23, 42, 11);  
+//insertVisitor("dds", createdAt, createdAt, 1);
 async function insertVisitor(visitorId: string, createdAt: Date, updatedAt: Date, picoId: number) {
 
   try {
