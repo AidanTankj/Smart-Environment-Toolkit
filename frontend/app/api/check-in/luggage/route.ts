@@ -69,7 +69,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     // Update the person's details if they already exist
     console.log("Updating person in passengers table");
-    const updatedPerson = await prisma.passengers.update({
+    await prisma.passengers.update({
       where: { passport: passportN },
       data: {
         picoId: personPicoId,
