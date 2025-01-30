@@ -39,13 +39,12 @@ model Picos {
 }
 
 model Passengers {
-  passengerId  String   @id @default(cuid())
-  name         String
-  surname      String
-  flightNumber String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  zoneN        Int
+  passport  String   @id @default("")
+  name      String
+  surname   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  zoneN     Int      @default(0)
 
   picoId   String     @unique
   pico     Picos?     @relation(fields: [picoId], references: [picoId])
@@ -55,7 +54,7 @@ model Passengers {
 model Luggages {
   luggageId   String     @id @default(cuid())
   passengerId String // Scalar field to store the foreign key
-  passenger   Passengers @relation(fields: [passengerId], references: [passengerId]) // Relation field
+  passenger   Passengers @relation(fields: [passengerId], references: [passport]) // Relation field
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
   zoneN       Int?
