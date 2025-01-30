@@ -78,6 +78,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         staff: {
           id: existingStaff.staffId,
           username: existingStaff.username,
+          role: existingStaff.role,
         },
       },
       { status: 200 },
