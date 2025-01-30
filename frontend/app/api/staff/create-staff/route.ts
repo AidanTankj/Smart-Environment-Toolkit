@@ -67,6 +67,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       data: {
         username,
         password: encryptedPassword,
+        surname,
+        name,
       },
     });
 
@@ -78,7 +80,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       {
         message: "Staff created successfully",
         staff: {
-          id: newStaff.id,
+          id: newStaff.staffId,
           username: newStaff.username,
           name,
           surname,
