@@ -3,9 +3,12 @@
 import crypto from "crypto";
 
 // Use a 32-byte encryption key (must be stored securely!)
-const SECRET_KEY =
-  process.env.SECRET_ENCRYPTION_KEY || "your-32-byte-secret-key";
+const SECRET_KEY_HEX =
+  process.env.SECRET_ENCRYPTION_KEY ||
+  "6561d8e5a5edb8758341965b62a7c28ae870b97f26f4fdadd50be5b886212623";
 const IV_LENGTH = 16; // AES-256 uses a 16-byte IV
+
+const SECRET_KEY = Buffer.from(SECRET_KEY_HEX, "hex"); // Convert HEX to Buffer
 
 export function generateSecurePassword(length: number = 8): string {
   // Define the character set
