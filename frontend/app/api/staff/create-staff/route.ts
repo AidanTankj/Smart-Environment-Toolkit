@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import crypto from "crypto";
 import { generateSecurePassword, encryptPassword } from "@/lib/secure-password";
 
 // Define the API handler
