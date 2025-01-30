@@ -30,12 +30,10 @@ Bme68x bme;
 //WiFI           
 const char* ssid = "iPhone Danylo XR";
 const char* password = "11301729";
-int port = 4242;
-WiFiServer server(port);
 WiFiClient client;
 
 // MQTT broker 
-const char* mqttServer = "172.20.10.5";     // My laptops local IP
+const char* mqttServer = "172.20.10.12";     // My laptops local IP
 const int mqttPort = 1883;
 PubSubClient mqttClient(client);            // Broker instance
 const char* typeTopic = "sensor/type";      // Topic for getting the type the pico is
@@ -46,30 +44,27 @@ const char* temperatureTopic = "temperature/";
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
 
 // Pico type (staff, passenger, luggage, visitor)
-const String picoID = "pico_1";
+const String picoID = "pico_2";
 String type;
 
 
 void setup() {
     Serial.begin(115200);
-    Serial.println("Hello");
 
-    // Connect to WiFi
+    // Connect to Wi-Fi
+    WiFi.mode(WIFI_STA);
     WiFi.begin(ssid, password);
-
     while (WiFi.status() != WL_CONNECTED) {
         delay(1000);
         Serial.println("Connecting to WiFi...");
-        display.println("Connecting to WiFi...");
     }
-    Serial.println("Connected to WiFi.");
-    display.println("Connected to WiFi.");
-    
-    //Initialising OLED display
-    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
-        Serial.println(F("SSD1306 allocation failed"));
-        for (;;); // Stop execution
-    }
+    Serial.println("Connected to WiFi");
+
+    // Connect to MQTT broker
+    connectToMQTT(mqttServer, mqttPort, mqttClient);
+    // mqttClient.setCallback(callback);                       // Set the callback function
+    // mqttClient.subscribe("sensor/type");                    // Subscribe to topic 
+    // type = lastMessage;                                     // The type of the pico received from server
 
     display.display();
     delay(2000);
@@ -82,13 +77,6 @@ void setup() {
     
     // Initialize the climate sensor
     initClimateSensor(display, bme);
-
-
-    // Connect to MQTT broker
-    connectToMQTT(mqttServer, mqttPort, mqttClient);
-    mqttClient.setCallback(callback);                       // Set the callback function
-    // mqttClient.subscribe("sensor/type");                    // Subscribe to topic 
-    type = lastMessage;                                     // The type of the pico received from server
 
     // Initialise LED strip
     strip.begin();
@@ -109,6 +97,18 @@ void sendData(String topic, String value) {
 void loop() {
     // Maintain connection to broker
     maintainConnection(mqttServer, mqttPort, mqttClient);
+    connectToMQTT(mqttServer, mqttPort, mqttClient);
+
+    // if (!mqttClient.connected()) {
+    //     Serial.println("Reconnecting to MQTT broker...");
+    //     if (mqttClient.connect("pico-client")) {
+    //         Serial.println("Reconnected to MQTT broker");
+    //     } else {
+    //         Serial.println("Failed to reconnect to MQTT broker");
+    //         Serial.println("State: " + String(mqttClient.state()));
+    //     }
+    // }
+    // mqttClient.loop(); // Maintain MQTT connection
 
     // Read and display climate values
     display.setCursor(0, 32);
@@ -117,8 +117,8 @@ void loop() {
     // String tempString = "id:1,value:" + tempDataStr;
     // Serial.println(tempString);
 
-    sendData(temperatureTopic, tempDataStr);
-    delay(1000);
+    sendData(temperatureTopic + picoID, tempDataStr);
+    delay(2000);
 
     // sendData(temperatureTopic, tempDataStr);
 

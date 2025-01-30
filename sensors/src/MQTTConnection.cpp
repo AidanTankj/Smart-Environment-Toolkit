@@ -13,12 +13,6 @@ void connectToMQTT(const char* mqttServer, int mqttPort, PubSubClient mqttClient
         Serial.println("Failed to connect to MQTT broker");
         Serial.println("State: " + String(mqttClient.state()));
     }
-
-    // while (!mqttClient.connect("pico-client")) {
-    //     Serial.println("Failed to connect to MQTT broker");
-    //     Serial.println("State: " + String(mqttClient.state()));
-    // }
-    // Serial.println("Connected to MQTT broker");
 }
 
 // Maintain connection to broker
@@ -33,6 +27,17 @@ void maintainConnection(const char* mqttServer, int mqttPort, PubSubClient mqttC
         }
     }
     mqttClient.loop();
+}
+
+// Sending data
+void sendData(String topic, String value, PubSubClient mqttClient, String picoID) {
+    if (mqttClient.connected()) {
+        String jsonPayload = "{\"id\": \"" + picoID + "\", \"value\": \"" + value + "\"}";
+        mqttClient.publish(topic.c_str(), jsonPayload.c_str());
+        Serial.println("Data sent: " + jsonPayload);
+    } else {
+        Serial.println("MQTT not connected");
+    }
 }
 
 // Function to process the received message
