@@ -19,6 +19,7 @@ model Staffs {
   name      String
   surname   String
   password  String   @unique
+  iv        String   // Store the IV (Initialization Vector) used for encryption
   role      Role     @default(normal)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
