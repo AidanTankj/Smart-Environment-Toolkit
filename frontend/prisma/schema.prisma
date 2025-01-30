@@ -56,10 +56,9 @@ model Luggages {
   luggageId   String     @id @default(cuid())
   passengerId String // Scalar field to store the foreign key
   passenger   Passengers @relation(fields: [passengerId], references: [passengerId]) // Relation field
-  weight      Int
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
-  zoneN       Int
+  zoneN       Int?
 
   picoId String @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
