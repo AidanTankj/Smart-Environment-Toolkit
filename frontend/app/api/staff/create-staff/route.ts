@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
-import { generateSecurePassword } from "@/lib/secure-password";
+import { generateSecurePassword, encryptPassword } from "@/lib/secure-password";
 
 // Define the API handler
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -43,10 +43,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     // Encrypt the password using sha256
     console.log("Encrypting the password");
-    const encryptedPassword = crypto
-      .createHash("sha256")
-      .update(password)
-      .digest("hex");
+    const { encryptedData, iv } = encryptPassword(password);
+    const encryptedPassword = encryptedData;
 
     // Check if the password already exists
     console.log("Checking if the password already exists");
@@ -67,6 +65,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       data: {
         username,
         password: encryptedPassword,
+        iv,
         surname,
         name,
       },
