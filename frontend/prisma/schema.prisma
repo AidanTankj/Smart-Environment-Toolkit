@@ -3,6 +3,13 @@ generator client {
 }
 
 enum Role {
+  visitor
+  passenger
+  staff
+  luggage
+}
+
+enum StaffRole {
   normal
   super
 }
@@ -14,16 +21,16 @@ datasource db {
 }
 
 model Staffs {
-  staffId   String   @id @default("")
-  username  String   @unique
+  staffId   String    @id @default("")
+  username  String    @unique
   name      String
   surname   String
-  password  String   @unique
+  password  String    @unique
   iv        String // Store the IV (Initialization Vector) used for encryption
-  role      Role     @default(normal)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  zoneN     String?  @default("0")
+  role      StaffRole @default(normal)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  zoneN     String?   @default("0")
 
   // Make picoId optional
   picoId String? @unique
@@ -31,7 +38,9 @@ model Staffs {
 }
 
 model Picos {
-  picoId     String      @id @default(cuid())
+  picoId String @id @default(cuid())
+  role   Role   @default(visitor)
+
   Staffs     Staffs?
   Passengers Passengers?
   Luggages   Luggages?
