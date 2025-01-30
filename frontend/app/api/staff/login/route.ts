@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import crypto from "crypto";
+import { decryptPassword } from "@/lib/secure-password";
 import jwt from "jsonwebtoken";
 
 const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-very-long";
@@ -38,20 +38,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // Encrypt the password using sha256
-    console.log("Encrypting the password");
-    const encryptedPassword = crypto
-      .createHash("sha256")
-      .update(password)
-      .digest("hex");
+    // Encrypt the password
+    console.log("Dencrypting the password");
+    const decryptedPassword = decryptPassword(
+      existingStaff.password,
+      existingStaff.iv,
+    );
 
-    // Check if the password hash corresponds to the one given
-    console.log("Getting the password hash from the database");
-    const existingPassword = await prisma.staffs.findUnique({
-      where: { password: encryptedPassword },
-    });
-
-    if (existingPassword != encryptedPassword) {
+    if (password != decryptedPassword) {
       return NextResponse.json(
         { error: "This is not the correct password LOL" },
         { status: 400 },
@@ -78,6 +72,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         staff: {
           id: existingStaff.staffId,
           username: existingStaff.username,
+          role: existingStaff.role,
         },
       },
       { status: 200 },

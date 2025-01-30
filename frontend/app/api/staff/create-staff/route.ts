@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { generateSecurePassword, encryptPassword } from "@/lib/secure-password";
 import crypto from "crypto";
-import { generateSecurePassword } from "@/lib/secure-password";
+
+function generateStaffId(): string {
+  return crypto.randomBytes(4).toString("hex").toUpperCase(); // 8-character hex ID
+}
 
 // Define the API handler
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -43,10 +47,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     // Encrypt the password using sha256
     console.log("Encrypting the password");
-    const encryptedPassword = crypto
-      .createHash("sha256")
-      .update(password)
-      .digest("hex");
+    const { encryptedData, iv } = encryptPassword(password);
+    const encryptedPassword = encryptedData;
 
     // Check if the password already exists
     console.log("Checking if the password already exists");
@@ -65,8 +67,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     console.log("Saving the username and encrypted password to the database");
     const newStaff = await prisma.staffs.create({
       data: {
+        staffId: generateStaffId(),
         username,
         password: encryptedPassword,
+        iv,
+        surname,
+        name,
       },
     });
 
@@ -78,7 +84,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       {
         message: "Staff created successfully",
         staff: {
-          id: newStaff.id,
+          id: newStaff.staffId,
           username: newStaff.username,
           name,
           surname,

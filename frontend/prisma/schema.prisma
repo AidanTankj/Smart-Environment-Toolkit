@@ -3,6 +3,13 @@ generator client {
 }
 
 enum Role {
+  visitor
+  passenger
+  staff
+  luggage
+}
+
+enum StaffRole {
   normal
   super
 }
@@ -14,15 +21,16 @@ datasource db {
 }
 
 model Staffs {
-  staffId   String   @id @default(cuid())
-  username  String   @unique
+  staffId   String    @id @default("")
+  username  String    @unique
   name      String
   surname   String
-  password  String   @unique
-  role      Role     @default(normal)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  zoneN     String?
+  password  String    @unique
+  iv        String // Store the IV (Initialization Vector) used for encryption
+  role      StaffRole @default(normal)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  zoneN     String?   @default("0")
 
   // Make picoId optional
   picoId String? @unique
@@ -30,7 +38,9 @@ model Staffs {
 }
 
 model Picos {
-  picoId     String      @id @default(cuid())
+  picoId String @id @default(cuid())
+  role   Role   @default(visitor)
+
   Staffs     Staffs?
   Passengers Passengers?
   Luggages   Luggages?
@@ -38,13 +48,12 @@ model Picos {
 }
 
 model Passengers {
-  passengerId  String   @id @default(cuid())
-  name         String
-  surname      String
-  flightNumber String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  zoneN        Int
+  passport  String   @id @default("")
+  name      String
+  surname   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  zoneN     String   @default("0")
 
   picoId   String     @unique
   pico     Picos?     @relation(fields: [picoId], references: [picoId])
@@ -54,11 +63,10 @@ model Passengers {
 model Luggages {
   luggageId   String     @id @default(cuid())
   passengerId String // Scalar field to store the foreign key
-  passenger   Passengers @relation(fields: [passengerId], references: [passengerId]) // Relation field
-  weight      Int
+  passenger   Passengers @relation(fields: [passengerId], references: [passport]) // Relation field
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
-  zoneN       Int
+  zoneN       String     @default("0")
 
   picoId String @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
@@ -67,10 +75,8 @@ model Luggages {
 model Temperatures {
   temperatureId String   @id @default(cuid())
   temp          Float
-  humidity      Float
-  pressure      Float
   createdAt     DateTime @default(now())
-  zoneN         Int
+  zoneN         String   @default("0")
 
   // TODO: do we need the id of the pico?
 }
@@ -79,9 +85,18 @@ model Visitors {
   visitorId String   @id @default(cuid())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  zoneN     Int
+  zoneN     String   @default("0")
 
   // Make picoId optional
   picoId String? @unique
   pico   Picos?  @relation(fields: [picoId], references: [picoId])
+}
+
+model FlightInfo {
+  // passport, flight number, 
+  // keeping it simple for now
+  flightN  String @id @default(cuid())
+  name     String
+  surname  String
+  passport String @unique
 }
