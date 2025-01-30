@@ -3,8 +3,8 @@
 #include <Adafruit_SSD1306.h>
 #include "bme68xLibrary.h"
 #include "climateSensor.h"
-#include <WebSocketsClient.h>
-#include <WiFi.h> 
+#include <WiFi.h>
+#include <PubSubClient.h>
 
 // Define OLED screen dimensions
 #define SCREEN_WIDTH 128
@@ -18,38 +18,64 @@
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
-//WiFI             // Port server is listening
+//WiFI             
 const char* ssid = "Kitchen";
 const char* password = "Havana12";
 int port = 4242;
 WiFiServer server(port);
 WiFiClient client;
 
-// WebSocket server address
-const char* serverIP = "192.168.0.164"; 
-const int serverPort = 1883;               
+// MQTT broker details
+const char* mqttServer = "192.168.0.165"; // My laptops local IP
+const int mqttPort = 1883;   
+PubSubClient mqttClient(client);
+const char* topic = "temperature/";
+
+// Pico details
+String picoID = "pico_1";
+
+
+// Function to connect to Wi-Fi
+void connectWiFi() {
+    Serial.print("Connecting to Wi-Fi...");
+    WiFi.begin(ssid, password);
+    while (WiFi.status() != WL_CONNECTED) {
+        delay(500);
+        Serial.print(".");
+    }
+    Serial.println("\nWi-Fi connected");
+}
+
+// Function to connect to MQTT broker
+void connectMQTT() {
+    mqttClient.setServer(mqttServer, mqttPort);
+    while (!mqttClient.connected()) {
+        Serial.print("Connecting to MQTT broker...");
+        if (mqttClient.connect("pico_client")) {
+            Serial.println("Connected to MQTT broker");
+        } else {
+            Serial.print("Failed, rc=");
+            Serial.print(mqttClient.state());
+            Serial.println(" Retrying in 5 seconds...");
+            delay(5000);
+        }
+    }
+}
 
 void setup() {
     Serial.begin(115200);
-
-    // Connect to Wi-Fi
-    WiFi.mode(WIFI_STA);
-    WiFi.begin(ssid, password);
-    while (WiFi.status() != WL_CONNECTED) {
-        delay(1000);
-        Serial.println("Connecting to WiFi...");
-    }
-    Serial.println("Connected to WiFi");
-
-    // Initialize the climate sensor
-    initClimateSensor(display, bme);
-
+    connectWiFi();
+    connectMQTT();
 }
 
 void loop() {
+    if (!mqttClient.connected()) {
+        connectMQTT();
+    }
+    mqttClient.loop();
 
-    double tempData = tempValue(display, bme);
-    delay(10000);
-
+    // Publish a message
+    mqttClient.publish(topic, "Hello from Pico");
+    Serial.println("Message published");
+    delay(5000);
 }
-
