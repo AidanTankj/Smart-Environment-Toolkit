@@ -61,15 +61,34 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       });
     }
 
-    // Add the person to the passengers table
-    console.log("Creating new passenger");
-    const newPassenger = await prisma.passengers.create({
+    // Check if the person already exists in the passengers table
+    // If it does, update the person's details
+    // If it doesn't, create a new person in the passengers table
+    console.log("Checking if person exists in passengers table");
+    let personFound = await prisma.passengers.findUnique({
+      where: { passport: passportN },
+    });
+
+    if (!personFound) {
+      // Create a new person in the passengers table
+      console.log("Creating new passenger");
+      personFound = await prisma.passengers.create({
+        data: {
+          picoId: personPicoId,
+          passport: passportN,
+          name: person.name,
+          surname: person.surname,
+          zoneN: visitorZoneN || 0, // Set zone 0 by default
+        },
+      });
+    }
+
+    // Update the person's details if they already exist
+    console.log("Updating person in passengers table");
+    await prisma.passengers.update({
+      where: { passport: passportN },
       data: {
         picoId: personPicoId,
-        passport: passportN,
-        name: person.name,
-        surname: person.surname,
-        zoneN: visitorZoneN || 0, // Set zone 0 by default
       },
     });
 
@@ -77,7 +96,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const response = NextResponse.json(
       {
         message: "New passenger checked in successfully",
-        passenger: newPassenger,
+        passenger: personFound,
       },
       { status: 200 },
     );
