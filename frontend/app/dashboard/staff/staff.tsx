@@ -1,37 +1,24 @@
-import { revalidatePath } from "next/cache";
 import { StaffData, columns } from "./columns";
 import { DataTable } from "./data-table";
 
 async function getData(): Promise<StaffData[]> {
-  // Fetch data from your API here.
-  return [
-    {
-      staffId: 23,
-      id: "728ed52f",
-      amount: 100,
-      username: "Little Johnny",
-    },
-    {
-      staffId: 22,
-      id: "728ed52f",
-      amount: 100,
-      username: "Little Johnny",
-    },
-    {
-      staffId: 22,
-      id: "728ed52f",
-      amount: 100,
-      username: "Little Johnny",
-    },
-    {
-      staffId: 22,
-      id: "728ed52f",
-      amount: 100,
-      username: "Little Johnny",
-    },
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
-    // ...
-  ];
+  const response = await fetch(`${baseUrl}/api/get-info/all-staff-info`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(`API request failed with status ${response.status}`);
+  }
+
+  const data = await response.json();
+  console.log(data);
+  return data.decryptedStaffs;
 }
 
 export default async function DemoPage() {

@@ -21,13 +21,41 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     // Get the staff details
     console.log("Getting all staff details");
-    const allStaffs = await prisma.staffs.findMany();
+    const allStaffs = await prisma.staffs.findMany({
+      select: {
+        staffId: true,
+        username: true,
+        password: true,
+        iv: true,
+      },
+    });
 
-    const decryptedStaffs = allStaffs.map((staff) => ({
-      staffId: staff.staffId,
-      username: staff.username,
-      password: decryptPassword(staff.password, staff.iv), // Decrypt password
-    }));
+    const decryptedStaffs = allStaffs.map((staff) => {
+      if (!staff.password || !staff.iv) {
+        console.warn(
+          `Skipping decryption for staffId: ${staff.staffId} (Missing password or IV)`,
+        );
+        return {
+          staffId: staff.staffId,
+          username: staff.username,
+          password: "N/A (Missing encrypted data)",
+        };
+      }
+
+      let decryptedPassword;
+      try {
+        decryptedPassword = decryptPassword(staff.password, staff.iv);
+      } catch (error) {
+        console.error(`Decryption failed for staffId: ${staff.staffId}`, error);
+        decryptedPassword = "Decryption Error";
+      }
+
+      return {
+        staffId: staff.staffId,
+        username: staff.username,
+        password: decryptedPassword,
+      };
+    });
 
     // Return the token and user details
     const response = NextResponse.json(
