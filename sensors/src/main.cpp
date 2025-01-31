@@ -129,6 +129,7 @@ void loop() {
         updateSignals(wifiSignals);
         if (isEmpty(wifiSignals, NUM_WIFI_SOURCES)) {
             startAlarm(buzzerTone, display, buzzer);
+            blinkRed(strip);
         }
         delay(1);   // short delay
     }
