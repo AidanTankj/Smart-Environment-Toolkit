@@ -119,7 +119,7 @@ export default function Overview() {
           credentials: "include",
         });
         const tempData = await tempRes.json();
-
+        console.log("tempData:", tempData);
 
         // Merge data properly instead of overwriting
         // Store the fetched data separately
@@ -128,7 +128,7 @@ export default function Overview() {
           passengers: passengerData.allPassengersLocations.length,
           luggage: luggageData.allLuggagesLocations.length,
           staff: staffData.allStaffsLocations.length,
-          temperatures: tempData.temperatures || [],
+          temperatures: tempData.values || [],
         });
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -221,7 +221,7 @@ export default function Overview() {
               {data?.temperatures?.length > 0 ? (
                 data.temperatures.map((zone, index) => (
                   <TableRow key={index}>
-                    <TableCell>{zone.zone}</TableCell>
+                    <TableCell>{zone.zoneN}</TableCell>
                     <TableCell>{zone.temp}°C</TableCell>
                   </TableRow>
                 ))
