@@ -22,6 +22,7 @@ const char* mqttServer = "172.20.10.5"; // My laptops local IP
 const int mqttPort = 1883;
 PubSubClient mqttClient(wifiClient);
 String tempTopic = "temperature/";
+String locationTopic = "location/";
 
 // Pico ID
 const String picoID = "pico_1";
@@ -80,12 +81,28 @@ void loop() {
     mqttClient.loop(); 
     connectToMQTT();
 
-    // Reading climate values 
-    double tempData = tempValue(display, bme);
+    /*
+       Climate Values 
+    */
+     
+    double tempData = tempValue(display, bme);      // Reading climate values
     String tempDataStr = String(tempData);          // int to string
 
-    // Sending temperature data
-    sendData(tempTopic + picoID, tempDataStr.c_str());
+    sendData(tempTopic + picoID, tempDataStr.c_str());  // Sending temperature data
+
+    /*
+        Location data
+    */
+
+    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {     // Calculate position
+        updateSignals();
+        delay(1);   // short delay
+    }
+
+    int zone = calculatePosition(); // Assuming 1 - check in area, 2 - security, 3 - boarding
+    String zoneStr = String(zone);  // Convert zone to string
+
+    sendData(locationTopic, zoneStr.c_str());
 
 
     delay(5000); // Send data every 5 seconds (adjust as needed)
@@ -107,5 +124,7 @@ void setup() {
 
     // Initialise climate sensor
     initClimateSensor(display, bme);
+
+    // Need to update with Rim's buzzer code
 
 }
