@@ -1,6 +1,7 @@
 #include "light&Sound.h"
 #include "Display.h"
 #include "Buzzer.h"
+#include "location.h"
 
 // Function to set all LEDs to a specific color
 void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel strip) {
@@ -55,6 +56,24 @@ void stopAlarm(Display display, Buzzer buzzer) {
     display.display();
     buzzer.stop();
 }
+
+
+/**
+ * @brief Checks whether a 2D array is empty
+ * @param arr the Array to check in the form Arr[row][col]
+ * @param rows how many rows in the array
+ * @param cols how many columns in the array
+ * @returns true or false
+ */
+bool isEmpty(int arr[][NUM_SOURCE_HISTORY], int rows) {
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < NUM_SOURCE_HISTORY; j++) {
+            if (arr[i][j] != 0) return false;
+        }
+    }
+    return true;
+}
+
 
 void gerald(Adafruit_NeoPixel strip) {
     // turn pixels to green one by one with delay between each pixel

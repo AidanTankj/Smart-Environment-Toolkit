@@ -1,13 +1,10 @@
 #include <Arduino.h>
 #include "WiFi.h"
+#include "location.h"
 
-const int NUM_WIFI_SOURCES = 3;     // Expected number of Wifi sources to look for
-const int NUM_SOURCE_HISTORY = 10;  // Amount of measurements to take before sending position
-
-int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY] = {0};    // Stores each measurement 
 
 // Scans for available WiFi networks and updates historical record of signal strengths for each detected network
-void updateSignals() {
+void updateSignals(int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY]) {
     int networks = WiFi.scanNetworks();
     // Loops through each detected network 
     for (int i = 0; i < networks; i++) {
@@ -33,7 +30,7 @@ void updateSignals() {
 }
 
 // Calculates the location of the pico
-int calculatePosition(){
+int calculatePosition(int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY] ){
     // static unsigned int position = 0;   // start with invalid position of id 0
     
     // closest Station [0] and its average [1]
