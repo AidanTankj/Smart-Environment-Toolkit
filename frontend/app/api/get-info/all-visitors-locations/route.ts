@@ -21,7 +21,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Get the passengeers details
     console.log("Getting all visitors details");
     const allVisitorsLocations = await prisma.visitors.findMany({
-      where: { picoId: { not: null } },
       select: {
         visitorId: true,
         picoId: true,
