@@ -53,6 +53,8 @@ export default function MyComponent() {
           parseJSON(response4),
         ]);
 
+        console.log("single temp", temperature);
+
         // Store fetched data separately before updating state
         setFetchedData({
           passengers: Array.isArray(passengers?.allPassengersLocations)
@@ -64,8 +66,8 @@ export default function MyComponent() {
           luggage: Array.isArray(luggage?.allLuggagesLocations)
             ? luggage.allLuggagesLocations
             : [],
-          temperature: Array.isArray(temperature?.temperatures)
-            ? temperature.temperatures
+          temperature: Array.isArray(temperature?.values) // ✅ Fix: Access `values`
+            ? temperature.values
             : [],
         });
       } catch (err) {
@@ -84,24 +86,27 @@ export default function MyComponent() {
 
   useEffect(() => {
     if (fetchedData) {
-      console.log("Updating State with:", fetchedData);
+      console.log("🚀 Updating State with MAP:", fetchedData);
 
-      // Create an array of 6 quadrants, filling missing zones with 0
-      const quadrantData = Array.from({ length: 6 }, (_, index) => ({
-        passengers:
-          fetchedData.passengers.filter((p) => p.zoneN == index.toString())
-            .length || 0,
-        staff:
-          fetchedData.staff.filter((s) => s.zoneN == index.toString()).length ||
-          0,
-        luggage:
-          fetchedData.luggage.filter((l) => l.zoneN == index.toString())
-            .length || 0,
-        temperature:
-          fetchedData.temperature.find((t) => t.zoneN == index.toString())
-            ?.temp || 0,
-      }));
+      const quadrantData = Array.from({ length: 6 }, (_, index) => {
+        const zoneString = (1+ index).toString(); // Ensure it's compared as a string
 
+        return {
+          passenger:
+            fetchedData.passengers.filter((p) => p.zoneN === zoneString)
+              .length || 0,
+          staff:
+            fetchedData.staff.filter((s) => s.zoneN === zoneString).length || 0,
+          luggage:
+            fetchedData.luggage.filter((l) => l.zoneN === zoneString).length ||
+            0,
+          temperature:
+            fetchedData.temperature.find((t) => t.zoneN === zoneString)?.temp ||
+            0, // Find the temperature for the zone
+        };
+      });
+
+      console.log("✅ Final Quadrant Data:", quadrantData);
       setValues(quadrantData);
     }
   }, [fetchedData]);
