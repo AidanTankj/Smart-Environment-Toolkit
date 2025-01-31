@@ -98,16 +98,17 @@ export default function Overview() {
 
         const luggageData = await luggageRes.json();
 
-        // // Fetch visitor data
-        // const visitorRes = await fetch("/api/get-info/all-visitors-locations", {
-        //   method: "GET",
-        //   headers: {
-        //     "Content-Type": "application/json",
-        //   },
-        //   credentials: "include",
-        // });
-        //
-        // const visitorData = await visitorRes.json();
+        // Fetch visitor data
+        const visitorRes = await fetch("/api/get-info/all-visitors-locations", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
+
+        const visitorData = await visitorRes.json();
+        console.log("visitorData:", visitorData);
 
         // Fetch temperature data
         const tempRes = await fetch("/api/get-info/latest-temps-by-zone", {
@@ -119,15 +120,11 @@ export default function Overview() {
         });
         const tempData = await tempRes.json();
 
-        console.log("Staff data:", staffData);
-        console.log("Passenger data:", passengerData);
-        console.log("Luggage data:", luggageData);
-        // console.log("Visitor data:", visitorData);
 
         // Merge data properly instead of overwriting
         // Store the fetched data separately
         setFetchedData({
-          visitors: 10,
+          visitors: visitorData.allVisitorsLocations.length,
           passengers: passengerData.allPassengersLocations.length,
           luggage: luggageData.allLuggagesLocations.length,
           staff: staffData.allStaffsLocations.length,
@@ -221,21 +218,21 @@ export default function Overview() {
               </TableRow>
             </TableHeader>
             <TableBody>
-  {data?.temperatures?.length > 0 ? (
-    data.temperatures.map((zone, index) => (
-      <TableRow key={index}>
-        <TableCell>{zone.zone}</TableCell>
-        <TableCell>{zone.temp}°C</TableCell>
-      </TableRow>
-    ))
-  ) : (
-    <TableRow>
-      <TableCell colSpan={2} className="text-center">
-        No data available
-      </TableCell>
-    </TableRow>
-  )}
-</TableBody>
+              {data?.temperatures?.length > 0 ? (
+                data.temperatures.map((zone, index) => (
+                  <TableRow key={index}>
+                    <TableCell>{zone.zone}</TableCell>
+                    <TableCell>{zone.temp}°C</TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={2} className="text-center">
+                    No data available
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
           </Table>
         </CardContent>
       </Card>
