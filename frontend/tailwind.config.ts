@@ -29,7 +29,7 @@ export default {
   			sm: 'calc(var(--radius) - 4px)'
   		},
 		backgroundImage: {
-        'dashboard-bg': "url('@/components/bg2.jpg')", // Change path accordingly
+        'dashboard-bg': "url('/bg2.jpg')", // Change path accordingly
       }
   	}
   },
