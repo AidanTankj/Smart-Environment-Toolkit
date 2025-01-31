@@ -21,6 +21,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Link from "next/link";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 const formSchema = z.object({
   picoId: z
@@ -293,6 +295,14 @@ export function ProfileForm() {
     });
 
     console.log("res form 1", res);
+    
+    if (res.ok) {
+      toast("Passenger successfully checked-in!", {
+        description: `Passport No: ${values.passportNo}`, 
+      });
+    } else {
+      toast("Error", { description: "Check-in failed." });
+    }
   }
 
   return (
