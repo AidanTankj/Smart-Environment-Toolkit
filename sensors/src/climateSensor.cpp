@@ -17,6 +17,7 @@ void initClimateSensor(Adafruit_SSD1306 &display, Bme68x &bme) {
     // display.clearDisplay(); //Clear the OLED display buffer
 
     // Initialize climate sensor
+    Wire.begin();
     bme.begin(0x76, Wire);
 
     if (bme.checkStatus() == BME68X_ERROR) {
@@ -63,7 +64,7 @@ double tempValue(Adafruit_SSD1306 &display, Bme68x &bme) {
             display.display();
 
             if (data.gas_index == 2) // Sequential mode sleeps after this measurement
-                delay(250);
+                delay(500);
             display.fillRect(0, 32, 128, 28, SSD1306_BLACK);
         } while (nFieldsLeft);
     }

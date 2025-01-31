@@ -14,7 +14,7 @@
 
 
 // Wi-Fi credentials
-const char* ssid = "Lesley"; // xD it worked only with iPhone XR for me
+const char* ssid = "Kitchen"; // xD it worked only with iPhone XR for me
 const char* password = "Havana12";
 WiFiClient wifiClient;
 
@@ -98,53 +98,55 @@ void loop() {
      
     double tempData = tempValue(display, bme);      // Reading climate values
     String tempDataStr = String(tempData);          // int to string
+    Serial.println("Temp: " + tempDataStr);
 
-    sendData(tempTopic + picoID, tempDataStr.c_str());  // Sending temperature data
+    // sendData(tempTopic + picoID, tempDataStr.c_str());  // Sending temperature data
 
     /*
         Location data
     */
 
-    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {     // Calculate position
-        updateSignals(wifiSignals);
-        delay(1);   // short delay
-    }
+    // for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {     // Calculate position
+    //     updateSignals(wifiSignals);
+    //     delay(1);   // short delay
+    // }
 
-    int zone = calculatePosition(wifiSignals); // Assuming 1 - check in area, 2 - security, 3 - boarding
-    String zoneStr = String(zone);  // Convert zone to string
+    // int zone = calculatePosition(wifiSignals); // Assuming 1 - check in area, 2 - security, 3 - boarding
+    // Serial.println("Zone: " + zone);
+    // String zoneStr = String(zone);  // Convert zone to string
 
-    sendData(locationTopic, zoneStr.c_str());
+    // // sendData(locationTopic, zoneStr.c_str());
 
-    bool isAuthorised = authorisedZone(zone, type);     // Checks if user is authorised in zone
-    // If user is unauthorised in zone, flash red and buzz
-    blinkRed(strip, isAuthorised);
+    // bool isAuthorised = authorisedZone(zone, type);     // Checks if user is authorised in zone
+    // // If user is unauthorised in zone, flash red and buzz
+    // blinkRed(strip, isAuthorised);
 
-    // If user is outside the airport, it will buzz
-    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
-        display.clearDisplay();
-        updateSignals(wifiSignals);
-        if (isEmpty(wifiSignals, NUM_WIFI_SOURCES)) {
-            startAlarm(buzzerTone, display, buzzer);
-            blinkRed(strip, false);
-        }
-        delay(1);   // short delay
-    }
-    stopAlarm(display, buzzer);
+    // // If user is outside the airport, it will buzz
+    // for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
+    //     display.clearDisplay();
+    //     updateSignals(wifiSignals);
+    //     if (isEmpty(wifiSignals, NUM_WIFI_SOURCES)) {
+    //         startAlarm(buzzerTone, display, buzzer);
+    //         blinkRed(strip, false);
+    //     }
+    //     delay(1);   // short delay
+    // }
+    // stopAlarm(display, buzzer);
 
 
-    delay(5000); // Send data every 5 seconds (adjust as needed)
+    delay(2000); // Send data every 5 seconds (adjust as needed)
 }
 
 void setup() {
     Serial.begin(115200);
-    WiFi.mode(WIFI_STA);
-    // Connect to Wi-Fi
-    WiFi.begin(ssid, password);
-    while (WiFi.status() != WL_CONNECTED) {
-        delay(1000);
-        Serial.println("Connecting to WiFi...");
-    }
-    Serial.println("Connected to WiFi");
+    // WiFi.mode(WIFI_STA);
+    // // Connect to Wi-Fi
+    // WiFi.begin(ssid, password);
+    // while (WiFi.status() != WL_CONNECTED) {
+    //     delay(1000);
+    //     Serial.println("Connecting to WiFi...");
+    // }
+    // Serial.println("Connected to WiFi");
 
     // Connect to MQTT broker
     // connectToMQTT();
