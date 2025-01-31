@@ -117,21 +117,21 @@ void loop() {
 
     // sendData(locationTopic, zoneStr.c_str());
 
-    bool isAuthorised = authorisedZone(zone, type);     // Checks if user is authorised in zone
-    // If user is unauthorised in zone, flash red and buzz
-    blinkRed(strip, isAuthorised);
+    // bool isAuthorised = authorisedZone(zone, type);     // Checks if user is authorised in zone
+    // // If user is unauthorised in zone, flash red and buzz
+    // blinkRed(strip, isAuthorised);
 
-    // If user is outside the airport, it will buzz
-    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
-        display.clearDisplay();
-        updateSignals(wifiSignals);
-        if (isEmpty(wifiSignals, NUM_WIFI_SOURCES)) {
-            startAlarm(buzzerTone, display, buzzer);
-            blinkRed(strip, false);
-        }
-        delay(1);   // short delay
-    }
-    stopAlarm(display, buzzer);
+    // // If user is outside the airport, it will buzz
+    // for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
+    //     display.clearDisplay();
+    //     updateSignals(wifiSignals);
+    //     if (isEmpty(wifiSignals, NUM_WIFI_SOURCES)) {
+    //         startAlarm(buzzerTone, display, buzzer);
+    //         blinkRed(strip, false);
+    //     }
+    //     delay(1);   // short delay
+    // }
+    // stopAlarm(display, buzzer);
 
 
     delay(2000); // Send data every 5 seconds (adjust as needed)
