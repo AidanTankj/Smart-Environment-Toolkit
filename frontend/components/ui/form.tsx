@@ -621,8 +621,18 @@ export function AddStaffForm({
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema5>) {
+  async function onSubmit(values: z.infer<typeof formSchema5>) {
     //Submit button function
+    console.log(values);
+
+    const response = await fetch("/api/staff/create-staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+      credentials: "include",
+    });
+
+    console.log("Response:", response.json());
 
     setOpen(false);
     router.refresh();
