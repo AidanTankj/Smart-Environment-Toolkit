@@ -30,7 +30,22 @@ ChartJS.register(
   Legend,
 );
 
+interface FetchedData {
+  visitors: number;
+  passengers: number;
+  luggage: number;
+  staff: number;
+  temperatures: {
+    zone: string;
+    temp: number;
+    humidity: number;
+    pressure: number;
+  }[];
+}
+
 export default function Overview() {
+  // State to hold fetched API data before updating main state
+  const [fetchedData, setFetchedData] = useState<FetchedData | null>(null);
   const [data, setData] = useState({
     visitors: 0,
     passengers: 0,
@@ -45,17 +60,81 @@ export default function Overview() {
   });
 
   useEffect(() => {
-    const fetchDataStaff = async () => {
+    const fetchData = async () => {
       try {
-        const response = await fetch("/api/get-info/all-staff-locations", {
+        // Fetch staff data
+        const staffRes = await fetch("/api/get-info/all-staff-locations", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
           },
           credentials: "include",
         });
-        const result = await response.json();
-        setData(result);
+        console.log("Staff response:", staffRes);
+        const staffData = await staffRes.json();
+        console.log("Staff responsej jj:", staffData);
+        console.log("staff length:", staffData.allStaffsLocations.length);
+
+        // Fetch passenger data
+        const passengerRes = await fetch(
+          "/api/get-info/all-passengers-locations",
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          },
+        );
+
+        const passengerData = await passengerRes.json();
+
+        // Fetch luggage data
+        const luggageRes = await fetch("/api/get-info/all-luggages-locations", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
+
+        const luggageData = await luggageRes.json();
+
+        // // Fetch visitor data
+        // const visitorRes = await fetch("/api/get-info/all-visitors-locations", {
+        //   method: "GET",
+        //   headers: {
+        //     "Content-Type": "application/json",
+        //   },
+        //   credentials: "include",
+        // });
+        //
+        // const visitorData = await visitorRes.json();
+
+        // Fetch temperature data
+        const tempRes = await fetch("/api/get-info/latest-temps-by-zone", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
+        const tempData = await tempRes.json();
+
+        console.log("Staff data:", staffData);
+        console.log("Passenger data:", passengerData);
+        console.log("Luggage data:", luggageData);
+        // console.log("Visitor data:", visitorData);
+
+        // Merge data properly instead of overwriting
+        // Store the fetched data separately
+        setFetchedData({
+          visitors: 10,
+          passengers: passengerData.allPassengersLocations.length,
+          luggage: luggageData.allLuggagesLocations.length,
+          staff: staffData.allStaffsLocations.length,
+          temperatures: tempData.temperatures || [],
+        });
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -64,7 +143,23 @@ export default function Overview() {
     fetchData();
     const interval = setInterval(fetchData, 5000); //   5s referesh
     return () => clearInterval(interval);
-  }, []);
+  }, []); // Only run on mount
+
+  useEffect(() => {
+    if (fetchedData) {
+      console.log("🚀 Updating State with:", fetchedData);
+
+      setData((prevData) => {
+        console.log("🔄 Previous State:", prevData);
+        const newState = {
+          ...prevData,
+          ...fetchedData, // Apply updates
+        };
+        console.log("✅ New State:", newState);
+        return newState;
+      });
+    }
+  }, [fetchedData]);
 
   const barChartData = {
     labels: ["Passengers", "Luggage"],
