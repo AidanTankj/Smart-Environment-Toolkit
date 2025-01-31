@@ -21,7 +21,7 @@ WiFiClient wifiClient;
 const char* mqttServer = "172.20.10.5"; // My laptops local IP
 const int mqttPort = 1883;
 PubSubClient mqttClient(wifiClient);
-tempTopic = "temperature/";
+String tempTopic = "temperature/";
 
 // Pico ID
 const String picoID = "pico_1";
@@ -104,5 +104,8 @@ void setup() {
 
     // Connect to MQTT broker
     connectToMQTT();
+
+    // Initialise climate sensor
+    initClimateSensor(display, bme);
 
 }
