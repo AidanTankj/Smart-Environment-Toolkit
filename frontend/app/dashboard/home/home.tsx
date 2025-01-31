@@ -25,9 +25,15 @@ export default function Overview() {
   });
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchDataStaff = async () => {
       try {
-        const response = await fetch(""); // API HERE
+        const response = await fetch("/api/get-info/all-staff-locations", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
         const result = await response.json();
         setData(result);
       } catch (error) {
