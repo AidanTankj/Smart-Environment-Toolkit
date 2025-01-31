@@ -22,77 +22,75 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import Link from "next/link"
 
- 
+
 const formSchema = z.object({
   picoId: z
     .number()
     .min(1, {
-    message: "ID must be a number between 1 - 999",
-  })
+      message: "ID must be a number between 1 - 999",
+    })
     .max(999, {
-    message: "ID must be a number between 1 - 999",
-  }),
+      message: "ID must be a number between 1 - 999",
+    }),
   passportNo: z
     .string()
     .regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
       message: "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
-  }),
+    }),
 })
 
 const formSchema2 = z.object({
   picoId: z
     .number()
     .min(1, {
-    message: "ID must be a number between 1 - 999",
-  })
+      message: "ID must be a number between 1 - 999",
+    })
     .max(999, {
-    message: "ID must be a number between 1 - 999",
-  }),
+      message: "ID must be a number between 1 - 999",
+    }),
   staffId: z
     .number()
     .min(1, {
       message: "ID must be a number between 1 - 999",
-  }),
+    }),
 })
 
 const formSchema3 = z.object({
   picoId: z
     .number()
     .min(1, {
-    message: "ID must be a number between 1 - 999",
-  })
+      message: "ID must be a number between 1 - 999",
+    })
     .max(999, {
-    message: "ID must be a number between 1 - 999",
-  }),
+      message: "ID must be a number between 1 - 999",
+    }),
   luggagepicoId: z
     .number()
     .min(1, {
-    message: "ID must be a number between 1 - 999",
-  })
+      message: "ID must be a number between 1 - 999",
+    })
     .max(999, {
-    message: "ID must be a number between 1 - 999",
-  }),
+      message: "ID must be a number between 1 - 999",
+    }),
   passportNo: z
     .string()
     .regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
       message: "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
-  }),
+    }),
 })
 
 const formSchema4 = z.object({
   password: z
-  .string()
-  .min(8, {
-    message: "Password must be at least 8 characters long",
-  })
-  .max(128, {
-    message: "Password must not exceed 128 characters",
-  }),
-  staffId: z
-    .number()
-    .min(1, {
-      message: "ID must be a number between 1 - 999",
-  }),
+    .string()
+    .min(8, {
+      message: "Password must be at least 8 characters long",
+    })
+    .max(128, {
+      message: "Password must not exceed 128 characters",
+    }),
+ staffId: z
+    .string()
+    .min(1, { message: "ID must be a valid string" }), // Change to string()
 })
 
 const formSchema5 = z.object({
@@ -275,7 +273,7 @@ export function ProfileForm() {
       passportNo: "",
     },
   })
- 
+
   function onSubmit(values: z.infer<typeof formSchema>) {
 
     //Submit button function
@@ -314,7 +312,7 @@ export function ProfileForm() {
             <FormItem>
               <FormLabel>Passport Number</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your Passport Number" {...field} 
+                <Input placeholder="Enter your Passport Number" {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -337,7 +335,7 @@ export function ProfileForm2() {
       staffId: undefined,
     },
   })
- 
+
   function onSubmit(values: z.infer<typeof formSchema2>) {
 
     console.log(values)
@@ -374,9 +372,9 @@ export function ProfileForm2() {
             <FormItem>
               <FormLabel>Staff ID</FormLabel>
               <FormControl>
-                <Input 
+                <Input
                   type="number"
-                  placeholder="Enter your Staff ID" {...field} 
+                  placeholder="Enter your Staff ID" {...field}
                   value={field.value || ""}
                   onChange={(e) => field.onChange(e.target.valueAsNumber)}
                   className="bg-white bg-opacity-90 text-black"
@@ -402,7 +400,7 @@ export function ProfileForm3() {
       passportNo: "",
     },
   })
- 
+
   function onSubmit(values: z.infer<typeof formSchema3>) {
 
     console.log(values)
@@ -450,7 +448,7 @@ export function ProfileForm3() {
               <FormMessage />
             </FormItem>
           )}
-        />    
+        />
         <FormField
           control={form.control}
           name="passportNo"
@@ -458,7 +456,7 @@ export function ProfileForm3() {
             <FormItem>
               <FormLabel>Passport Number</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your Passport Number" {...field} 
+                <Input placeholder="Enter your Passport Number" {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -483,11 +481,11 @@ export function ProfileForm4() {
       password: "",
     },
   })
-  
+
   function onSubmit(values: z.infer<typeof formSchema4>) {
     //Submit button function
-    
-    router.push("/dashboard"); 
+
+    router.push("/dashboard");
   }
 
   return (
@@ -501,11 +499,11 @@ export function ProfileForm4() {
               <FormLabel>Staff ID</FormLabel>
               <FormControl>
                 <Input
-                  type="number"
+                  type="text"
                   placeholder="Enter your Staff ID"
                   {...field}
                   value={field.value || ""}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  onChange={(e) => field.onChange(e.target.value)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -522,9 +520,9 @@ export function ProfileForm4() {
               <FormLabel>Password</FormLabel>
               <FormControl>
                 <Input
-                  type="password" 
-                  placeholder="Enter your password" 
-                  {...field} 
+                  type="password"
+                  placeholder="Enter your password"
+                  {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -535,7 +533,7 @@ export function ProfileForm4() {
 
         <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
 
-        
+
       </form>
     </Form>
   );
@@ -543,7 +541,7 @@ export function ProfileForm4() {
 
 export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   const router = useRouter();
-  
+
   const form = useForm<z.infer<typeof formSchema5>>({
     resolver: zodResolver(formSchema5),
     defaultValues: {
@@ -552,12 +550,12 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
       username: "",
     },
   })
-  
+
   function onSubmit(values: z.infer<typeof formSchema5>) {
     //Submit button function
 
     setOpen(false);
-    router.refresh(); 
+    router.refresh();
   }
 
   return (
@@ -570,7 +568,7 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your name" {...field} 
+                <Input placeholder="Enter your name" {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -586,7 +584,7 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
             <FormItem>
               <FormLabel>Surname</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your surname" {...field} 
+                <Input placeholder="Enter your surname" {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -601,7 +599,7 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
             <FormItem>
               <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your preferred username" {...field} 
+                <Input placeholder="Enter your preferred username" {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -612,7 +610,7 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
 
         <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
 
-        
+
       </form>
     </Form>
   );

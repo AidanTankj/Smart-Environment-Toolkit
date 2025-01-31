@@ -15,8 +15,9 @@ export default function maps() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await fetch("/api/getMapData"); //API here
+        const response = await fetch("/api/get-info/all-visitors-location"); //API here
         const data = await response.json();
+        console.log("this is visitors data", data);
         setValues(data);
       } catch (error) {
         console.error("Error fetching data:", error);
