@@ -49,7 +49,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // If it does, remove it from the visitors table
     console.log("Checking if person exists in visitors table");
     const visitor = await prisma.visitors.findUnique({
-      where: { picoId: personPicoId },
+      where: { picoId: String(personPicoId) },
     });
 
     const visitorZoneN = visitor?.zoneN;
@@ -74,11 +74,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       console.log("Creating new passenger");
       personFound = await prisma.passengers.create({
         data: {
-          picoId: personPicoId,
           passport: passportN,
-          name: person.name,
-          surname: person.surname,
-          zoneN: visitorZoneN || 0, // Set zone 0 by default
+          zoneN: visitorZoneN || "0", // Set zone 0 by default
+          pico: {
+            connect: { picoId: String(personPicoId) },
+          },
         },
       });
     }

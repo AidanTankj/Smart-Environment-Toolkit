@@ -51,21 +51,33 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       where: { picoId: visitorPicoId },
     });
 
+    if (!visitor) {
+      return NextResponse.json(
+        { error: "Visitor does not exist" },
+        { status: 404 },
+      );
+    }
+
     const visitorZoneN = visitor?.zoneN;
 
-    if (visitor) {
-      console.log("Deleting person from visitors table");
-      await prisma.visitors.delete({
-        where: { picoId: visitorPicoId },
-      });
-    }
+    console.log("Deleting person from visitors table");
+    await prisma.visitors.delete({
+      where: { picoId: visitorPicoId },
+    });
 
     // Update the staff table with the new visitorPicoId
     console.log("Updating staff table with new visitorPicoId");
     const updatedStaff = await prisma.staffs.update({
       where: { staffId: staffId },
-      data: { picoId: visitorPicoId, zoneN: visitorZoneN },
+      data: { picoId: visitorPicoId.toString(), zoneN: visitorZoneN },
     });
+
+    if (!updatedStaff) {
+      return NextResponse.json(
+        { error: "Staff was not updated" },
+        { status: 500 },
+      );
+    }
 
     // Return the token and user details
     const response = NextResponse.json(
