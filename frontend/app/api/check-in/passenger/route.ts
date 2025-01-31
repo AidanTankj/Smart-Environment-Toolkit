@@ -48,16 +48,29 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // Check if the personPicoId exists in the visitors table
     // If it does, remove it from the visitors table
     console.log("Checking if person exists in visitors table");
+    console.log("personPicoId type:", typeof personPicoId, personPicoId);
+    const personPicoIdInt = parseInt(personPicoId, 10);
+    console.log("personPicoIdInt type:", typeof personPicoIdInt, personPicoIdInt);
+
+    if (isNaN(personPicoIdInt)) {
+      return NextResponse.json(
+        { error: "Invalid picoId format, must be a number" },
+        { status: 400 },
+      );
+    }
+
     const visitor = await prisma.visitors.findUnique({
-      where: { picoId: String(personPicoId) },
+      where: { picoId: personPicoIdInt }, // Correctly using an integer
     });
+
+    console.log("visitor:", visitor);
 
     const visitorZoneN = visitor?.zoneN;
 
     if (visitor) {
       console.log("Deleting person from visitors table");
       await prisma.visitors.delete({
-        where: { picoId: personPicoId },
+        where: { picoId: personPicoIdInt },
       });
     }
 
@@ -77,7 +90,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           passport: passportN,
           zoneN: visitorZoneN || "0", // Set zone 0 by default
           pico: {
-            connect: { picoId: String(personPicoId) },
+            connect: { picoId: personPicoIdInt },
           },
         },
       });
@@ -88,7 +101,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     await prisma.passengers.update({
       where: { passport: passportN },
       data: {
-        picoId: personPicoId,
+        picoId: personPicoIdInt,
       },
     });
 

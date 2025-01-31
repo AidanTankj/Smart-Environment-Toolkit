@@ -44,6 +44,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
+    // Convert personPicoId to an integer
+    const personPicoIdInt = parseInt(personPicoId, 10);
+
     // Check if the person already exists in the passengers table
     // If it does, update the person's details
     console.log("Checking if person exists in passengers table");
@@ -58,7 +61,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         data: {
           passport: passportN,
           zoneN: "0",
-          picoId: personPicoId,
+          picoId: personPicoIdInt,
         },
       });
 
@@ -70,15 +73,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     await prisma.passengers.update({
       where: { passport: passportN },
       data: {
-        picoId: personPicoId,
+        picoId: personPicoIdInt,
       },
     });
+
+    // Convert luggagePicoId to an integer
+    const luggagePicoIdInt = parseInt(luggagePicoId, 10);
 
     // Create a new luggae
     console.log("Create a new luggage");
     const luggage = await prisma.luggages.create({
       data: {
-        picoId: luggagePicoId,
+        picoId: luggagePicoIdInt,
         passengerId: passportN,
       },
     });

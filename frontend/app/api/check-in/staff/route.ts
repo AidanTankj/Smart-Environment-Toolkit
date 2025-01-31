@@ -44,11 +44,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
+    // Convert visitorPicoId to an integer
+    const visitorPicoIdInt = parseInt(visitorPicoId, 10);
+
     // Check if the personPicoId exists in the visitors table
     // If it does, remove it from the visitors table
     console.log("Checking if person exists in visitors table");
     const visitor = await prisma.visitors.findUnique({
-      where: { picoId: visitorPicoId },
+      where: { picoId: visitorPicoIdInt },
     });
 
     if (!visitor) {
@@ -62,14 +65,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     console.log("Deleting person from visitors table");
     await prisma.visitors.delete({
-      where: { picoId: visitorPicoId },
+      where: { picoId: visitorPicoIdInt },
     });
 
     // Update the staff table with the new visitorPicoId
     console.log("Updating staff table with new visitorPicoId");
     const updatedStaff = await prisma.staffs.update({
       where: { staffId: staffId },
-      data: { picoId: visitorPicoId.toString(), zoneN: visitorZoneN },
+      data: { picoId: visitorPicoIdInt, zoneN: visitorZoneN },
     });
 
     if (!updatedStaff) {
