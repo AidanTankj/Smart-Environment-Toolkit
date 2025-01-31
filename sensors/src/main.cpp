@@ -1,9 +1,16 @@
 #include <Arduino.h>
-#include "WiFi.h"
-
+#include <Adafruit_SSD1306.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_NeoPixel.h>
 #include <PubSubClient.h>
-
+#include "bme68xLibrary.h"
+#include "WiFi.h"
 #include "Display.h"
+
+#include "climateSensor.h"
+#include "location.h"
+#include "light.h"
+
 
 // Wi-Fi credentials
 const char* ssid = "iPhone Danylo XR"; // xD it worked only with iPhone XR for me
@@ -14,9 +21,15 @@ WiFiClient wifiClient;
 const char* mqttServer = "172.20.10.5"; // My laptops local IP
 const int mqttPort = 1883;
 PubSubClient mqttClient(wifiClient);
+tempTopic = "temperature/";
 
 // Pico ID
 const String picoID = "pico_1";
+
+// Display
+Display display = Display();
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+Bme68x bme;
 
 
 void connectToWiFi() {
@@ -64,10 +77,18 @@ void loop() {
             Serial.println("State: " + String(mqttClient.state()));
         }
     }
-    mqttClient.loop(); // Maintain MQTT connection
+    mqttClient.loop(); 
     connectToMQTT();
-    sendData("temperature/" + picoID, String(97));
-    delay(2000); // Send data every 5 seconds (adjust as needed)
+
+    // Reading climate values 
+    double tempData = tempValue(display, bme);
+    String tempDataStr = String(tempData);          // int to string
+
+    // Sending temperature data
+    sendData(tempTopic + picoID, tempDataStr.c_str());
+
+
+    delay(5000); // Send data every 5 seconds (adjust as needed)
 }
 
 void setup() {
@@ -84,5 +105,4 @@ void setup() {
     // Connect to MQTT broker
     connectToMQTT();
 
-    // Need to add logic of reading location
 }
