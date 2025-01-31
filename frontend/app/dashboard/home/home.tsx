@@ -39,13 +39,11 @@ export default function Overview() {
     temperatures: Array(6).fill({
       zone: "",
       temp: 0,
-      humidity: 0,
-      pressure: 0,
     }),
   });
 
   useEffect(() => {
-    const fetchDataStaff = async () => {
+    const fetchData = async () => {
       try {
         const response = await fetch("/api/get-info/all-staff-locations", {
           method: "GET",
@@ -125,20 +123,24 @@ export default function Overview() {
               <TableRow>
                 <TableHead>Zone</TableHead>
                 <TableHead>Temperature (°C)</TableHead>
-                <TableHead>Humidity (%)</TableHead>
-                <TableHead>Pressure (hPa)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.temperatures.map((zone, index) => (
-                <TableRow key={index}>
-                  <TableCell>{zone.zone}</TableCell>
-                  <TableCell>{zone.temp}°C</TableCell>
-                  <TableCell>{zone.humidity}%</TableCell>
-                  <TableCell>{zone.pressure} hPa</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
+  {data?.temperatures?.length > 0 ? (
+    data.temperatures.map((zone, index) => (
+      <TableRow key={index}>
+        <TableCell>{zone.zone}</TableCell>
+        <TableCell>{zone.temp}°C</TableCell>
+      </TableRow>
+    ))
+  ) : (
+    <TableRow>
+      <TableCell colSpan={2} className="text-center">
+        No data available
+      </TableCell>
+    </TableRow>
+  )}
+</TableBody>
           </Table>
         </CardContent>
       </Card>
