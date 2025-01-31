@@ -14,8 +14,8 @@
 
 
 // Wi-Fi credentials
-const char* ssid = "iPhone Danylo XR"; // xD it worked only with iPhone XR for me
-const char* password = "11301729";
+const char* ssid = "Lesley"; // xD it worked only with iPhone XR for me
+const char* password = "Havana12";
 WiFiClient wifiClient;
 
 // MQTT broker details
@@ -31,7 +31,7 @@ String type = "Passenger";
 
 // Display
 Display display = Display();
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+// Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
 // Instance of the LED strip
@@ -80,17 +80,17 @@ void sendData(String topic, String value) {
 
 void loop() {
     // Maintaining connection
-    if (!mqttClient.connected()) {
-        Serial.println("Reconnecting to MQTT broker...");
-        if (mqttClient.connect("pico-client")) {
-            Serial.println("Reconnected to MQTT broker");
-        } else {
-            Serial.println("Failed to reconnect to MQTT broker");
-            Serial.println("State: " + String(mqttClient.state()));
-        }
-    }
-    mqttClient.loop(); 
-    connectToMQTT();
+    // if (!mqttClient.connected()) {
+    //     Serial.println("Reconnecting to MQTT broker...");
+    //     if (mqttClient.connect("pico-client")) {
+    //         Serial.println("Reconnected to MQTT broker");
+    //     } else {
+    //         Serial.println("Failed to reconnect to MQTT broker");
+    //         Serial.println("State: " + String(mqttClient.state()));
+    //     }
+    // }
+    // mqttClient.loop(); 
+    // connectToMQTT();
 
     /*
        Climate Values 
@@ -117,11 +117,7 @@ void loop() {
 
     bool isAuthorised = authorisedZone(zone, type);     // Checks if user is authorised in zone
     // If user is unauthorised in zone, flash red and buzz
-    if (!isAuthorised) {
-        strip.clear();
-    } else {
-        blinkRed(strip);
-    }
+    blinkRed(strip, isAuthorised);
 
     // If user is outside the airport, it will buzz
     for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {
@@ -129,7 +125,7 @@ void loop() {
         updateSignals(wifiSignals);
         if (isEmpty(wifiSignals, NUM_WIFI_SOURCES)) {
             startAlarm(buzzerTone, display, buzzer);
-            blinkRed(strip);
+            blinkRed(strip, false);
         }
         delay(1);   // short delay
     }
@@ -151,7 +147,7 @@ void setup() {
     Serial.println("Connected to WiFi");
 
     // Connect to MQTT broker
-    connectToMQTT();
+    // connectToMQTT();
 
     // Initialise climate sensor
     initClimateSensor(display, bme);

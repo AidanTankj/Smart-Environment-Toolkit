@@ -11,7 +11,7 @@
 
 
 void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel strip);
-void blinkRed(Adafruit_NeoPixel strip);
+void blinkRed(Adafruit_NeoPixel strip, bool isAuthorised);
 void startAlarm(int buzzerTone, Display display, Buzzer buzzer);
 void stopAlarm(Display display, Buzzer buzzer);
 bool isEmpty(int arr[][NUM_SOURCE_HISTORY], int rows);

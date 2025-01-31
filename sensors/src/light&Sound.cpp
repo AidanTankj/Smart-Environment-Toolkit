@@ -13,18 +13,21 @@ void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel stri
 }
 
 // Function to blink red lights
-void blinkRed(Adafruit_NeoPixel strip) {
-    // turn on all pixels to red at the same time for two seconds
-    for (int pixel = 0; pixel < NUM_PIXELS; pixel++) { // for each pixel
-        strip.setPixelColor(pixel, strip.Color(255, 0, 0)); // it only takes effect if pixels.show() is called
-    }
-    strip.show(); // Send the updated pixel colors to the LED strip
-    delay(DELAY_INTERVAL); // Keep the red light on for a while
+void blinkRed(Adafruit_NeoPixel strip, bool isAuthorised) {
+    while (isAuthorised) {
+        // turn on all pixels to red at the same time for two seconds
+        for (int pixel = 0; pixel < NUM_PIXELS; pixel++) { // for each pixel
+            strip.setPixelColor(pixel, strip.Color(255, 0, 0)); // it only takes effect if pixels.show() is called
+        }
+        strip.show(); // Send the updated pixel colors to the LED strip
+        delay(DELAY_INTERVAL); // Keep the red light on for a while
 
-    // Turn off all pixels
-    strip.clear(); // Clear all pixels (set to black/off)
-    strip.show();  // Send the update to turn them off
-    delay(DELAY_INTERVAL); // Keep the LEDs off for a while
+        // Turn off all pixels
+        strip.clear(); // Clear all pixels (set to black/off)
+        strip.show();  // Send the update to turn them off
+        delay(DELAY_INTERVAL); // Keep the LEDs off for a while
+
+    }
 }
 
 // Change pin lights according to 
