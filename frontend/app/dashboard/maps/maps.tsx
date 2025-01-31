@@ -6,6 +6,7 @@ interface QuadrantData {
   passenger: number;
   staff: number;
   luggage: number;
+  temperature: number;
 }
 
 export default function maps() {
@@ -27,7 +28,7 @@ export default function maps() {
   }, []);
 
   return (
-    <div className="flex justify-center items-center w-full overflow-hidden">
+    <div className="flex justify-center items-center container mx-auto py-10 w-full overflow-hidden">
 
       <div className="w-[90%] md:w-[80%] lg:w-[60%] aspect-[3/2] border-8 border-grey-400 grid grid-cols-3 grid-rows-2 bg-white">
        
@@ -35,12 +36,13 @@ export default function maps() {
           values.map((item, index) => (
             <div
               key={index}
-              className="text-[clamp(0rem,1.2vw,2rem)] flex flex-col justify-center items-center border border-gray-400 p-4 text-center"
+              className="text-[clamp(0rem,1.2vw,1.2rem)] flex flex-col justify-center items-center border border-gray-400 p-4 text-center"
             >
               <span className="font-bold">Quadrant {index + 1}</span>
               <span className="text-blue-600">🧑‍🤝‍🧑 Passengers: {item.passenger}</span>
               <span className="text-green-600">👨‍✈️ Staff: {item.staff}</span>
               <span className="text-orange-600">🧳 Luggage: {item.luggage}</span>
+              <span className="text-red-600">🌡️ Temperature: {item.temperature}</span>
             </div>
           ))
         ) : (

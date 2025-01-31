@@ -44,10 +44,6 @@ export const columns: ColumnDef<StaffData>[] = [
     },
   },
   {
-    accessorKey: "amount",
-    header: "Amount",
-  },
-  {
     id: "actions",
     cell: ({ row }) => {
       const staff = row.original;
