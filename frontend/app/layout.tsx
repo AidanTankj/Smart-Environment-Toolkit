@@ -11,7 +11,7 @@ import type { AppProps } from "next/app";
 import { usePathname } from "next/navigation";
 import { HeaderFadeDashboard } from "@/components/ui/header-fade";
 import { useState } from "react";
-
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode;}) 
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <Toaster />
       </body>
 
 {/*       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}> 

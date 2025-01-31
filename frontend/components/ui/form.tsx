@@ -374,6 +374,13 @@ export function ProfileForm2() {
     });
 
     console.log("res form 2", res.json());
+    if (res.ok) {
+      toast("Staff successfully checked-in!", {
+        description: `Staff No: ${values.staffId}`,
+      });
+    } else {
+      toast("Error", { description: "Check-in failed." });
+    }
   }
 
   return (
@@ -460,6 +467,13 @@ export function ProfileForm3() {
     });
 
     console.log("res form 3", res.json());
+    if (res.ok) {
+      toast("Luggage successfully checked-in!", {
+        description: `Luggage No: ${values.luggagepicoId}`,
+      });
+    } else {
+      toast("Error", { description: "Check-in failed." });
+    }
   }
 
   return (
