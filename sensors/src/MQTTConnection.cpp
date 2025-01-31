@@ -5,6 +5,7 @@ String lastMessage;
 
 // Connect to MQTT broker
 void connectToMQTT(const char* mqttServer, int mqttPort, PubSubClient mqttClient) {
+    Serial.println("Connecting to broker...");
     mqttClient.setServer(mqttServer, mqttPort);
     mqttClient.setKeepAlive(60); // Set keep-alive to 60 seconds
     if (mqttClient.connect("pico-client", "status/esp32", 1, true, "Offline")) {
@@ -12,6 +13,7 @@ void connectToMQTT(const char* mqttServer, int mqttPort, PubSubClient mqttClient
     } else {
         Serial.println("Failed to connect to MQTT broker");
         Serial.println("State: " + String(mqttClient.state()));
+        delay(2000);
     }
 }
 
