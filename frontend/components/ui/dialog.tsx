@@ -133,8 +133,6 @@ export function AddStaff() {
 
       console.log("Response:", response.json());
 
-      if (!response.ok) throw new Error("Failed to add staff");
-
       alert("Staff added successfully!");
       setName("");
       setSurname("");

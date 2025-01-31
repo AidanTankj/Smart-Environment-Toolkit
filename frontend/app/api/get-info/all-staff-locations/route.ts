@@ -21,7 +21,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Get the staff details
     console.log("Getting all staff details");
     const allStaffsLocations = await prisma.staffs.findMany({
-      where: { picoId: { not: null } },
       select: {
         staffId: true,
         picoId: true,
