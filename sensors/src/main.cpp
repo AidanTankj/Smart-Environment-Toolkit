@@ -82,14 +82,7 @@ void setup() {
     Serial.println("Connected to WiFi");
 
     // Connect to MQTT broker
-    mqttClient.setServer(mqttServer, mqttPort);
-    mqttClient.setKeepAlive(60); // Set keep-alive to 60 seconds
-    if (mqttClient.connect("pico-client")) {
-        Serial.println("Connected to MQTT broker");
-    } else {
-        Serial.println("Failed to connect to MQTT broker");
-        Serial.println("State: " + String(mqttClient.state()));
-    }
+    connectToMQTT();
 
     // Need to add logic of reading location
 }
