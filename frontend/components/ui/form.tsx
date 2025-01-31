@@ -28,7 +28,7 @@ const formSchema = z.object({
   picoId: z
     .string()
     .min(1, {
-      message: "ID must be a number between 1 - 999",
+      message: "ID must be a valid string",
     })
     .max(999, {
       message: "ID must be a number between 1 - 999",
@@ -40,10 +40,10 @@ const formSchema = z.object({
 });
 
 const formSchema2 = z.object({
-  picoId: z.number().min(1, {
+  picoId: z.string().min(1, {
     message: "ID must be a valid string",
   }),
-  staffId: z.number().min(1, {
+  staffId: z.string().min(1, {
     message: "ID must be a number between 1 - 999",
   }),
 });
@@ -367,8 +367,23 @@ export function ProfileForm2() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema2>) {
+  async function onSubmit(values: z.infer<typeof formSchema2>) {
     console.log(values);
+
+    // Submit on api endpoint api/check-in/staff
+    const res = await fetch("/api/check-in/staff", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        visitorPicoId: values.picoId,
+        staffId: values.staffId,
+      }),
+      credentials: "include",
+    });
+
+    console.log("res form 2", res.json());
   }
 
   return (
@@ -385,11 +400,11 @@ export function ProfileForm2() {
               <FormLabel>Pico ID</FormLabel>
               <FormControl>
                 <Input
-                  type="number"
+                  type="text"
                   placeholder="Enter your Pico ID"
                   {...field}
                   value={field.value || ""}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  onChange={(e) => field.onChange(e.target.value)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -406,11 +421,11 @@ export function ProfileForm2() {
               <FormLabel>Staff ID</FormLabel>
               <FormControl>
                 <Input
-                  type="number"
+                  type="text"
                   placeholder="Enter your Staff ID"
                   {...field}
                   value={field.value || ""}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  onChange={(e) => field.onChange(e.target.value)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
