@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import * as LabelPrimitive from "@radix-ui/react-label"
-import { Slot } from "@radix-ui/react-slot"
+import * as React from "react";
+import * as LabelPrimitive from "@radix-ui/react-label";
+import { Slot } from "@radix-ui/react-slot";
 import {
   Controller,
   ControllerProps,
@@ -10,50 +10,41 @@ import {
   FieldValues,
   FormProvider,
   useFormContext,
-} from "react-hook-form"
-import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
-import { Input } from "@/components/ui/input"
+} from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { Input } from "@/components/ui/input";
 
-import { cn } from "@/lib/utils"
-import { Label } from "@/components/ui/label"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
-import Link from "next/link"
-
+import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import Link from "next/link";
 
 const formSchema = z.object({
   picoId: z
-    .number()
+    .string()
     .min(1, {
       message: "ID must be a number between 1 - 999",
     })
     .max(999, {
       message: "ID must be a number between 1 - 999",
     }),
-  passportNo: z
-    .string()
-    .regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
-      message: "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
-    }),
-})
+  passportNo: z.string().regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
+    message:
+      "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
+  }),
+});
 
 const formSchema2 = z.object({
-  picoId: z
-    .number()
-    .min(1, {
-      message: "ID must be a number between 1 - 999",
-    })
-    .max(999, {
-      message: "ID must be a number between 1 - 999",
-    }),
-  staffId: z
-    .number()
-    .min(1, {
-      message: "ID must be a number between 1 - 999",
-    }),
-})
+  picoId: z.number().min(1, {
+    message: "ID must be a valid string",
+  }),
+  staffId: z.number().min(1, {
+    message: "ID must be a number between 1 - 999",
+  }),
+});
 
 const formSchema3 = z.object({
   picoId: z
@@ -72,12 +63,11 @@ const formSchema3 = z.object({
     .max(999, {
       message: "ID must be a number between 1 - 999",
     }),
-  passportNo: z
-    .string()
-    .regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
-      message: "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
-    }),
-})
+  passportNo: z.string().regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
+    message:
+      "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
+  }),
+});
 
 const formSchema4 = z.object({
   password: z
@@ -88,48 +78,51 @@ const formSchema4 = z.object({
     .max(128, {
       message: "Password must not exceed 128 characters",
     }),
- staffId: z
-    .string()
-    .min(1, { message: "ID must be a valid string" }), // Change to string()
-})
+  staffId: z.string().min(1, { message: "ID must be a valid string" }), // Change to string()
+});
 
 const formSchema5 = z.object({
   name: z
     .string()
     .min(2, { message: "Name must be at least 2 characters long." })
     .max(50, { message: "Name must be at most 50 characters long." })
-    .regex(/^[A-Za-z\s]+$/, { message: "Name can only contain letters and spaces." }),
+    .regex(/^[A-Za-z\s]+$/, {
+      message: "Name can only contain letters and spaces.",
+    }),
 
   surname: z
     .string()
     .min(2, { message: "Surname must be at least 2 characters long." })
     .max(50, { message: "Surname must be at most 50 characters long." })
-    .regex(/^[A-Za-z\s]+$/, { message: "Surname can only contain letters and spaces." }),
+    .regex(/^[A-Za-z\s]+$/, {
+      message: "Surname can only contain letters and spaces.",
+    }),
 
   username: z
     .string()
     .min(4, { message: "Username must be at least 4 characters long." })
     .max(20, { message: "Username must be at most 20 characters long." })
-    .regex(/^[A-Za-z0-9]+$/, { message: "Username can only contain letters and numbers." }),
+    .regex(/^[A-Za-z0-9]+$/, {
+      message: "Username can only contain letters and numbers.",
+    }),
 });
 
-
-const Form = FormProvider
+const Form = FormProvider;
 
 type FormFieldContextValue<
   TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 > = {
-  name: TName
-}
+  name: TName;
+};
 
 const FormFieldContext = React.createContext<FormFieldContextValue>(
-  {} as FormFieldContextValue
-)
+  {} as FormFieldContextValue,
+);
 
 const FormField = <
   TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >({
   ...props
 }: ControllerProps<TFieldValues, TName>) => {
@@ -137,21 +130,21 @@ const FormField = <
     <FormFieldContext.Provider value={{ name: props.name }}>
       <Controller {...props} />
     </FormFieldContext.Provider>
-  )
-}
+  );
+};
 
 const useFormField = () => {
-  const fieldContext = React.useContext(FormFieldContext)
-  const itemContext = React.useContext(FormItemContext)
-  const { getFieldState, formState } = useFormContext()
+  const fieldContext = React.useContext(FormFieldContext);
+  const itemContext = React.useContext(FormItemContext);
+  const { getFieldState, formState } = useFormContext();
 
-  const fieldState = getFieldState(fieldContext.name, formState)
+  const fieldState = getFieldState(fieldContext.name, formState);
 
   if (!fieldContext) {
-    throw new Error("useFormField should be used within <FormField>")
+    throw new Error("useFormField should be used within <FormField>");
   }
 
-  const { id } = itemContext
+  const { id } = itemContext;
 
   return {
     id,
@@ -160,36 +153,36 @@ const useFormField = () => {
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
     ...fieldState,
-  }
-}
+  };
+};
 
 type FormItemContextValue = {
-  id: string
-}
+  id: string;
+};
 
 const FormItemContext = React.createContext<FormItemContextValue>(
-  {} as FormItemContextValue
-)
+  {} as FormItemContextValue,
+);
 
 const FormItem = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
-  const id = React.useId()
+  const id = React.useId();
 
   return (
     <FormItemContext.Provider value={{ id }}>
       <div ref={ref} className={cn("space-y-2", className)} {...props} />
     </FormItemContext.Provider>
-  )
-})
-FormItem.displayName = "FormItem"
+  );
+});
+FormItem.displayName = "FormItem";
 
 const FormLabel = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
 >(({ className, ...props }, ref) => {
-  const { error, formItemId } = useFormField()
+  const { error, formItemId } = useFormField();
 
   return (
     <Label
@@ -198,15 +191,16 @@ const FormLabel = React.forwardRef<
       htmlFor={formItemId}
       {...props}
     />
-  )
-})
-FormLabel.displayName = "FormLabel"
+  );
+});
+FormLabel.displayName = "FormLabel";
 
 const FormControl = React.forwardRef<
   React.ElementRef<typeof Slot>,
   React.ComponentPropsWithoutRef<typeof Slot>
 >(({ ...props }, ref) => {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
+  const { error, formItemId, formDescriptionId, formMessageId } =
+    useFormField();
 
   return (
     <Slot
@@ -220,50 +214,56 @@ const FormControl = React.forwardRef<
       aria-invalid={!!error}
       {...props}
     />
-  )
-})
-FormControl.displayName = "FormControl"
+  );
+});
+FormControl.displayName = "FormControl";
 
 const FormDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => {
-  const { formDescriptionId } = useFormField()
+  const { formDescriptionId } = useFormField();
 
   return (
     <p
       ref={ref}
       id={formDescriptionId}
-      className={cn("text-[0.8rem] text-neutral-500 dark:text-neutral-400", className)}
+      className={cn(
+        "text-[0.8rem] text-neutral-500 dark:text-neutral-400",
+        className,
+      )}
       {...props}
     />
-  )
-})
-FormDescription.displayName = "FormDescription"
+  );
+});
+FormDescription.displayName = "FormDescription";
 
 const FormMessage = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
-  const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message) : children
+  const { error, formMessageId } = useFormField();
+  const body = error ? String(error?.message) : children;
 
   if (!body) {
-    return null
+    return null;
   }
 
   return (
     <p
       ref={ref}
       id={formMessageId}
-      className={cn("text-[0.8rem] font-medium text-red-500 dark:text-red-900", className)}
+      className={cn(
+        "text-[0.8rem] font-medium text-red-500 dark:text-red-900",
+        className,
+      )}
       {...props}
     >
       {body}
     </p>
-  )
-})
-FormMessage.displayName = "FormMessage"
+  );
+});
+FormMessage.displayName = "FormMessage";
 
 export function ProfileForm() {
   const form = useForm<z.infer<typeof formSchema>>({
@@ -272,18 +272,35 @@ export function ProfileForm() {
       picoId: undefined,
       passportNo: "",
     },
-  })
+  });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     //Submit button function
 
-    console.log(values)
+    console.log(values);
+
+    // Submit on api endpoint api/check-in/passenger
+    const res = await fetch("/api/check-in/passenger", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        personPicoId: values.picoId,
+        passportN: values.passportNo,
+      }),
+      credentials: "include",
+    });
+
+    console.log("res form 1", res);
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4 text-gray-800">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="mt-4 space-y-4 text-gray-800"
+      >
         <FormField
           control={form.control}
           name="picoId"
@@ -292,11 +309,11 @@ export function ProfileForm() {
               <FormLabel>Pico ID</FormLabel>
               <FormControl>
                 <Input
-                  type="number"
+                  type="text"
                   placeholder="Enter your Pico ID"
                   {...field}
                   value={field.value || ""}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  onChange={(e) => field.onChange(e.target.value)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -312,7 +329,9 @@ export function ProfileForm() {
             <FormItem>
               <FormLabel>Passport Number</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your Passport Number" {...field}
+                <Input
+                  placeholder="Enter your Passport Number"
+                  {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -321,7 +340,9 @@ export function ProfileForm() {
           )}
         />
 
-        <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
+        <Button type="submit" className="!mt-6 bg-opacity-70">
+          Submit
+        </Button>
       </form>
     </Form>
   );
@@ -334,16 +355,18 @@ export function ProfileForm2() {
       picoId: undefined,
       staffId: undefined,
     },
-  })
+  });
 
   function onSubmit(values: z.infer<typeof formSchema2>) {
-
-    console.log(values)
+    console.log(values);
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4 text-gray-800">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="mt-4 space-y-4 text-gray-800"
+      >
         <FormField
           control={form.control}
           name="picoId"
@@ -374,7 +397,8 @@ export function ProfileForm2() {
               <FormControl>
                 <Input
                   type="number"
-                  placeholder="Enter your Staff ID" {...field}
+                  placeholder="Enter your Staff ID"
+                  {...field}
                   value={field.value || ""}
                   onChange={(e) => field.onChange(e.target.valueAsNumber)}
                   className="bg-white bg-opacity-90 text-black"
@@ -385,7 +409,9 @@ export function ProfileForm2() {
           )}
         />
 
-        <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
+        <Button type="submit" className="!mt-6 bg-opacity-70">
+          Submit
+        </Button>
       </form>
     </Form>
   );
@@ -399,16 +425,18 @@ export function ProfileForm3() {
       luggagepicoId: undefined,
       passportNo: "",
     },
-  })
+  });
 
   function onSubmit(values: z.infer<typeof formSchema3>) {
-
-    console.log(values)
+    console.log(values);
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4 text-gray-800">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="mt-4 space-y-4 text-gray-800"
+      >
         <FormField
           control={form.control}
           name="picoId"
@@ -456,7 +484,9 @@ export function ProfileForm3() {
             <FormItem>
               <FormLabel>Passport Number</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your Passport Number" {...field}
+                <Input
+                  placeholder="Enter your Passport Number"
+                  {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -465,7 +495,9 @@ export function ProfileForm3() {
           )}
         />
 
-        <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
+        <Button type="submit" className="!mt-6 bg-opacity-70">
+          Submit
+        </Button>
       </form>
     </Form>
   );
@@ -480,7 +512,7 @@ export function ProfileForm4() {
       staffId: undefined,
       password: "",
     },
-  })
+  });
 
   function onSubmit(values: z.infer<typeof formSchema4>) {
     //Submit button function
@@ -490,7 +522,10 @@ export function ProfileForm4() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4 text-gray-800">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="mt-4 space-y-4 text-gray-800"
+      >
         <FormField
           control={form.control}
           name="staffId"
@@ -531,15 +566,19 @@ export function ProfileForm4() {
           )}
         />
 
-        <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
-
-
+        <Button type="submit" className="!mt-6 bg-opacity-70">
+          Submit
+        </Button>
       </form>
     </Form>
   );
 }
 
-export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) {
+export function AddStaffForm({
+  setOpen,
+}: {
+  setOpen: (open: boolean) => void;
+}) {
   const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema5>>({
@@ -549,7 +588,7 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
       surname: "",
       username: "",
     },
-  })
+  });
 
   function onSubmit(values: z.infer<typeof formSchema5>) {
     //Submit button function
@@ -560,7 +599,10 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 text-gray-800">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-4 text-gray-800"
+      >
         <FormField
           control={form.control}
           name="name"
@@ -568,7 +610,9 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your name" {...field}
+                <Input
+                  placeholder="Enter your name"
+                  {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -584,7 +628,9 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
             <FormItem>
               <FormLabel>Surname</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your surname" {...field}
+                <Input
+                  placeholder="Enter your surname"
+                  {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -599,7 +645,9 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
             <FormItem>
               <FormLabel>Username</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your preferred username" {...field}
+                <Input
+                  placeholder="Enter your preferred username"
+                  {...field}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -608,9 +656,9 @@ export function AddStaffForm({ setOpen }: { setOpen: (open: boolean) => void }) 
           )}
         />
 
-        <Button type="submit" className="!mt-6 bg-opacity-70">Submit</Button>
-
-
+        <Button type="submit" className="!mt-6 bg-opacity-70">
+          Submit
+        </Button>
       </form>
     </Form>
   );
@@ -625,6 +673,4 @@ export {
   FormDescription,
   FormMessage,
   FormField,
-}
-
-
+};
