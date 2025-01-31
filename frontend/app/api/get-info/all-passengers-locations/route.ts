@@ -25,8 +25,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       select: {
         passengerId: true,
         picoId: true,
-        xLocation: true,
-        yLocation: true,
+        zoneN: true,
       },
     });
 
