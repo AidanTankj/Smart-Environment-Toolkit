@@ -6,10 +6,11 @@
 #include "bme68xLibrary.h"
 #include "WiFi.h"
 #include "Display.h"
+#include "Buzzer.h"
 
 #include "climateSensor.h"
 #include "location.h"
-#include "light.h"
+#include "light&Sound.h"
 
 
 // Wi-Fi credentials
@@ -35,6 +36,11 @@ Bme68x bme;
 
 // Instance of the LED strip
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
+
+// Buzzer
+Buzzer buzzer = Buzzer();
+int notThere = 0;
+int buzzerTone = 800;
 
 
 void connectToWiFi() {

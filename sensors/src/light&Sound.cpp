@@ -1,4 +1,6 @@
-#include "light.h"
+#include "light&Sound.h"
+#include "Display.h"
+#include "Buzzer.h"
 
 // Function to set all LEDs to a specific color
 void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel strip) {
@@ -30,6 +32,29 @@ void blinkRed(Adafruit_NeoPixel strip) {
     
 //     }
 // }
+
+
+/**
+ * Starts an alarm on the PICO
+ */
+void startAlarm(int buzzerTone, Display display, Buzzer buzzer) {
+    display.prepare();
+    display.printf("Return to %s", LOCATION);
+    display.display();
+
+    buzzer.playTone(buzzerTone);
+    if (buzzerTone == 800) buzzerTone = 900;
+    else buzzerTone = 800;
+}
+
+/**
+ * @brief Stop's the alarm on the PICO
+ */
+void stopAlarm(Display display, Buzzer buzzer) {
+    display.prepare();
+    display.display();
+    buzzer.stop();
+}
 
 void gerald(Adafruit_NeoPixel strip) {
     // turn pixels to green one by one with delay between each pixel
