@@ -23,7 +23,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const allPassengersLocations = await prisma.passengers.findMany({
       where: { picoId: { not: null } },
       select: {
-        passengerId: true,
+        passport: true,
         picoId: true,
         zoneN: true,
       },
