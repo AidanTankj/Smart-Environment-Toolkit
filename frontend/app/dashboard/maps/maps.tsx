@@ -8,7 +8,7 @@ interface QuadrantData {
   luggage: number;
 }
 
-export default function CounterGrid() {
+export default function maps() {
 
   const [values, setValues] = useState<QuadrantData[]>([]);
 
