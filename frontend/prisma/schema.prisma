@@ -29,7 +29,7 @@ model Staffs {
   iv        String // Store the IV (Initialization Vector) used for encryption
   role      StaffRole @default(normal)
   createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  updatedAt DateTime? @default(now())  @updatedAt
   zoneN     String?   @default("0")
 
   // Make picoId optional
@@ -50,7 +50,7 @@ model Picos {
 model Passengers {
   passport  String   @id @default("")
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime? @default(now()) @updatedAt
   zoneN     String   @default("0")
 
   picoId   Int        @unique
@@ -63,7 +63,7 @@ model Luggages {
   passengerId String // Scalar field to store the foreign key
   passenger   Passengers @relation(fields: [passengerId], references: [passport]) // Relation field
   createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  updatedAt   DateTime?  @default(now()) @updatedAt
   zoneN       String     @default("0")
 
   picoId Int    @unique
@@ -80,10 +80,10 @@ model Temperatures {
 }
 
 model Visitors {
-  visitorId Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
-  zoneN     String   @default("0")
+  visitorId Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @default(now()) @updatedAt
+  zoneN     String    @default("0")
 
   // Make picoId optional
   picoId Int?   @unique
