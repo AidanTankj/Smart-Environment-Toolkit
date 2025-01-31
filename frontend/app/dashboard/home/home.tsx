@@ -1,18 +1,33 @@
-"use client"
+"use client";
 import { useEffect, useState } from "react";
 import { Bar } from "react-chartjs-2";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
 
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
 
 ChartJS.register(
-  CategoryScale,   
-  LinearScale,     
-  BarElement,      
-  Title,         
-  Tooltip,         
-  Legend           
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
 );
 
 export default function Overview() {
@@ -21,7 +36,12 @@ export default function Overview() {
     passengers: 0,
     luggage: 0,
     staff: 0,
-    temperatures: Array(6).fill({ zone: "", temp: 0, humidity: 0, pressure: 0 })
+    temperatures: Array(6).fill({
+      zone: "",
+      temp: 0,
+      humidity: 0,
+      pressure: 0,
+    }),
   });
 
   useEffect(() => {
@@ -122,7 +142,7 @@ export default function Overview() {
           </Table>
         </CardContent>
       </Card>
-      
+
       <Card className="col-span-2">
         <CardHeader>
           <CardTitle>Luggage to Passengers Throughput</CardTitle>
