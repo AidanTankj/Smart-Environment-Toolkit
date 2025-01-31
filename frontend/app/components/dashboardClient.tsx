@@ -45,7 +45,7 @@ export default function DashboardClient({ pages }: DashboardClientProps) {
 
         {/* Main Section Content */}
         <main className="flex-1 bg-gray-100">
-          <div className="bg-[url('@/components/bg2.jpg')] bg-[size:35%] grid grid-rows-[20px_1fr_20px] justify-items-center min-h-screen p-8 pt-11">
+          <div className="bg-[url('/bg2.jpg')] bg-[size:35%] grid grid-rows-[20px_1fr_20px] justify-items-center min-h-screen p-8 pt-11">
             <div className="w-full flex flex-col gap-8 row-start-2 items-center py-7">
 
               {pages[selectedSection] || pages["home"]} 

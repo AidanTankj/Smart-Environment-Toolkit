@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_PASSWORD=example
+    ports:
+      - 5432:5432
+
+  app:
+    build:
+      context: .
+    image: nextjs-dev
+    ports:
+      - 3000:3000
+    environment:
+      - NODE_ENV=development
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - .git
+            - node_modules
+            - .next
+            - .docker
+            - .vscode
+            - .idea
+            - .env
+        - action: rebuild
+          path: package.json
