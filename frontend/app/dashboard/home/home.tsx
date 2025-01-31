@@ -71,7 +71,6 @@ export default function Overview() {
         console.log("Staff response:", staffRes);
         const staffData = await staffRes.json();
         console.log("Staff responsej jj:", staffData);
-        console.log("staff length:", staffData.allStaffsLocations.length);
 
         // Fetch passenger data
         const passengerRes = await fetch(
@@ -124,10 +123,10 @@ export default function Overview() {
         // Merge data properly instead of overwriting
         // Store the fetched data separately
         setFetchedData({
-          visitors: visitorData.allVisitorsLocations.length,
-          passengers: passengerData.allPassengersLocations.length,
-          luggage: luggageData.allLuggagesLocations.length,
-          staff: staffData.allStaffsLocations.length,
+          visitors: visitorData.allVisitorsLocations.length || 0,
+          passengers: passengerData.allPassengersLocations.length || 0,
+          luggage: luggageData.allLuggagesLocations.length || 0,
+          staff: staffData.allStaffsLocations.length || 0,
           temperatures: tempData.values || [],
         });
       } catch (error) {
