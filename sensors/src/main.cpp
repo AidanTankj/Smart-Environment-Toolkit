@@ -115,7 +115,7 @@ void loop() {
     Serial.println("Zone: " + zone);
     String zoneStr = String(zone);  // Convert zone to string
 
-    // sendData(locationTopic, zoneStr.c_str());
+    sendData(locationTopic, zoneStr.c_str());
 
     // bool isAuthorised = authorisedZone(zone, type);     // Checks if user is authorised in zone
     // // If user is unauthorised in zone, flash red and buzz
