@@ -26,11 +26,15 @@ String locationTopic = "location/";
 
 // Pico ID
 const String picoID = "pico_1";
+String type = "Passenger";
 
 // Display
 Display display = Display();
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
+
+// Instance of the LED strip
+Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
 
 
 void connectToWiFi() {
@@ -104,6 +108,14 @@ void loop() {
 
     sendData(locationTopic, zoneStr.c_str());
 
+    bool isAuthorised = authorisedZone(zone, type);     // Checks if user is authorised in zone
+    // If user is unauthorised in zone, flash red
+    if (!isAuthorised) {
+        strip.clear();
+    } else {
+        blinkRed(strip);
+    }
+
 
     delay(5000); // Send data every 5 seconds (adjust as needed)
 }
@@ -124,6 +136,9 @@ void setup() {
 
     // Initialise climate sensor
     initClimateSensor(display, bme);
+
+    // Initialise LED strip
+    strip.begin();
 
     // Need to update with Rim's buzzer code
 
