@@ -49,22 +49,12 @@ const formSchema2 = z.object({
 });
 
 const formSchema3 = z.object({
-  picoId: z
-    .number()
-    .min(1, {
-      message: "ID must be a number between 1 - 999",
-    })
-    .max(999, {
-      message: "ID must be a number between 1 - 999",
-    }),
-  luggagepicoId: z
-    .number()
-    .min(1, {
-      message: "ID must be a number between 1 - 999",
-    })
-    .max(999, {
-      message: "ID must be a number between 1 - 999",
-    }),
+  picoId: z.string().min(1, {
+    message: "ID must be a valid string",
+  }),
+  luggagepicoId: z.string().min(1, {
+    message: "ID must be a valid string",
+  }),
   passportNo: z.string().regex(/^[A-Z]{1,2}[0-9]{6,9}$/, {
     message:
       "Passport number must start with 1-2 uppercase letters followed by 6-9 digits.",
@@ -295,10 +285,10 @@ export function ProfileForm() {
     });
 
     console.log("res form 1", res);
-    
+
     if (res.ok) {
       toast("Passenger successfully checked-in!", {
-        description: `Passport No: ${values.passportNo}`, 
+        description: `Passport No: ${values.passportNo}`,
       });
     } else {
       toast("Error", { description: "Check-in failed." });
@@ -452,8 +442,24 @@ export function ProfileForm3() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema3>) {
+  async function onSubmit(values: z.infer<typeof formSchema3>) {
     console.log(values);
+
+    // Submit on api endpoint api/check-in/luggage
+    const res = await fetch("/api/check-in/luggage", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        personPicoId: values.picoId,
+        luggagePicoId: values.luggagepicoId,
+        passportN: values.passportNo,
+      }),
+      credentials: "include",
+    });
+
+    console.log("res form 3", res.json());
   }
 
   return (
@@ -467,14 +473,14 @@ export function ProfileForm3() {
           name="picoId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Pico ID</FormLabel>
+              <FormLabel>Person Pico ID</FormLabel>
               <FormControl>
                 <Input
-                  type="number"
+                  type="text"
                   placeholder="Enter your Pico ID"
                   {...field}
                   value={field.value || ""}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  onChange={(e) => field.onChange(e.target.value)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>
@@ -490,11 +496,11 @@ export function ProfileForm3() {
               <FormLabel>Luggage Pico ID</FormLabel>
               <FormControl>
                 <Input
-                  type="number"
+                  type="text"
                   placeholder="Enter your Luggage Pico ID"
                   {...field}
                   value={field.value || ""}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                  onChange={(e) => field.onChange(e.target.value)}
                   className="bg-white bg-opacity-90 text-black"
                 />
               </FormControl>

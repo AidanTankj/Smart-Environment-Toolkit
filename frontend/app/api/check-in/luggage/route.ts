@@ -57,8 +57,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       const newPerson = await prisma.passengers.create({
         data: {
           passport: passportN,
-          name: person.name,
-          surname: person.surname,
           zoneN: "0",
           picoId: personPicoId,
         },
