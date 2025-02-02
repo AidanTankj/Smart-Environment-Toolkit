@@ -19,15 +19,15 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Bme68x bme;
 
 //WiFI             
-const char* ssid = "Kitchen";
-const char* password = "Havana12";
+const char* ssid = "Sye's iPhone";
+const char* password = "123456789";
 int port = 4242;
 WiFiServer server(port);
 WiFiClient client;
 
 // MQTT broker details
-const char* mqttServer = "192.168.0.165"; // My laptops local IP
-const int mqttPort = 1883;   
+const char* mqttServer = "172.20.10.8";     // My laptops local IP
+const int mqttPort = 1883;                  // Port it'a listening on
 PubSubClient mqttClient(client);
 const char* topic = "temperature/";
 
@@ -40,17 +40,17 @@ void connectWiFi() {
     Serial.print("Connecting to Wi-Fi...");
     WiFi.begin(ssid, password);
     while (WiFi.status() != WL_CONNECTED) {
-        delay(500);
+        delay(2000);
         Serial.print(".");
     }
-    Serial.println("\nWi-Fi connected");
+    Serial.println("\nConnected to " + WiFi.localIP().toString());
 }
 
 // Function to connect to MQTT broker
 void connectMQTT() {
     mqttClient.setServer(mqttServer, mqttPort);
     while (!mqttClient.connected()) {
-        Serial.print("Connecting to MQTT broker...");
+        Serial.print("Connecting to MQTT broker... ");
         if (mqttClient.connect("pico_client")) {
             Serial.println("Connected to MQTT broker");
         } else {
@@ -64,18 +64,14 @@ void connectMQTT() {
 
 void setup() {
     Serial.begin(115200);
-    connectWiFi();
-    connectMQTT();
+    initClimateSensor(display, bme);
+    // connectWiFi();
+    // connectMQTT();
 }
 
 void loop() {
-    if (!mqttClient.connected()) {
-        connectMQTT();
-    }
-    mqttClient.loop();
-
-    // Publish a message
-    mqttClient.publish(topic, "Hello from Pico");
-    Serial.println("Message published");
+    double tempData = tempValue(display, bme);      // Reading climate values
+    String tempDataStr = String(tempData);          // int to string
+    Serial.println("Temp: " + tempDataStr);
     delay(5000);
 }

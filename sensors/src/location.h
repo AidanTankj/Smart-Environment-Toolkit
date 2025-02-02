@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 
-#define NUM_WIFI_SOURCES 3
+#define NUM_WIFI_SOURCES 5
 #define NUM_SOURCE_HISTORY 10
 
 // Function declarations
