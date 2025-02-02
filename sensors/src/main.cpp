@@ -5,10 +5,11 @@
 #include <PubSubClient.h>
 #include "bme68xLibrary.h"
 #include "WiFi.h"
+
 #include "Display.h"
 #include "Buzzer.h"
+#include "ClimateSensor.h"
 
-#include "climateSensor.h"
 #include "location.h"
 #include "light&Sound.h"
 
@@ -32,9 +33,10 @@ const String picoID = "3";
 String type = "Passenger";
 
 // Display
-Display display = Display();
-// Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
-Bme68x bme;
+Display display;
+
+// Climate sensor
+ClimateSensor climate;
 
 // Instance of the LED strip
 Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
@@ -98,7 +100,7 @@ void loop() {
        Climate Values 
     */
      
-    double tempData = tempValue(display, bme);      // Reading climate values
+    double tempData = climate.getTemperature();      // Reading climate values
     String tempDataStr = String(tempData);          // int to string
 
     sendData("temperature/" + picoID, String(tempData));  // Sending temperature data
@@ -163,7 +165,7 @@ void setup() {
     }
 
     // Initialise climate sensor
-    initClimateSensor(display, bme);
+    climate.setup();
 
     // Initialise LED strip
     strip.begin();
