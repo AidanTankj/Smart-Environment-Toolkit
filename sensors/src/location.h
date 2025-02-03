@@ -3,8 +3,9 @@
 
 #include <Arduino.h>
 
-#define NUM_WIFI_SOURCES 5
+#define NUM_WIFI_SOURCES 3
 #define NUM_SOURCE_HISTORY 10
+#define NO_DATA 500
 
 // Function declarations
 void updateSignals(int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY] );

@@ -84,26 +84,26 @@ void sendData(String topic, String value) {
 
 void loop() {
     //Maintaining connection
-     if (!mqttClient.connected()) {
-        Serial.println("Reconnecting to MQTT broker...");
-        if (mqttClient.connect("pico-client-3")) {
-            Serial.println("Reconnected to MQTT broker");
-        } else {
-            Serial.println("Failed to reconnect to MQTT broker");
-            Serial.println("State: " + String(mqttClient.state()));
-        }
-    }
-    mqttClient.loop(); // Maintain MQTT connection
-    connectToMQTT();
+    //  if (!mqttClient.connected()) {
+    //     Serial.println("Reconnecting to MQTT broker...");
+    //     if (mqttClient.connect("pico-client-3")) {
+    //         Serial.println("Reconnected to MQTT broker");
+    //     } else {
+    //         Serial.println("Failed to reconnect to MQTT broker");
+    //         Serial.println("State: " + String(mqttClient.state()));
+    //     }
+    // }
+    // mqttClient.loop(); // Maintain MQTT connection
+    // connectToMQTT();
 
     /*
        Climate Values 
     */
      
-    double tempData = climate.getTemperature();      // Reading climate values
-    String tempDataStr = String(tempData);          // int to string
+    // double tempData = climate.getTemperature();      // Reading climate values
+    // String tempDataStr = String(tempData);          // int to string
 
-    sendData("temperature/" + picoID, String(tempData));  // Sending temperature data
+    // sendData("temperature/" + picoID, String(tempData));  // Sending temperature data
 
     /*
         Location data
@@ -117,11 +117,15 @@ void loop() {
     Serial.println("Calculating zone...");
     int zone = calculatePosition(wifiSignals); // Assuming 1 - check in area, 2 - security, 3 - boarding
     String zoneStr = String(zone);  // Convert zone to string
-    Serial.println("Zone: " + zone);
+    Serial.println("Zone: " + zoneStr);
+    display.prepare();
+    display.printf("Zone: %d\n", zone);
+    display.display();
 
-    sendData(locationTopic+ picoID, String(zoneStr));
+    // sendData(locationTopic+ picoID, String(zoneStr));
 
     // bool isAuthorised = authorisedZone(zone, type);     // Checks if user is authorised in zone
+    // Serial.println("User allowed: " + Str(isAuthorised));
     // // If user is unauthorised in zone, flash red and buzz
     // blinkRed(strip, isAuthorised);
 
@@ -142,27 +146,30 @@ void loop() {
 }
 
 void setup() {
-    Serial.begin(115200);
-    WiFi.mode(WIFI_STA);
-    // Connect to Wi-Fi
-    WiFi.begin(ssid, password);
-    while (WiFi.status() != WL_CONNECTED) {
-        delay(1000);
-        Serial.println("Connecting to WiFi...");
-    }
-    Serial.println("Connected to WiFi");
+    // Serial.begin(115200);
+    // WiFi.mode(WIFI_STA);
+    // // Connect to Wi-Fi
+    // WiFi.begin(ssid, password);
+    // while (WiFi.status() != WL_CONNECTED) {
+    //     delay(1000);
+    //     Serial.println("Connecting to WiFi...");
+    // }
+    // Serial.println("Connected to WiFi");
 
     // Connect to MQTT broker
     // connectToMQTT();
     // Connect to MQTT broker
-    mqttClient.setServer(mqttServer, mqttPort);
-    mqttClient.setKeepAlive(60); // Set keep-alive to 60 seconds
-    if (mqttClient.connect("pico-client-3")) {
-        Serial.println("Connected to MQTT broker");
-    } else {
-        Serial.println("Failed to connect to MQTT broker");
-        Serial.println("State: " + String(mqttClient.state()));
-    }
+    // mqttClient.setServer(mqttServer, mqttPort);
+    // mqttClient.setKeepAlive(60); // Set keep-alive to 60 seconds
+    // if (mqttClient.connect("pico-client-3")) {
+    //     Serial.println("Connected to MQTT broker");
+    // } else {
+    //     Serial.println("Failed to connect to MQTT broker");
+    //     Serial.println("State: " + String(mqttClient.state()));
+    // }
+
+    // Display setup
+    display.setup();
 
     // Initialise climate sensor
     climate.setup();

@@ -6,20 +6,23 @@
 // Scans for available WiFi networks and updates historical record of signal strengths for each detected network
 void updateSignals(int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY]) {
     int networks = WiFi.scanNetworks();
-    // Loops through each detected network 
+    
+    // shift all info
+    for (int id = 0; id < NUM_WIFI_SOURCES; id++) {
+        for (int j = 1; j < NUM_SOURCE_HISTORY; j++)
+            wifiSignals[id][j - 1] = wifiSignals[id][j];
+        wifiSignals[id][NUM_SOURCE_HISTORY - 1] = NO_DATA;
+    }
+
     for (int i = 0; i < networks; i++) {
-        // Checks if the network starts with PicoW-R
         String name = String(WiFi.SSID(i));
         if (!name.startsWith("PicoW-R")) continue;
-        
-        // Extracts the ID of the router
+
         unsigned int id = name.substring(7).toInt() - 1;
 
-        // Extracts signal strength
         int volume = WiFi.RSSI(i);
 
         // shift source history by 1 and add volume to the end
-        for (int j = 1; j < NUM_SOURCE_HISTORY; j++) wifiSignals[id][j - 1] = wifiSignals[id][j];
         wifiSignals[id][NUM_SOURCE_HISTORY - 1] = volume;
         
         // DEBUGGING
@@ -27,6 +30,7 @@ void updateSignals(int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY]) {
         //     Serial.printf("%d, %d | ", id, wifiSignals[id][0]);
         // Serial.printf("\n");
     }
+
 }
 
 // Calculates the location of the pico
