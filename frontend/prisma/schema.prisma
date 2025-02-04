@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  visitor
+  passenger
+  staff
+  luggage
+}
+
+enum StaffRole {
+  normal
+  super
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Staffs {
+  staffId   String    @id @default("")
+  username  String    @unique
+  name      String
+  surname   String
+  password  String    @unique
+  iv        String // Store the IV (Initialization Vector) used for encryption
+  role      StaffRole @default(normal)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @default(now())  @updatedAt
+  zoneN     String?   @default("0")
+
+  // Make picoId optional
+  picoId Int?   @unique
+  pico   Picos? @relation(fields: [picoId], references: [picoId])
+}
+
+model Picos {
+  picoId Int  @id @default(autoincrement())
+  role   Role @default(visitor)
+
+  Staffs     Staffs?
+  Passengers Passengers?
+  Luggages   Luggages?
+  Visitors   Visitors?
+}
+
+model Passengers {
+  passport  String   @id @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime? @default(now()) @updatedAt
+  zoneN     String   @default("0")
+
+  picoId   Int        @unique
+  pico     Picos?     @relation(fields: [picoId], references: [picoId])
+  luggages Luggages[]
+}
+
+model Luggages {
+  luggageId   Int        @id @default(autoincrement())
+  passengerId String // Scalar field to store the foreign key
+  passenger   Passengers @relation(fields: [passengerId], references: [passport]) // Relation field
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime?  @default(now()) @updatedAt
+  zoneN       String     @default("0")
+
+  picoId Int    @unique
+  pico   Picos? @relation(fields: [picoId], references: [picoId])
+}
+
+model Temperatures {
+  temperatureId Int      @id @default(autoincrement())
+  temp          Float
+  createdAt     DateTime @default(now())
+  zoneN         String   @default("0")
+
+  // TODO: do we need the id of the pico?
+}
+
+model Visitors {
+  visitorId Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @default(now()) @updatedAt
+  zoneN     String    @default("0")
+
+  // Make picoId optional
+  picoId Int?   @unique
+  pico   Picos? @relation(fields: [picoId], references: [picoId])
+}
+
+model FlightInfo {
+  // passport, flight number, 
+  // keeping it simple for now
+  flighId  Int    @id @default(autoincrement())
+  flightN  String @default(cuid())
+  name     String
+  surname  String
+  passport String @unique
+}
