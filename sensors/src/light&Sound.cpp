@@ -1,7 +1,7 @@
 #include "light&Sound.h"
 #include "Display.h"
 #include "Buzzer.h"
-#include "location.h"
+#include "Location.h"
 
 // Function to set all LEDs to a specific color
 void setAllLEDs(uint8_t red, uint8_t green, uint8_t blue, Adafruit_NeoPixel strip) {

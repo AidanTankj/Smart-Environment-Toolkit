@@ -1,12 +1,11 @@
-#ifndef SIGNAL_PROCESSOR_H
-#define SIGNAL_PROCESSOR_H
+#ifndef LOCATION_H
+#define LOCATION_H
 
 #include <Arduino.h>
 #include "WiFi.h"
-#include "location.h"
 
 // Constants
-#define NUM_WIFI_SOURCES 3
+#define NUM_WIFI_SOURCES 5
 #define NUM_SOURCE_HISTORY 10
 #define NO_DATA 500
 
@@ -41,13 +40,14 @@ public:
             int volume = WiFi.RSSI(i);
 
             // shift source history by 1 and add volume to the end
-            wifiSignals[id][NUM_SOURCE_HISTORY - 1] = volume;
+            wifiSignals[id][NUM_SOURCE_HISTORY - 1] = volume * -1;
             
             // DEBUGGING
-            // for (int id = 0; id < NUM_WIFI_SOURCES; id++)
-            //     Serial.printf("%d, %d | ", id, wifiSignals[id][0]);
-            // Serial.printf("\n");
         }
+
+        for (int id = 0; id < NUM_WIFI_SOURCES; id++)
+            Serial.printf("%d, %d | ", id + 1, wifiSignals[id][0]);
+        Serial.printf("\n");
 
     }
 
@@ -61,39 +61,38 @@ public:
         }
         
         // closest Station [0] and its average [1]
-        int closestStations[3][2] = {0};
+        int closestStations[NUM_WIFI_SOURCES][2] = {0};
 
-        // iterate through each wifi source
+
+        // find all averages of the wifi signals
         for (int id = 0; id < NUM_WIFI_SOURCES; id++) {
-            float average = 0.0;
-
-            // iterate through each sample collected and get average
-            for (int sample = 0; sample < NUM_SOURCE_HISTORY; sample++) average += wifiSignals[id][sample];
-            average = average / NUM_SOURCE_HISTORY;
-            if (average < 0) average *= -1;
-
-            // iterate through top three closest stations
-            for (int leader = 0; leader < 3; leader++) {
-                // Serial.println("HELOO!!???");
-                // Serial.printf("%d, %d\n", average, closestStations[leader][1]);
-                if (average > closestStations[leader][1] && closestStations[leader][1] != 0) continue;
-                // Serial.println("WORKING");
-                // rearrange leaderboard to have correct information
-                for (int place = 2; place > leader; place--) {
-                    closestStations[place][0] = closestStations[place-1][0];
-                    closestStations[place][1] = closestStations[place-1][1];
-                }
-                closestStations[leader][0] = id+1;
-                closestStations[leader][1] = average;
-                break;
-            }
-            // Serial.printf("%d: %f\n", id, average);
+            closestStations[id][0] = id + 1;
+            for (int sample : wifiSignals[id]) closestStations[id][1] += sample;
+            closestStations[id][1] /= NUM_SOURCE_HISTORY;
         }
+
+        // sort the averages
+        for (int id = 0; id < NUM_WIFI_SOURCES; id++) {
+            for (int j = id + 1; j < NUM_WIFI_SOURCES; j++) {
+                if (closestStations[id][1] > closestStations[j][1]) {
+                    int temp = closestStations[id][1];
+                    closestStations[id][1] = closestStations[j][1];
+                    closestStations[j][1] = temp;
+
+                    temp = closestStations[id][0];
+                    closestStations[id][0] = closestStations[j][0];
+                    closestStations[j][0] = temp;
+                }
+            }
+        }
+
+        // DEBUGGING
         // Serial.println("Leaderboard:");
         // for (int id = 0; id < 3; id++) {
         //     Serial.printf("%d, %d\n", closestStations[id][0], closestStations[id][1]);
         // }
 
+        // DEBUGGING
         // display.prepare();
         // Serial.println("Top 3:");
         // display.printf("Top 3\n\n");
@@ -102,6 +101,12 @@ public:
         //     display.printf("%d, %d\n", closestStations[id][0], closestStations[id][1]);
         // }
         // display.display();
+
+        // DEBUGGING
+        Serial.println("Leaderboard");
+        for (int i = 0; i < NUM_WIFI_SOURCES; i++)
+            Serial.printf("%d, %d | ", closestStations[i][0], closestStations[i][1]);
+        Serial.printf("\n");
 
         currentZone = closestStations[0][0];
         return closestStations[0][0];

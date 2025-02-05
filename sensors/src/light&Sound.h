@@ -1,7 +1,7 @@
 #include <Adafruit_NeoPixel.h>
 #include "Display.h"
 #include "Buzzer.h"
-#include "location.h"
+#include "Location.h"
 
 #define PIN_WS2812B  6  // The ESP8266 pin that connects to WS2812B
 #define NUM_PIXELS   3  // The number of LEDs (pixels) on WS2812B
