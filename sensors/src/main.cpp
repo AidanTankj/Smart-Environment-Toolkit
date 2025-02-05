@@ -10,7 +10,7 @@
 #include "Buzzer.h"
 #include "ClimateSensor.h"
 
-#include "location.h"
+#include "Location.h"
 #include "light&Sound.h"
 
 
@@ -45,8 +45,6 @@ Adafruit_NeoPixel strip(NUM_PIXELS, PIN_WS2812B, NEO_GRB + NEO_KHZ800);
 Buzzer buzzer = Buzzer();
 int notThere = 0;
 int buzzerTone = 800;
-int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY] = {0};    // Stores each measurement 
-
 
 void connectToWiFi() {
     WiFi.mode(WIFI_STA);
@@ -109,13 +107,8 @@ void loop() {
         Location data
     */
 
-    for (int i = 0; i < NUM_SOURCE_HISTORY; i++) {     // Calculate position
-        updateSignals(wifiSignals);
-        delay(1);   // short delay
-    }
-
     Serial.println("Calculating zone...");
-    int zone = calculatePosition(wifiSignals); // Assuming 1 - check in area, 2 - security, 3 - boarding
+    int zone = Location::calculatePosition(); // Assuming 1 - check in area, 2 - security, 3 - boarding
     String zoneStr = String(zone);  // Convert zone to string
     Serial.println("Zone: " + zoneStr);
     display.prepare();
