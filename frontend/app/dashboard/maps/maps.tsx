@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import FreeGrid from "@/components/ui/mapGrid";
 
 export default function MyComponent() {
   const [fetchedData, setFetchedData] = useState<any | null>(null); // Temporary storage before updating the main state
@@ -7,7 +8,7 @@ export default function MyComponent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+/*   useEffect(() => {
     async function fetchData() {
       try {
         const baseUrl =
@@ -110,40 +111,9 @@ export default function MyComponent() {
       setValues(quadrantData);
     }
   }, [fetchedData]);
-
+ */
   return (
-    <div className="flex justify-center items-center container mx-auto py-10 w-full overflow-hidden">
-      <div className="w-[90%] md:w-[80%] lg:w-[60%] aspect-[3/2] border-8 border-grey-400 grid grid-cols-3 grid-rows-2 bg-white">
-        {loading ? (
-          <div className="col-span-3 row-span-2 flex justify-center items-center">
-            <p className="text-lg">Loading data...</p>
-          </div>
-        ) : error ? (
-          <div className="col-span-3 row-span-2 flex justify-center items-center">
-            <p className="text-lg text-red-500">Error: {error}</p>
-          </div>
-        ) : (
-          values.length === 6 && // Check if the data has been loaded and contains 6 items
-          values.map((item, index) => (
-            <div
-              key={index}
-              className="text-[clamp(0rem,1.2vw,1.2rem)] flex flex-col justify-center items-center border border-gray-400 p-4 text-center"
-            >
-              <span className="font-bold">Quadrant {index + 1}</span>
-              <span className="text-blue-600">
-                🧑‍🤝‍🧑 Passengers: {item.passenger}
-              </span>
-              <span className="text-green-600">👨‍✈️ Staff: {item.staff}</span>
-              <span className="text-orange-600">
-                🧳 Luggage: {item.luggage}
-              </span>
-              <span className="text-red-600">
-                🌡️ Temperature: {item.temperature}
-              </span>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
+    <FreeGrid />
+
   );
 }
