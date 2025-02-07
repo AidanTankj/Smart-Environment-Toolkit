@@ -1,10 +1,11 @@
 "use client";
 
+import RoomMap from "@/app/map/devicemarkers";
 import { DndContext, useDraggable, DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";
 
-const TILE_SIZE = 200; // Width & height of tiles
+const TILE_SIZE = 200; 
 const GRID_WIDTH = 900;
 const GRID_HEIGHT = 600;
 
@@ -29,8 +30,6 @@ export default function FreeGrid() {
         if (item.id === activeId) {
           let newX = item.x + delta.x;
           let newY = item.y + delta.y;
-
-          // Keep the tile inside the grid boundaries
           newX = Math.max(0, Math.min(GRID_WIDTH - TILE_SIZE, newX));
           newY = Math.max(0, Math.min(GRID_HEIGHT - TILE_SIZE, newY));
 
@@ -40,14 +39,14 @@ export default function FreeGrid() {
           let safe = false;
           let attempts = 0;
 
-          // Try adjusting the position until there's no collision
+          // adjusting til no collision
           while (!safe && attempts < 15) {
             safe = true;
             for (let other of prev) {
               if (other.id !== activeId && isColliding(adjustedX, adjustedY, other)) {
                 safe = false;
 
-                // Push the tile away from the other tile's space
+                // Push the tile away 
                 if (Math.abs(adjustedX - other.x) < TILE_SIZE) {
                   adjustedX = adjustedX > other.x ? other.x + TILE_SIZE : other.x - TILE_SIZE;
                 }
@@ -55,7 +54,7 @@ export default function FreeGrid() {
                   adjustedY = adjustedY > other.y ? other.y + TILE_SIZE : other.y - TILE_SIZE;
                 }
 
-                // Keep the tile within grid boundaries
+                // Keep tile in grid 
                 adjustedX = Math.max(0, Math.min(GRID_WIDTH - TILE_SIZE, adjustedX));
                 adjustedY = Math.max(0, Math.min(GRID_HEIGHT - TILE_SIZE, adjustedY));
               }
@@ -63,9 +62,8 @@ export default function FreeGrid() {
             attempts++;
           }
 
-          // If no safe position is found, return to the original position
           if (!safe) {
-            return { ...item, x: item.x, y: item.y }; // Revert to the original position
+            return { ...item, x: item.x, y: item.y }; // Revert to original pos
           }
 
           return { ...item, x: adjustedX, y: adjustedY };
@@ -87,6 +85,7 @@ export default function FreeGrid() {
             text={item.text}
             backgroundColor={item.backgroundColor}
             image={item.image}
+            content={<RoomMap />}
           />
         ))}
       </div>
@@ -101,6 +100,7 @@ function DraggableTile({
   text,
   backgroundColor,
   image,
+  content,
 }: {
   id: string;
   x: number;
@@ -108,6 +108,7 @@ function DraggableTile({
   text: string;
   backgroundColor: string;
   image: string;
+  content: React.ReactNode;
 }) {
   const { attributes, listeners, setNodeRef, isDragging, transform } = useDraggable({
     id,
@@ -119,7 +120,7 @@ function DraggableTile({
     position: "absolute",
     width: TILE_SIZE,
     height: TILE_SIZE,
-    backgroundColor: backgroundColor || "#0070f3", // Custom background color
+    backgroundColor: backgroundColor || "#0070f3",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -128,8 +129,8 @@ function DraggableTile({
     cursor: isDragging ? "grabbing" : "grab",
     userSelect: "none",
     transform: CSS.Transform.toString(transform),
-    backgroundImage: image ? `url(${image})` : "", // If an image is provided, set it as the background
-    backgroundSize: "cover", // Ensure image covers the full tile area
+    backgroundImage: image ? `url(${image})` : "", 
+    backgroundSize: "cover", //
   };
 
   return (
@@ -138,14 +139,22 @@ function DraggableTile({
       {...listeners}
       {...attributes}
       style={style}
-      className="flex items-center justify-center bg-blue-500 text-white text-lg font-bold rounded-lg shadow-md cursor-grab active:cursor-grabbing"
+      className="relative overflow-hidden flex items-center justify-center bg-blue-500 text-white text-lg font-bold rounded-lg shadow-md cursor-grab active:cursor-grabbing"
     >
-      {text} {/* Display the text inside the tile */}
+       {/* Display the text inside the tile */}
+{/*       <div className="absolute inset-0 flex-col flex items-center justify-center">
+        {text}
+        {content}
+      </div> */}
+
+        <div className="absolute inset-0 flex justify-center w-full h-full text-black">
+            {text}
+            <div className="absolute inset-0 flex items-center justify-center">{content}</div>
+        </div>
     </div>
   );
 }
 
-// Function to check if two tiles are colliding
 function isColliding(x: number, y: number, other: { x: number; y: number }) {
   return (
     x < other.x + TILE_SIZE &&

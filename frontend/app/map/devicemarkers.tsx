@@ -16,36 +16,21 @@ const RoomMap = () => {
     const fetchDeviceData = () => {
       // Mock 
       const newData: Device[] = [
-        { id: "device1", x: Math.random() * 400, y: Math.random() * 400 },
-        { id: "device2", x: Math.random() * 400, y: Math.random() * 400 },
-        { id: "device3", x: Math.random() * 400, y: Math.random() * 400 },
+        { id: "device1", x: Math.random() * 150, y: Math.random() * 150 },
+        { id: "device2", x: Math.random() * 150, y: Math.random() * 150 },
+        { id: "device3", x: Math.random() * 150, y: Math.random() * 150 },
       ];
       setDevices(newData);
     };
 
     fetchDeviceData();
-    const interval = setInterval(fetchDeviceData, 2000);
+    const interval = setInterval(fetchDeviceData, 5000);
 
     return () => clearInterval(interval); 
   }, []);
 
   return (
-    <div className="relative mx-auto mt-10 w-[400px] h-[400px] bg-gray-200 border border-gray-400 rounded-md">
-      {/* Router */}
-      <div
-        style={{ left: "5px", top: "5px" }}
-        className="absolute w-4 h-4 bg-red-500 rounded-full"
-      />
-      <div
-        style={{ left: "380px", top: "5px" }}
-        className="absolute w-4 h-4 bg-red-500 rounded-full"
-      />
-      <div
-        style={{ left: "5px", top: "380px" }}
-        className="absolute w-4 h-4 bg-red-500 rounded-full"
-      />
-
-
+    <div className="relative mx-auto w-[200px] h-[200px] rounded-md">
       {devices.map((device) => (
         <div
           key={device.id}
