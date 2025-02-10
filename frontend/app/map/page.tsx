@@ -1,4 +1,4 @@
-import FreeGrid from "@/components/ui/mapGrid";
+import FreeGrid from "@/components/ui/draggableGrid";
 
 export default function Home() {
   return (
