@@ -21,25 +21,25 @@ export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSel
           </li>
 
           <li 
-            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 ${selectedSection === "home" && "bg-gray-700"}`}
+            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 hover:rounded-xl ${selectedSection === "home" && "bg-gray-700 rounded-xl" }`}
             onClick={() => setSelectedSection("home")}
           >
             Home
           </li>
           <li 
-            className={`font-bold p-1 py-6 cursor-pointer hover:bg-gray-700 ${selectedSection === "checkin" && "bg-gray-700"}`}
+            className={`font-bold p-1 py-6 cursor-pointer hover:bg-gray-700 hover:rounded-xl ${selectedSection === "checkin" && "bg-gray-700 rounded-xl"}`}
             onClick={() => setSelectedSection("checkin")}
           >
             Check-in
           </li>
            <li 
-            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 ${selectedSection === "maps" && "bg-gray-700"}`}
+            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 hover:rounded-xl ${selectedSection === "maps" && "bg-gray-700 rounded-xl"}`}
             onClick={() => setSelectedSection("maps")}
           >
             Map
           </li>
           <li 
-            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 ${selectedSection === "staff" && "bg-gray-700"}`}
+            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 hover:rounded-xl ${selectedSection === "staff" && "bg-gray-700 rounded-xl"}`}
             onClick={() => setSelectedSection("staff")}
           >
             Staff
