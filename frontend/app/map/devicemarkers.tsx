@@ -39,7 +39,7 @@ const RoomMap = () => {
             left: `${device.x}px`,
             top: `${device.y}px`,
           }}
-          className="absolute w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs"
+          className="absolute w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs"
         >
           {device.id}
         </div>

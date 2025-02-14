@@ -1,11 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import FreeGrid from "@/components/ui/draggableGrid";
-import bg from "@/components/airport-map.png";
 import RoomMap from "@/app/map/devicemarkers";
+import { Slider } from "@/components/ui/slider"
+import DateSlider from "@/components/ui/date-slider";
+
 
 export default function mapspage() {
-
   const [fetchedData, setFetchedData] = useState<any | null>(null); // Temporary storage before updating the main state
   const [values, setValues] = useState<any[]>([]); // Store combined data for rendering
   const [loading, setLoading] = useState(true);
@@ -221,8 +221,17 @@ export default function mapspage() {
   }, [fetchedData]);
  */
   return (
-    <div className="flex justify-center items-center container mx-auto py-10 w-full overflow-hidden">
-      <div className="bg-[url('/airport-map.png')] bg-cover w-full md:w-[90%] lg:w-[80%] aspect-[2.4/1] border-5 border-gray-400 grid grid-cols-3 grid-rows-2">
+<div className="flex flex-col space-y-6 justify-center items-center container mx-auto py-10 w-full overflow-hidden">
+  {/* ✅ Container with aspect ratio fix */}
+  <div 
+    className="relative w-full md:w-[90%] lg:w-[80%] max-w-full bg-[url('/airport-map.png')] bg-cover border-5 border-gray-400"
+    style={{
+      aspectRatio: "2.4 / 1",
+      height: "auto",  // Ensures it scales correctly
+    }}
+  >
+    {/* ✅ Grid with properly structured children */}
+    <div className="grid grid-cols-3 grid-rows-2 w-full h-full">
         {loading ? (
             <div className="col-span-3 row-span-2 flex justify-center items-center">
               <p className="text-lg">Loading data...</p>
@@ -257,6 +266,12 @@ export default function mapspage() {
             ))
           )}
       </div>
+      </div>
+      <DateSlider />
+      
+      
+
+
     </div>
   );
 }
