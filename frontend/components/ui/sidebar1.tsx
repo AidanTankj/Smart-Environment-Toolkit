@@ -10,36 +10,36 @@ export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSel
       }`}
     >
 
-      <nav className="mt-4">
-      <ul>
+      <nav className="mt-2">
+      <ul className="">
           <li 
-            className={`p-4`}
+            className={`bg-gray-900 border-y-2 border-yellow-300 bg-opacity-60 mb-2`}
           >
-            <div>
-             <Image src={logo} alt="Logo" width={250} height={42} />
+            <div className="flex items-center justify-center py-3">
+             <Image src={logo} alt="Logo" width={50} height={42} />
             </div>
           </li>
 
           <li 
-            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 hover:rounded-xl ${selectedSection === "home" && "bg-gray-700 rounded-xl" }`}
+            className={`font-bold p-4 py-6 cursor-pointer mb-1 hover:bg-gray-700 hover:rounded-xl ${selectedSection === "home" && "bg-gray-700 rounded-xl" }`}
             onClick={() => setSelectedSection("home")}
           >
             Home
           </li>
           <li 
-            className={`font-bold p-1 py-6 cursor-pointer hover:bg-gray-700 hover:rounded-xl ${selectedSection === "checkin" && "bg-gray-700 rounded-xl"}`}
+            className={`font-bold p-1 py-6 cursor-pointer mb-1 hover:bg-gray-700 hover:rounded-xl ${selectedSection === "checkin" && "bg-gray-700 rounded-xl"}`}
             onClick={() => setSelectedSection("checkin")}
           >
             Check-in
           </li>
            <li 
-            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 hover:rounded-xl ${selectedSection === "maps" && "bg-gray-700 rounded-xl"}`}
+            className={`font-bold p-4 py-6 cursor-pointer mb-1 hover:bg-gray-700 hover:rounded-xl ${selectedSection === "maps" && "bg-gray-700 rounded-xl"}`}
             onClick={() => setSelectedSection("maps")}
           >
             Map
           </li>
           <li 
-            className={`font-bold p-4 py-6 cursor-pointer hover:bg-gray-700 hover:rounded-xl ${selectedSection === "staff" && "bg-gray-700 rounded-xl"}`}
+            className={`font-bold p-4 py-6 cursor-pointer mb-1 hover:bg-gray-700 hover:rounded-xl ${selectedSection === "staff" && "bg-gray-700 rounded-xl"}`}
             onClick={() => setSelectedSection("staff")}
           >
             Staff

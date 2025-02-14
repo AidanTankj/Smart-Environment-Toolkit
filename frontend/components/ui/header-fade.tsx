@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import logo from "@/components/Aiport Logo2.svg";
+import logo from "@/components/Aiport Logo6.svg";
 import Link from "next/link";
 import Image from "next/image";
 import { CustomAlertDialog } from "./alert-dialog";
