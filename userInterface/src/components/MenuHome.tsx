@@ -1,4 +1,4 @@
-import { HomeIcon } from "lucide-react";
+import { HomeIcon, Sidebar } from "lucide-react";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import React from "react";
@@ -14,10 +14,10 @@ import {
 import { JSX } from "react";
 
 const menuItems = [
-    { label: "Home", isActive: true },
-    { label: "Flight info", isActive: false },
-    { label: "Map", isActive: false },
-    { label: "Report accident", isActive: false },
+    { label: "Home", isActive: true, href: "#"},
+    { label: "Flight info", isActive: false, href: "./flight-info"},
+    { label: "Map", isActive: false, href: "#" },
+    { label: "Report accident", isActive: false, href: "#"},
   ];
   
 
@@ -31,45 +31,7 @@ export const MenuHome = (): JSX.Element => {
     <div className="bg-white flex flex-row justify-center w-full">
       <div className="bg-white w-[1440px] h-[816px] relative">
         {/* Sidebar */}
-        <div className="absolute w-[382px] h-[784px] top-4 left-4">
-          <div className="relative w-[368px] h-[784px] bg-[#050023] rounded-[28px]">
-            <Button
-              variant="default"
-              size="icon"
-              className="absolute w-[60px] h-[60px] top-2.5 left-2.5 bg-white rounded-[29px] hover:bg-white/90"
-            >
-              <HomeIcon className="w-12 h-12 text-black" />
-            </Button>
-
-            <div className="absolute top-[110px] left-[138px] font-semibold text-white text-4xl">
-              Menu
-            </div>
-
-            <nav className="absolute top-[200px] left-0 w-full">
-              {menuItems.map((item) => (
-                <div
-                  key={item.label}
-                  className={`px-8 py-3 text-[26px] font-semibold ${
-                    item.isActive
-                      ? "bg-[#130049] text-white"
-                      : "text-[#ffffff80]"
-                  } ${item.isActive ? "rounded-[18px] mx-3.5" : ""}`}
-                >
-                  {item.label}
-                </div>
-              ))}
-            </nav>
-
-            <div className="absolute bottom-8 left-8 w-[300px] flex justify-between items-center">
-              <span className="text-[26px] font-light text-[#ffffff80]">
-                Settings
-              </span>
-              <span className="text-lg font-light text-[#ffffff80]">
-                Privacy Policy
-              </span>
-            </div>
-          </div>
-        </div>
+        <Sidebar/>
 
         {/* Header */}
         <div className="absolute top-[35px] left-[432px] text-[38px]">

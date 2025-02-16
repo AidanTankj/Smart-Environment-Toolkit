@@ -5,6 +5,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { MenuHome } from "../components/MenuHome";
 
 
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -39,8 +40,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <MenuHome />
+        
+        <main>{children}</main>
       </body>
     </html>
+
+  //   <div className="layout">
+  //   <Sidebar />
+  //   <main className="content">{children}</main>
+  // </div>
   )
 }
