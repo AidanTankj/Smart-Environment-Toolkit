@@ -29,7 +29,7 @@ model Staffs {
   iv        String // Store the IV (Initialization Vector) used for encryption
   role      StaffRole @default(normal)
   createdAt DateTime  @default(now())
-  updatedAt DateTime? @default(now())  @updatedAt
+  updatedAt DateTime? @default(now()) @updatedAt
   zoneN     String?   @default("0")
 
   // Make picoId optional
@@ -41,17 +41,19 @@ model Picos {
   picoId Int  @id @default(autoincrement())
   role   Role @default(visitor)
 
-  Staffs     Staffs?
-  Passengers Passengers?
-  Luggages   Luggages?
-  Visitors   Visitors?
+  Staffs        Staffs?
+  Passengers    Passengers?
+  Luggages      Luggages?
+  Visitors      Visitors?
+  Issues        Issues?     @relation(fields: [issuesIssueId], references: [issueId])
+  issuesIssueId Int?
 }
 
 model Passengers {
-  passport  String   @id @default("")
-  createdAt DateTime @default(now())
+  passport  String    @id @default("")
+  createdAt DateTime  @default(now())
   updatedAt DateTime? @default(now()) @updatedAt
-  zoneN     String   @default("0")
+  zoneN     String    @default("0")
 
   picoId   Int        @unique
   pico     Picos?     @relation(fields: [picoId], references: [picoId])
@@ -93,9 +95,22 @@ model Visitors {
 model FlightInfo {
   // passport, flight number, 
   // keeping it simple for now
-  flighId  Int    @id @default(autoincrement())
-  flightN  String @default(cuid())
-  name     String
-  surname  String
-  passport String @unique
+  flighId         Int       @id @default(autoincrement())
+  flightN         String    @default(cuid())
+  name            String
+  surname         String
+  passport        String    @unique
+  company         String
+  originCity      String
+  originCode      String
+  destinationCity String
+  destinationCode String
+  scheduledTime   DateTime
+  actualTime      DateTime?
+  terminalN       String
+  gateN           String
+  gateOpenTime    DateTime
+  gateCloseTime   DateTime
+  flightDistance  Float
+  flightDuration  Float
 }
