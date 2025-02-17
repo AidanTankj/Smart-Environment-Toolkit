@@ -25,13 +25,19 @@ const String picoID = "1";
 String type = "Passenger";
 
 // MQTT broker details
-const char* mqttServer = "192.168.106.59"; // My laptops local IP
+const char* mqttServer = "192.168.206.59"; // My laptops local IP
 const int mqttPort = 1883;
 
 PubSubClient mqttClient(wifiClient);
 String tempTopic = "temperature/";
 String locationTopic = "location/";
+String ACKTopic = "ack/";
 const String serverTopic = "server/" + picoID;
+const String picoClient = "pico-client-"+ picoID;
+
+bool ACKReceived = true;
+bool ACKSent = true;
+String ACKMessages = "";
 
 // Display
 Display display;
@@ -59,23 +65,39 @@ void connectToWiFi() {
 }
 
 void sendData(String topic, String value) {
+    if (!ACKReceived) {
+        Serial.println("Waiting for ACKReceived");
+        mqttClient.publish(ACKTopic.c_str(), "{ack: send}");
+        return;
+    }
     if (mqttClient.connected()) {
         String jsonPayload = "{\"id\": \"" + picoID + "\", \"value\": \"" + value + "\"}";
         mqttClient.publish(topic.c_str(), jsonPayload.c_str());
         Serial.println("Data sent: " + jsonPayload);
+        ACKReceived = false;
     } else {
         Serial.println("MQTT not connected");
     }
+    // wait for ACKReceived
+    // while(!ACKReceived) {
+        mqttClient.publish(ACKTopic.c_str(), "{ack: send}");
+        Serial.println("ACKReceived sent");   
+    // }
+
 }
 
-// Callback function to handle incoming messages
+// CallbACKReceived function to handle incoming messages
 void callback(char* topic, byte* payload, unsigned int length) {
-  String message;
-  for (int i = 0; i < length; i++) {
-      message += (char)payload[i];
-  }
-  Serial.println("Message received on topic: " + String(topic));
-  Serial.println("Message: " + message);
+    String message;
+    for (int i = 0; i < length; i++) {
+        message += (char)payload[i];
+    }
+    if (message == "All good!") {
+        Serial.println("ACK received");
+        ACKReceived = true;
+    }
+    Serial.println("Message received on topic: " + String(topic));
+    Serial.println("Message: " + message);
 
   // Add logic to handle the message (e.g., turn on/off an LED, etc.)
 }
@@ -85,7 +107,7 @@ void connectToMQTT() {
     mqttClient.setServer(mqttServer, mqttPort);
     mqttClient.setKeepAlive(60); // Set keep-alive to 60 seconds
     mqttClient.setCallback(callback);
-    if (mqttClient.connect("pico-client")) {
+    if (mqttClient.connect(picoClient.c_str())) {
         Serial.println("Connected to MQTT broker");
         //Subscribe to server topics
         mqttClient.subscribe(serverTopic.c_str());
@@ -96,11 +118,24 @@ void connectToMQTT() {
     }
 }
 
+void sendACK() {
+    if (mqttClient.connected()) {
+        String ackToSend = ACKMessages.substring(0, ACKMessages.indexOf(",")); // Get the first message
+        String jsonPayload = "{ack: " + ackToSend + "}";
+        mqttClient.publish(ACKTopic.c_str(), jsonPayload.c_str()); // Send the ACKReceived message
+        Serial.println("ACK sent");
+        ACKMessages = ACKMessages.substring(ACKMessages.indexOf(",") + 1); // Remove the first message from the list
+        ACKSent = true;
+    } else {
+        Serial.println("MQTT not connected");
+    }
+}
+
 void loop() {
     //Maintaining connection
     if (!mqttClient.connected()) {
         Serial.println("Reconnecting to MQTT broker...");
-        if (mqttClient.connect("pico-client-3")) {
+        if (mqttClient.connect(picoClient.c_str())) {
             Serial.println("Reconnected to MQTT broker");
         } else {
             Serial.println("Failed to reconnect to MQTT broker");
@@ -109,6 +144,10 @@ void loop() {
     }
     mqttClient.loop(); // Maintain MQTT connection
     connectToMQTT();
+
+    if (!ACKSent) {
+
+    }
 
     /*
        Climate Values 

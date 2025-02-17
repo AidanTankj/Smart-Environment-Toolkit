@@ -26,7 +26,7 @@ const String picoID = "1";
 String type = "Passenger";
 
 // MQTT broker details
-const char* mqttServer = "192.168.106.59"; // My laptops local IP
+const char* mqttServer = "192.168.206.59"; // My laptops local IP
 const int mqttPort = 1883;
 
 String tempTopic = "temperature/";
@@ -169,10 +169,16 @@ void setup() {
     Serial.println("Connected to WiFi");
 
     // Connect to MQTT broker
-    mqttClient.connectToMQTT(callback);
-
+    try {
+        mqttClient.connectToMQTT(callback);
+        Serial.println("MQTT connected");
+    } catch (const std::exception& e) {
+        Serial.println("MQTT not connected");
+    }
+    
     // Display setup
     display.setup();
+    Serial.println("Display Setup");
 
     // Initialise climate sensor
     climate.setup();
