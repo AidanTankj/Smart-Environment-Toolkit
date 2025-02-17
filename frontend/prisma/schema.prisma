@@ -45,8 +45,6 @@ model Picos {
   Passengers    Passengers?
   Luggages      Luggages?
   Visitors      Visitors?
-  Issues        Issues?     @relation(fields: [issuesIssueId], references: [issueId])
-  issuesIssueId Int?
 }
 
 model Passengers {
@@ -113,4 +111,13 @@ model FlightInfo {
   gateCloseTime   DateTime
   flightDistance  Float
   flightDuration  Float
+}
+
+model Issues {
+  issueId   Int      @id @default(autoincrement())
+  issueType String
+  issueDesc String
+  zoneN     String   @default("1")
+  issueDate DateTime @default(now())
+  createdAt DateTime @default(now())
 }
