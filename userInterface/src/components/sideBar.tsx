@@ -15,6 +15,7 @@ import {
 import { JSX } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const menuItems = [
   { label: "Home", number: 1, href: "/" },
@@ -34,6 +35,12 @@ interface SidebarProps {
 }
 
 const SideBar: React.FC<SidebarProps> = ({ isLoggedIn, activePage }) =>{
+  const [user, setUser] = useState<any | null>(null);
+
+  useEffect(() => {
+    const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+    setUser(storedUser);
+  }, []);
   const pathname = usePathname();
 
   return (
@@ -52,19 +59,23 @@ const SideBar: React.FC<SidebarProps> = ({ isLoggedIn, activePage }) =>{
         </div>
 
         <nav className="absolute top-[200px] left-0 w-full">
-          {menuItems.map((item) => (
-            <div
-              key={item.label}
-              className={`px-8 py-3 text-[26px] font-semibold 
-                ${Number(item.number) === activePage
-                  ? "bg-[#130049] text-white"
-                  : "text-[#ffffff80]"
-                } ${Number(item.number) === activePage ? "rounded-[18px] mx-3.5" : ""}`}
-            >
-              <Link href={item.href}>{item.label}</Link>
-            </div>
+          {menuItems.map((item, index) => (
+            // Hide first two items ("Flight Info" and "Map") for visitors
+            (user?.role !== "visitor" || index > 1) && (
+              <div
+                key={item.label}
+                className={`px-8 py-3 text-[26px] font-semibold 
+              ${Number(item.number) === activePage
+                    ? "bg-[#130049] text-white"
+                    : "text-[#ffffff80]"
+                  } ${Number(item.number) === activePage ? "rounded-[18px] mx-3.5" : ""}`}
+              >
+                <Link href={item.href}>{item.label}</Link>
+              </div>
+            )
           ))}
         </nav>
+
 
         <div className="absolute bottom-8 left-8 w-[300px] flex justify-between items-center">
           <span className="text-[26px] font-light text-[#ffffff80]">

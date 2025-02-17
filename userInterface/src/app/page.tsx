@@ -1,9 +1,11 @@
+"use client";
 import { HomeIcon, Sidebar } from "lucide-react";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import React from "react";
 import { Button } from "@/components/ui/button";
 import SideBar from "@/components/sideBar";
+import { useEffect, useState } from "react";
 
 import { ArrowLeftCircleIcon } from "lucide-react";
 import {
@@ -31,6 +33,13 @@ const isLoggedIn = true;
 const activePage = 1;
 
 export  default function MenuHome () {
+  const [user, setUser] = useState<any | null>(null);
+
+  useEffect(() => {
+    const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+    setUser(storedUser);
+  }, []);
+
   return (
     <div className="bg-white flex flex-row justify-center w-full">
       <div className="bg-white w-[1440px] h-[816px] relative">
@@ -49,15 +58,21 @@ export  default function MenuHome () {
         {/* User Profile */}
         <div className="absolute top-[25px] right-[16px] flex items-center gap-4">
           <span className="font-medium text-[26px] text-[#050024]">
-            Olivia Mercer
+            {user?.role === "visitor" ? "Visitor" : `${user?.name} ${user?.surname}`}
           </span>
           <Avatar className="w-[68px] h-[68px]">
             <AvatarImage
-              src="https://c.animaapp.com/fECwvm6S/img/rectangle-12@2x.png"
-              alt="Olivia Mercer"
+              src={
+                user?.role === "visitor"
+                  ? "https://ui-avatars.com/api/?name=User&background=random"
+                  // Use a generic visitor avatar
+                  : "https://c.animaapp.com/fECwvm6S/img/rectangle-12@2x.png"
+              }
+              alt={user?.role === "visitor" ? "Visitor Avatar" : `${user?.name} ${user?.surname}`}
             />
           </Avatar>
         </div>
+
 
         {/* Ticket Card */}
         <Card className="absolute w-[500px] h-[510px] top-[190px] left-[404px] rounded-[28px] [background:linear-gradient(180deg,rgba(197,202,233,0.3)_31.47%,rgba(253,187,48,0.3)_87.49%)]">
