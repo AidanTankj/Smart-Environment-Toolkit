@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import RoomMap from "@/app/map/devicemarkers";
 import { Slider } from "@/components/ui/slider"
 import DateSlider from "@/components/ui/date-slider";
+import ZoneStatistics from "./mapData";
+
 
 
 export default function mapspage() {
@@ -10,7 +12,17 @@ export default function mapspage() {
   const [values, setValues] = useState<any[]>([]); // Store combined data for rendering
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const [data, setData] = useState({
+    visitors: 0,
+    passengers: 0,
+    luggage: 0,
+    staff: 0,
+    zones: 0,
+    temperatures: Array(6).fill({
+      zone: "",
+      temp: 0,
+    }),
+  });
   useEffect(() => {
     async function fetchData() {
       try {
@@ -267,9 +279,12 @@ export default function mapspage() {
           )}
       </div>
       </div>
+
       <DateSlider />
-      
-      
+
+      <div className="!mt-20 w-full md:w-[90%] lg:w-[80%] max-w-full">
+        <ZoneStatistics />
+      </div>
 
 
     </div>

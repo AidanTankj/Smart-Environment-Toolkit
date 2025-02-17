@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import logo from "@/components/Aiport Logo6.svg";
 import Link from "next/link";
 import Image from "next/image";
-import { CustomAlertDialog } from "./alert-dialog";
+import { CustomAlertDialog, EmergencyAlertDialog } from "./alert-dialog";
 import {
   Sheet,
   SheetContent,
@@ -170,21 +170,23 @@ export function HeaderFadeDashboard({
       <div
         className={`fixed transition-all duration-300 h-24 ${
           isScrolled ? "bg-gray-400 bg-opacity-10 backdrop-blur-md" : "bg-transparent"
-        } ${ isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-4.8rem)]"
+        } ${ isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
         } max-lg:w-full `}
       >
       </div>
 
       <div
         className={`fixed top-0 flex justify-between items-center px-8 py-2 transition-all duration-300 ${
-          isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-4.8rem)]"
+          isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
         } max-lg:w-full `}
       >
         <div className="flex items-center">
           <Image src={logo} alt="Logo" width={250} height={42} />
         </div>
-
-        <CustomAlertDialog />
+        <div className="flex space-x-8"> 
+          <EmergencyAlertDialog />
+          <CustomAlertDialog />
+        </div>
         <NavMobile/>
       </div>
     </header>

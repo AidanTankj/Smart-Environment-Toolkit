@@ -25,7 +25,7 @@ export default function DashboardClient({ pages }: DashboardClientProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="flex h-screen">
+    <div className="flex min-h-screen bg-[url('/bg2.jpg')] bg-[size:35%]">
       {/* Sidebar */}
       <Sidebar
         selectedSection={selectedSection}
@@ -35,7 +35,7 @@ export default function DashboardClient({ pages }: DashboardClientProps) {
       />
 
       {/* Main Content */}
-      <div className={`flex flex-col flex-1 transition-all duration-300 max-lg:ml-0 ${isSidebarOpen ? "ml-64" : "ml-20"}`}>
+      <div className={`flex flex-col flex-1 transition-all duration-300 max-lg:ml-0 ${isSidebarOpen ? "ml-64" : "ml-[calc(7.2rem)]"}`}>
         {/* Header */}
         <header>
           <div className="flex-1">
@@ -44,8 +44,8 @@ export default function DashboardClient({ pages }: DashboardClientProps) {
         </header>
 
         {/* Main Section Content */}
-        <main className="flex-1 bg-gray-100">
-          <div className="bg-[url('/bg2.jpg')] bg-[size:35%] grid grid-rows-[20px_1fr_20px] justify-items-center min-h-screen p-8 pt-11">
+        <main className="flex-1">
+          <div className="  grid grid-rows-[20px_1fr_20px] justify-items-center min-h-screen p-8 pt-11">
             <div className="w-full flex flex-col gap-8 row-start-2 items-center py-7">
 
               {pages[selectedSection] || pages["home"]} 

@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import Home from "./home/home";
 import Maps from "./maps/maps";
 import Staff from "./staff/staff";
-import Checkin from "./checkin/checkin"
+import Checkin from "./checkin/checkin";
+import Issues from "./issues/issues";
 import Sidebar from "@/components/ui/sidebar1";
 import React from "react";
 import DashboardClient from "@/app/components/dashboardClient"
 
 export default function Page() {
-  return <DashboardClient pages={{ home: <Home />, maps: <Maps />, staff: <Staff />, checkin: <Checkin />}} />;
+  return <DashboardClient pages={{ home: <Home />, maps: <Maps />, staff: <Staff />, checkin: <Checkin />, issues: <Issues />}} />;
 }
 

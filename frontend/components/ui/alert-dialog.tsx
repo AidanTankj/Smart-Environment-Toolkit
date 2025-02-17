@@ -159,7 +159,36 @@ export const CustomAlertDialog = () => {
   );
 };
 
+export const EmergencyAlertDialog = () => {
+  const handleConfirm = () => {
+    console.log("Confirmed!");
+    // confirm logic here
+  };
 
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button className="max-lg:hidden mt-4 px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-800 hover:bg-opacity-80">Emergency Alert</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you sure you start an emergency alert?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This will inform all staff members of an emergency situation.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+        <AlertDialogCancel>Cancel</AlertDialogCancel>
+    
+        <AlertDialogAction className="bg-red-600 hover:bg-red-800">
+          Alert
+        </AlertDialogAction>
+
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};
 
 export {
   AlertDialog,
