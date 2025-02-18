@@ -89,13 +89,18 @@ void sendData(String topic, String value) {
 // CallbACKReceived function to handle incoming messages
 void callback(char* topic, byte* payload, unsigned int length) {
     String message;
+    
+    // get message
     for (int i = 0; i < length; i++) {
         message += (char)payload[i];
     }
+
+    // Check message contents and do something if necessary
     if (message == "All good!") {
         Serial.println("ACK received");
         ACKReceived = true;
     }
+    
     Serial.println("Message received on topic: " + String(topic));
     Serial.println("Message: " + message);
 
@@ -145,9 +150,7 @@ void loop() {
     mqttClient.loop(); // Maintain MQTT connection
     connectToMQTT();
 
-    if (!ACKSent) {
-
-    }
+    if (!ACKSent) sendACK();
 
     /*
        Climate Values 

@@ -13,6 +13,9 @@
 static int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY] = {NO_DATA};
 static int currentZone = 0;
 
+/**
+ * @brief Class to handle the location of the pico
+ */
 class Location {
 private:
 
