@@ -168,7 +168,7 @@ export function HeaderFadeDashboard({
       className="w-full fixed top-0 z-50 transition-all duration-300 ">
 
       <div
-        className={`fixed transition-all duration-300 h-24 ${
+        className={`fixed transition-all left-[calc(7.2rem)] max-lg:left-0 duration-300 h-24 ${
           isScrolled ? "bg-gray-400 bg-opacity-10 backdrop-blur-md" : "bg-transparent"
         } ${ isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
         } max-lg:w-full `}
@@ -176,8 +176,8 @@ export function HeaderFadeDashboard({
       </div>
 
       <div
-        className={`fixed top-0 flex justify-between items-center px-8 py-2 transition-all duration-300 ${
-          isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
+        className={`fixed top-0 flex justify-between left-[calc(7.2rem)] max-lg:left-0 items-center px-8 py-2 transition-all duration-300 ${
+          isSidebarOpen ? "w-[calc(100%-16rem)]" :"w-[calc(100%-7.2rem)]"
         } max-lg:w-full `}
       >
         <div className="flex items-center">

@@ -6,13 +6,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default function Issues() {
   return (
-      <main className="w-full flex flex-col gap-8 row-start-2 items-center py-7">
-        <div>
-          <h1 className="translate-x-[-5px] text-6xl font-bold text-white">
-            Check-in
-          </h1>
-        </div>
-    
+      <main className="overflow-hidden w-full">
+    <div className="w-full h-screen overflow-auto">
+      {/* Container with fixed size matching the image dimensions */}
+      <div style={{ width: '1200px', height: '800px' }}>
+        <Image
+          src="/airport-map.png"
+          alt="Landscape Image"
+          width={1200} // Original width of the image
+          height={800} // Original height of the image
+          className="object-cover" // Ensures the image fills the container
+          unoptimized // Disable Next.js image optimization to prevent resizing
+        />
+      </div>
+    </div>
       </main>
   );
 }

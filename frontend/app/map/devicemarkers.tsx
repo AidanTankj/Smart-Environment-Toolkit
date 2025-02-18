@@ -14,11 +14,11 @@ const RoomMap = () => {
   useEffect(() => {
     // API for device location
     const fetchDeviceData = () => {
-      // Mock 
+      // Mock data
       const newData: Device[] = [
-        { id: "device1", x: Math.random() * 150, y: Math.random() * 150 },
-        { id: "device2", x: Math.random() * 150, y: Math.random() * 150 },
-        { id: "device3", x: Math.random() * 150, y: Math.random() * 150 },
+        { id: "", x: Math.random() * 100, y: Math.random() * 100 }, // Use percentages instead of pixels
+        { id: "", x: Math.random() * 100, y: Math.random() * 100 },
+        { id: "", x: Math.random() * 100, y: Math.random() * 100 },
       ];
       setDevices(newData);
     };
@@ -26,20 +26,20 @@ const RoomMap = () => {
     fetchDeviceData();
     const interval = setInterval(fetchDeviceData, 5000);
 
-    return () => clearInterval(interval); 
+    return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className="relative mx-auto w-[200px] h-[200px] rounded-md">
+    <div className="relative w-full h-full rounded-md border-2 border-gray-300">
       {devices.map((device) => (
         <div
           key={device.id}
           title={device.id}
           style={{
-            left: `${device.x}px`,
-            top: `${device.y}px`,
+            left: `${device.x}%`, // Use percentages for positioning
+            top: `${device.y}%`, // Use percentages for positioning
           }}
-          className="absolute w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs"
+          className="absolute w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2" // Center the marker
         >
           {device.id}
         </div>

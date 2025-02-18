@@ -4,7 +4,7 @@ import RoomMap from "@/app/map/devicemarkers";
 import { Slider } from "@/components/ui/slider"
 import DateSlider from "@/components/ui/date-slider";
 import ZoneStatistics from "./mapData";
-
+import Image from "next/image";
 
 
 export default function mapspage() {
@@ -233,60 +233,52 @@ export default function mapspage() {
   }, [fetchedData]);
  */
   return (
-<div className="flex flex-col space-y-6 justify-center items-center container mx-auto py-10 w-full overflow-hidden">
-  {/* ✅ Container with aspect ratio fix */}
-  <div 
-    className="relative w-full md:w-[90%] lg:w-[80%] max-w-full bg-[url('/airport-map.png')] bg-cover border-5 border-gray-400"
-    style={{
-      aspectRatio: "2.4 / 1",
-      height: "auto",  // Ensures it scales correctly
-    }}
-  >
-    {/* ✅ Grid with properly structured children */}
-    <div className="grid grid-cols-3 grid-rows-2 w-full h-full">
-        {loading ? (
-            <div className="col-span-3 row-span-2 flex justify-center items-center">
-              <p className="text-lg">Loading data...</p>
-            </div>
-          ) : error ? (
-            <div className="col-span-3 row-span-2 flex justify-center items-center">
-              <p className="text-lg text-red-500">Error: {error}</p>
-            </div>
-          ) : (
-            values.length === 6 && // Check if the data has been loaded and contains 6 items
-            values.map((item, index) => (
-              <div
-                key={index}
-                className="text-[clamp(0rem,1.2vw,1.2rem)] flex flex-col justify-center items-center p-4 text-center"
-              >
-                <span className="font-bold">Zone {index + 1}</span>
-                <RoomMap />
 
-               {/*  <span className="text-blue-600">
-                  🧑‍🤝‍🧑 Passengers: {item.passenger}
-                </span>
-                <span className="text-green-600">👨‍✈️ Staff: {item.staff}</span>
-                <span className="text-orange-600">
-                  🧳 Luggage: {item.luggage}
-                </span>
-                <span className="text-red-600">
-                  🌡️ Temperature: {item.temperature}
-                </span> */}
+    <div className="flex flex-col overflow-hidden w-full space-y-6 justify-center items-center py-10">
+      <div className="w-screen justify-center items-center overflow-auto">
+        <div className="relative max-lg:w-[852px] max-lg:mx-auto ml-[calc(6.3rem)] w-[calc(100%-12rem)] border-2 border-red-500" style={{ }}>
+      
+          {/* Map */}
+          <Image
+            src="/airport-map.png"
+            alt="Landscape Image"
+            width={3400}
+            height={1396}
+            className="object-cover w-full h-full border-2 border-blue-500"
+            unoptimized
+          />
 
-
+          {/* Grid */}
+          <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
+            {loading ? (
+              <div className="col-span-3 row-span-2 flex justify-center items-center">
+                <p className="text-lg">Loading data...</p>
               </div>
-            ))
-          )}
-      </div>
-      </div>
+            ) : error ? (
+              <div className="col-span-3 row-span-2 flex justify-center items-center">
+                <p className="text-lg text-red-500">Error: {error}</p>
+              </div>
+            ) : (
+              values.length === 6 && // Check correct number of data
+              values.map((item, index) => (
+                <div
+                  key={index}
+                  className="text-[clamp(0rem,1.2vw,1.2rem)] flex flex-col justify-center items-center p-4 text-center"
+                >
+                  <span className="font-bold max-lg:text-base">Zone {index + 1}</span>
+                  <RoomMap />
 
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
       <DateSlider />
 
       <div className="!mt-20 w-full md:w-[90%] lg:w-[80%] max-w-full">
         <ZoneStatistics />
       </div>
-
-
     </div>
   );
 }
