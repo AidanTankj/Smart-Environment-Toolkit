@@ -13,6 +13,8 @@
 #include "Location.h"
 #include "light&Sound.h"
 
+#include "pico/multicore.h"
+
 
 // Wi-Fi credentials
 const char* ssid = "Phone"; // xD it worked only with iPhone XR for me
@@ -196,6 +198,14 @@ void loop() {
     delay(2000); // Send data every 5 seconds (adjust as needed)
 }
 
+void core1() {
+    // everything should work while this operates
+    while (true) {
+        delay(1000);
+        Serial.println("Core 1");
+    }
+}
+
 void setup() {
     Serial.begin(115200);
     WiFi.mode(WIFI_STA);
@@ -218,4 +228,7 @@ void setup() {
 
     // Initialise LED strip
     strip.begin();
+
+    // Initialise multicore
+    multicore_launch_core1(core1);
 }
