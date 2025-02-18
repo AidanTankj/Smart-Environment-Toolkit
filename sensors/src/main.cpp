@@ -9,8 +9,9 @@
 #include "Display.h"
 #include "Buzzer.h"
 #include "ClimateSensor.h"
-
 #include "Location.h"
+
+#include "EdgeImpulse.h"
 #include "light&Sound.h"
 
 #include "pico/multicore.h"
@@ -201,8 +202,7 @@ void loop() {
 void core1() {
     // everything should work while this operates
     while (true) {
-        delay(1000);
-        Serial.println("Core 1");
+        AIloop();
     }
 }
 
@@ -228,6 +228,9 @@ void setup() {
 
     // Initialise LED strip
     strip.begin();
+
+    // Initalise EdgeImpulse
+    AIsetup();
 
     // Initialise multicore
     multicore_launch_core1(core1);
