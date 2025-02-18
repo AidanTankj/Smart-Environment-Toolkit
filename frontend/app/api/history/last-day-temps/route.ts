@@ -11,7 +11,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Fetch the latest temperature, humidity, and pressure values for each zone
     console.log("Getting latest 24 hours temperature details");
     const values = await prisma.$queryRawUnsafe(`
-      SELECT DISTINCT ON ("zoneN") "zoneN", temp, "createdAt"
+      SELECT "zoneN", temp, "createdAt"
       FROM "Temperatures"
       WHERE "createdAt" >= NOW() - INTERVAL '24 HOURS'
       ORDER BY "zoneN", "createdAt" DESC
