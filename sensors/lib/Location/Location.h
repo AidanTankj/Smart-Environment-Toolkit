@@ -13,6 +13,9 @@
 static int wifiSignals[NUM_WIFI_SOURCES][NUM_SOURCE_HISTORY] = {NO_DATA};
 static int currentZone = 0;
 
+/**
+ * @brief Class to handle the location of the pico
+ */
 class Location {
 private:
 
@@ -45,9 +48,9 @@ public:
             // DEBUGGING
         }
 
-        for (int id = 0; id < NUM_WIFI_SOURCES; id++)
-            Serial.printf("%d, %d | ", id + 1, wifiSignals[id][0]);
-        Serial.printf("\n");
+        // for (int id = 0; id < NUM_WIFI_SOURCES; id++)
+        //     Serial.printf("%d, %d | ", id + 1, wifiSignals[id][0]);
+        // Serial.printf("\n");
 
     }
 
@@ -103,10 +106,10 @@ public:
         // display.display();
 
         // DEBUGGING
-        Serial.println("Leaderboard");
-        for (int i = 0; i < NUM_WIFI_SOURCES; i++)
-            Serial.printf("%d, %d | ", closestStations[i][0], closestStations[i][1]);
-        Serial.printf("\n");
+        // Serial.println("Leaderboard");
+        // for (int i = 0; i < NUM_WIFI_SOURCES; i++)
+        //     Serial.printf("%d, %d | ", closestStations[i][0], closestStations[i][1]);
+        // Serial.printf("\n");
 
         currentZone = closestStations[0][0];
         return closestStations[0][0];
