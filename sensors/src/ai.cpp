@@ -61,7 +61,7 @@ typedef struct
 static inference_t inference;
 static volatile bool record_ready = false;
 // static signed short *sampleBuffer;
-static signed short sampleBuffer[1024];
+static signed short sampleBuffer[2048];
 static bool debug_nn = false; // Set this to true to see e.g. features generated from the raw signal
 static int print_results = -(EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW);
 
@@ -157,7 +157,6 @@ void loop()
 static void pdm_data_ready_inference_callback(void)
 {
     int bytesAvailable = PDM.available();
-
     // read into the sample buffer
     int bytesRead = PDM.read((char *)&sampleBuffer[0], bytesAvailable);
 
@@ -169,7 +168,6 @@ static void pdm_data_ready_inference_callback(void)
 
             if (inference.buf_count >= inference.n_samples)
             {
-                Serial.println(inference.buf_count);
                 inference.buf_select ^= 1;
                 inference.buf_count = 0;
                 inference.buf_ready = 1;
@@ -211,7 +209,7 @@ static bool microphone_inference_start(uint32_t n_samples)
     // configure the data receive callback
     PDM.onReceive(&pdm_data_ready_inference_callback);
 
-    PDM.setBufferSize(1024);
+    PDM.setBufferSize(2048);
     delay(250);
 
     // initialize PDM with:
