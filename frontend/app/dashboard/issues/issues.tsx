@@ -26,6 +26,9 @@ export default function Issues() {
         throw new Error("Failed to fetch issues");
       }
       const data = await res.json();
+      // Order data.issues by issueDate in descending order
+      data.issues.sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
+
       setIssues(data.issues);
     } catch (error) {
       console.error(error);
