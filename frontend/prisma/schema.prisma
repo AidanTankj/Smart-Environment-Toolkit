@@ -105,6 +105,8 @@ model FlightInfo {
   destinationCode     String
   departureTime       DateTime
   actualDepartureTime DateTime?
+  arrivalTime         DateTime
+  actualArrivalTime   DateTime?
   terminalN           String
   gateN               String
   gateOpenTime        DateTime
