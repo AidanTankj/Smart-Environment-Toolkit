@@ -184,7 +184,6 @@ export function HeaderFadeDashboard({
           <Image src={logo} alt="Logo" width={250} height={42} />
         </div>
         <div className="flex space-x-8"> 
-          <EmergencyAlertDialog />
           <CustomAlertDialog />
         </div>
         <NavMobile/>
