@@ -120,6 +120,7 @@ model Issues {
   issueType String
   issueDesc String
   zoneN     String   @default("1")
+  alert     Boolean  @default(false)
   issueDate DateTime @default(now())
   createdAt DateTime @default(now())
 }
