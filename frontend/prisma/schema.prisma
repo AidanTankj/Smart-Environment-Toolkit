@@ -45,7 +45,6 @@ model Picos {
   Passengers Passengers?
   Luggages   Luggages?
   Visitors   Visitors?
-  Movements  Movements?
 }
 
 model Passengers {
@@ -94,19 +93,33 @@ model Visitors {
 model FlightInfo {
   // passport, flight number, 
   // keeping it simple for now
-  flighId  Int    @id @default(autoincrement())
-  flightN  String @default(cuid())
-  name     String
-  surname  String
-  passport String @unique
+  flighId             Int       @id @default(autoincrement())
+  flightN             String    @default(cuid())
+  name                String
+  surname             String
+  passport            String    @unique
+  company             String
+  originCity          String
+  originCode          String
+  destinationCity     String
+  destinationCode     String
+  departureTime       DateTime
+  actualDepartureTime DateTime?
+  arrivalTime         DateTime
+  actualArrivalTime   DateTime?
+  terminalN           String
+  gateN               String
+  gateOpenTime        DateTime
+  gateCloseTime       DateTime
+  flightDistance      Float
+  flightDuration      Float
 }
 
-model Movements {
-  movementId Int      @id @default(autoincrement())
-  objectType Role     @default(visitor)
-  zoneN      String   @default("1")
-  createdAt  DateTime @default(now())
-
-  picoId Int   @unique
-  pico   Picos @relation(fields: [picoId], references: [picoId])
+model Issues {
+  issueId   Int      @id @default(autoincrement())
+  issueType String
+  issueDesc String
+  zoneN     String   @default("1")
+  issueDate DateTime @default(now())
+  createdAt DateTime @default(now())
 }
