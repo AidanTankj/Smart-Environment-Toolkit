@@ -168,7 +168,7 @@ export const EmergencyAlertDialog = () => {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button className="max-lg:hidden px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-800 hover:bg-opacity-80">Emergency Alert</Button>
+        <Button className="max-lg:hidden px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-800 hover:bg-opacity-80">Alert</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
