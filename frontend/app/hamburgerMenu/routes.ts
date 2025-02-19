@@ -1,20 +1,34 @@
+import { Home, Ticket, Map, Users, AlertTriangle, Shield } from "lucide-react";
 
 export const routes = [
   {
     title: "Home",
-    href: "#"
-
+    page: "home",
+    icon: Home
   },
   {
-    title: "Maps",
-    href: "#"
+    title: "Check-in",
+    page: "checkin",
+    icon: Ticket
+  },
+  {
+    title: "Map",
+    page: "maps",
+    icon: Map
   },
   {
     title: "Staff",
-    href: "#"
+    page: "staff",
+    icon: Users
   },
   {
-    title: "About",
-    href: "#"
+    title: "Issues",
+    page: "issues",
+    icon: AlertTriangle
+  },
+  {
+    title: "Security",
+    page: "home",
+    icon: Shield
   },
 ];

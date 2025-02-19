@@ -11,7 +11,7 @@ export default function Home() {
       <main className="w-full flex flex-col gap-8 row-start-2 items-center justify-center mt-10 mb-40">
 
         <div className="w-full sm:w-70 max-w-md gap-6">
-          <div className="text-black bg-white bg-opacity-95 p-10 rounded-lg">
+          <div className="text-black bg-white bg-opacity-95 p-10 rounded-lg max-lg:mt-10">
             <h2 className="text-2xl font-bold">Staff Login</h2>
             <ProfileForm4 />
 
