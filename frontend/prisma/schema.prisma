@@ -41,10 +41,10 @@ model Picos {
   picoId Int  @id @default(autoincrement())
   role   Role @default(visitor)
 
-  Staffs        Staffs?
-  Passengers    Passengers?
-  Luggages      Luggages?
-  Visitors      Visitors?
+  Staffs     Staffs?
+  Passengers Passengers?
+  Luggages   Luggages?
+  Visitors   Visitors?
 }
 
 model Passengers {
@@ -93,24 +93,24 @@ model Visitors {
 model FlightInfo {
   // passport, flight number, 
   // keeping it simple for now
-  flighId         Int       @id @default(autoincrement())
-  flightN         String    @default(cuid())
-  name            String
-  surname         String
-  passport        String    @unique
-  company         String
-  originCity      String
-  originCode      String
-  destinationCity String
-  destinationCode String
-  scheduledTime   DateTime
-  actualTime      DateTime?
-  terminalN       String
-  gateN           String
-  gateOpenTime    DateTime
-  gateCloseTime   DateTime
-  flightDistance  Float
-  flightDuration  Float
+  flighId             Int       @id @default(autoincrement())
+  flightN             String    @default(cuid())
+  name                String
+  surname             String
+  passport            String    @unique
+  company             String
+  originCity          String
+  originCode          String
+  destinationCity     String
+  destinationCode     String
+  departureTime       DateTime
+  actualDepartureTime DateTime?
+  terminalN           String
+  gateN               String
+  gateOpenTime        DateTime
+  gateCloseTime       DateTime
+  flightDistance      Float
+  flightDuration      Float
 }
 
 model Issues {
