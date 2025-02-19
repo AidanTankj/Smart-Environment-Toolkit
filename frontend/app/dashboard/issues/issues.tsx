@@ -91,6 +91,7 @@ export default function Issues() {
                               issueId={issue.issueId}
                               issueType={issue.issueType}
                               issueZoneN={issue.zoneN}
+                              onSubmitAlert={fetchIssues}
                             />
                           )}
                         </TableCell>
