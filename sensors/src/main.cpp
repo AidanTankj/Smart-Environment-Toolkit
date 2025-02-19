@@ -84,7 +84,7 @@ void sendData(String topic, String value) {
     // wait for ACKReceived
     // while(!ACKReceived) {
         mqttClient.publish(ACKTopic.c_str(), "{ack: send}");
-        Serial.println("ACKReceived sent");   
+        Serial.println("ACK request sent");   
     // }
 
 }
@@ -140,7 +140,7 @@ void sendACK() {
 }
 
 void loop() {
-    //Maintaining connection
+    // Maintaining connection
     if (!mqttClient.connected()) {
         Serial.println("Reconnecting to MQTT broker...");
         if (mqttClient.connect(picoClient.c_str())) {
@@ -202,7 +202,22 @@ void loop() {
 void core1() {
     // everything should work while this operates
     while (true) {
-        AIloop();
+        String Prediction = AIloop();
+
+        // if (Prediction == "RECORDING FAIL") {
+        //     Serial.println("Recording failed");
+        // } else if (Prediction == "Terrorist") {
+        //     sendData("/" + picoID, Prediction);
+        // } else {
+        //     Serial.println("Prediction: " + Prediction);
+        //     sendData("/" + picoID, Prediction);
+        // }
+
+        // Record Audio
+
+        // Encode Audio
+
+        // Send Audio
     }
 }
 
