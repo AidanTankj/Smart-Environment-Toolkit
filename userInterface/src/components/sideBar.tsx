@@ -5,14 +5,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import React from "react";
 import { Button } from "@/components/ui/button";
 
-import { ArrowLeftCircleIcon } from "lucide-react";
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-} from "@/components/ui/navigation-menu";
-import { JSX } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,8 +12,8 @@ import { useEffect, useState } from "react";
 const menuItems = [
   { label: "Home", number: 1, href: "/" },
   { label: "Flight info", number: 2, href: "./flight-info" },
-  { label: "Map", number: 3, href: "#" },
-  { label: "Report accident", number: 4, href: "#" },
+  { label: "Map", number: 3, href: "./map" },
+  { label: "Report accident", number: 4, href: "./report-accident" },
 ];
 
 
@@ -30,11 +22,10 @@ const footerItems = [
 ];
 
 interface SidebarProps {
-  isLoggedIn: boolean;
   activePage: number;
 }
 
-const SideBar: React.FC<SidebarProps> = ({ isLoggedIn, activePage }) =>{
+const SideBar: React.FC<SidebarProps> = ({activePage }) =>{
   const [user, setUser] = useState<any | null>(null);
 
   useEffect(() => {
@@ -44,15 +35,17 @@ const SideBar: React.FC<SidebarProps> = ({ isLoggedIn, activePage }) =>{
   const pathname = usePathname();
 
   return (
-    <div className="absolute w-[382px] h-[784px] top-4 left-4">
+    <div className="sticky w-[382px] h-[784px] top-4 left-4">
       <div className="relative w-[368px] h-[784px] bg-[#050023] rounded-[28px]">
+      <Link href="/">
         <Button
           variant="default"
           size="icon"
           className="absolute w-[60px] h-[60px] top-2.5 left-2.5 bg-white rounded-[29px] hover:bg-white/90"
         >
-          <HomeIcon className="w-12 h-12 text-black" />
+          <HomeIcon  style={{ width: "20px", height: "20px" }} className="text-black" />
         </Button>
+        </Link>
 
         <div className="absolute top-[110px] left-[138px] font-semibold text-white text-4xl">
           Menu

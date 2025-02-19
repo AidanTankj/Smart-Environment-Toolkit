@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+
+
+// Initialize Supabase
+export const supabase = createClient(
+    process.env.SUPABASE_URL as string,
+    process.env.SUPABASE_KEY as string
+);
+  
+export async function GET(req: Request) {
+  // Extract the passport number from the query
+  const { searchParams } = new URL(req.url);
+  const passportNumber = searchParams.get("passport_number");
+
+  // Validate the input
+  if (!passportNumber) {
+    return NextResponse.json({ error: "Passport number is required" }, { status: 400 });
+  }
+
+  // Query the database to get flight details
+  const { data, error } = await supabase
+    .from("FlightInfo") // Your database table for flights
+    .select("flightN, flighId, company, originCity, originCode, destinationCity, destinationCode, scheduledTime, actualTime, terminalN, gateN, gateOpenTime, gateCloseTime, flightDistance, flightDuration")
+    .eq("passport", passportNumber)
+    .single(); // Get only one flight record per user
+
+    if (error || !data) {
+      return NextResponse.json({ error: "No flight found for this passport" }, { status: 204 });
+    }
+
+  // Handle errors
+  // if (error) {
+  //   return NextResponse.json({ error: error.message }, { status: 500 });
+  // }
+
+  return NextResponse.json(data, { status: 200 });
+}
+
+

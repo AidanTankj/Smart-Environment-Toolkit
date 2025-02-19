@@ -1,48 +1,48 @@
-import { ArrowLeftCircleIcon } from "lucide-react";
-import React, { JSX } from "react";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+"use client";
+import React, { JSX, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { useFlightInfo } from "@/hooks/useFlightInfo";
 
 import SideBar from "@/components/sideBar";
+import Header from "@/components/header";
 
-const menuItems = [
-  { label: "Home", isActive: false },
-  { label: "Flight info", isActive: true },
-  { label: "Map", isActive: false },
-  { label: "Report accident", isActive: false },
-];
+import dayjs from "dayjs";
 
-const isLoggedIn = true;
 const activePage = 2;
 
 export default function FlightInfoPage(){
+  const [user, setUser] = useState<any | null>(null);
+  
+    useEffect(() => {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+      setUser(storedUser);
+    }, []);
+  
+    const passportNumber = user?.passport || null;
+    const { flight, loading, error } = useFlightInfo(passportNumber);
+  
+    // Function to check if gate should be displayed
+    function shouldShowGate(departureTime: string) {
+      const now = dayjs();
+      const flightTime = dayjs(departureTime);
+      return flightTime.diff(now, "hour") <= 2; // ✅ Show gate if flight is in ≤ 2 hours
+    }
+  
+    // Format function for 12-hour format with AM/PM
+    function formatTime(time: string) {
+      return dayjs(time).format("hh:mma"); // Converts to 12-hour format
+    }
+  
   return (
     <div className="bg-white flex flex-row justify-center w-full">
       <div className="bg-white w-[1440px] h-[816px] relative">
         {/* Sidebar */}
-        <SideBar isLoggedIn={isLoggedIn} activePage={2}/>
+        <SideBar activePage={activePage}/>
 
         {/* Header */}
-        <div className="absolute top-[35px] left-[432px] flex items-center justify-between w-[992px]">
-          <h1 className="text-[38px]">
-            <span className="font-bold text-[#fdbb30]">Newcastle </span>
-            <span className="font-medium text-[#fdbb30]">Airport</span>
-          </h1>
-
-          <div className="flex items-center gap-4">
-            <span className="font-medium text-[26px] text-[#050024]">
-              Olivia Mercer
-            </span>
-            <Avatar className="w-[68px] h-[68px]">
-              <AvatarImage
-                src="https://c.animaapp.com/vV1ygYKR/img/rectangle-12@2x.png"
-                alt="Profile"
-              />
-            </Avatar>
-          </div>
-        </div>
+        <Header/>
 
         <div className="absolute top-[155px] left-[432px] text-[21px] text-[#00000080]">
           Flight details:
@@ -52,16 +52,16 @@ export default function FlightInfoPage(){
         <Card className="absolute w-[1020px] h-[318px] top-[190px] left-[404px] rounded-[28px] [background:linear-gradient(180deg,rgba(197,202,233,0.4)_31.47%,rgba(253,187,48,0.4)_87.49%)]">
           <CardContent className="p-7 relative">
             <div className="flex justify-between mb-5">
-              <span className="text-[21px] text-[#050024]">RyanAir</span>
-              <span className="text-[21px] text-[#050024]">Flight: QF 444</span>
+              <span className="text-[21px] text-[#050024]">{flight ? flight.company : "Loading..."}</span>
+              <span className="text-[21px] text-[#050024]">Flight: {flight ? flight.flightN : "Loading..."}</span>
             </div>
 
             <div className="flex justify-around items-center">
               <div className="text-center">
                 <h2 className="text-[52px] font-semibold text-[#050024]">
-                  EWK
+                  {flight ? flight.originCode : "Loading..."}
                 </h2>
-                <p className="text-2xl text-[#050024]">New York</p>
+                <p className="text-2xl text-[#050024]">{flight ? flight.originCity : "Loading..."}</p>
               </div>
 
               <Separator
@@ -71,9 +71,9 @@ export default function FlightInfoPage(){
 
               <div className="text-center">
                 <h2 className="text-[52px] font-semibold text-[#050024]">
-                  MAN
+                {flight ? flight.destinationCode : "Loading..."}
                 </h2>
-                <p className="text-2xl text-[#050024]">Manchester</p>
+                <p className="text-2xl text-[#050024]">{flight ? flight.destinationCity : "Loading..."}</p>
               </div>
             </div>
 
@@ -82,11 +82,11 @@ export default function FlightInfoPage(){
                 <div className="flex justify-between gap-20">
                   <span className="text-[21px] mr-10 text-[#050024]">Scheduled:</span>
                   <span className="text-[21px] ml-10  text-[#050024]"> </span>
-                  <span className="text-[21px] ml-9  text-[#050024]">7:00am</span>
+                  <span className="text-[21px] ml-9  text-[#050024]">{flight ? formatTime(flight.scheduledTime) : "Loading..."}</span>
                 </div>
                 <div className="flex justify-between gap-20">
                   <span className="text-[21px] text-[#050024]">Actual:</span>
-                  <span className="text-[21px] text-[#050024]">7:21am</span>
+                  <span className="text-[21px] text-[#050024]">{flight ? formatTime(flight.actualTime) : "Loading..."}</span>
                 </div>
               </div>
 
@@ -110,11 +110,11 @@ export default function FlightInfoPage(){
           <CardContent className="p-7 relative">
             <div className="space-y-2">
               <div className="text-[21px] text-[#050024]">Terminal:</div>
-              <div className="text-[21px] font-semibold text-[#050024]">7</div>
+              <div className="text-[21px] font-semibold text-[#050024]">{flight ? flight.terminalN : "Loading..."}</div>
             </div>
 
             <div className="text-2xl font-semibold text-[#050024] text-center m-8">
-              Gate: 76A
+              Gate: {flight ? flight.gateN : "Loading..."}
             </div>
 
             <div className="relative bottom-7 space-y-2">
@@ -123,7 +123,7 @@ export default function FlightInfoPage(){
                   Gate Opens:
                 </span>
                 <span className="text-[21px] font-semibold text-[#050024]">
-                  6:00am
+                  {flight ? formatTime(flight.gateOpenTime) : "Loading..."}  
                 </span>
               </div>
               <div className="flex justify-between">
@@ -131,7 +131,7 @@ export default function FlightInfoPage(){
                   Closes:
                 </span>
                 <span className="text-[21px] font-semibold text-[#050024]">
-                  6:50am
+                  {flight ? formatTime(flight.gateCloseTime) : "Loading..."}  
                 </span>
               </div>
             </div>
@@ -146,7 +146,7 @@ export default function FlightInfoPage(){
                 Flight distance:
               </div>
               <div className="text-[21px] font-semibold text-[#050024]">
-                3,967 km
+              {flight ? flight.flightDistance.toLocaleString() : "Loading..."}   km
               </div>
             </div>
 
@@ -155,7 +155,7 @@ export default function FlightInfoPage(){
                 Average flight time:
               </div>
               <div className="text-[21px] font-semibold text-[#050024]">
-                05:38
+              {flight ? flight.flightDuration : "Loading..."} hours
               </div>
             </div>
 
