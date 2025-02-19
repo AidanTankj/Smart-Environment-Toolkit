@@ -27,7 +27,7 @@ export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSel
             Home
           </li>
           <li 
-            className={`font-bold p-1 py-6 cursor-pointer mb-1 hover:bg-gray-700 hover:rounded-xl ${selectedSection === "checkin" && "bg-gray-700 rounded-xl"}`}
+            className={`font-bold p-4 py-6 cursor-pointer mb-1 hover:bg-gray-700 hover:rounded-xl ${selectedSection === "checkin" && "bg-gray-700 rounded-xl"}`}
             onClick={() => setSelectedSection("checkin")}
           >
             Check-in
