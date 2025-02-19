@@ -1,3 +1,9 @@
+#ifndef EDGEIMPULSE_H
+#define EDGEIMPULSE_H
+
+// START MAKING HEADER FILE HERE
+// #ifndef EDGEIMPULSE_H
+
 /* Edge Impulse ingestion SDK
  * Copyright (c) 2022 EdgeImpulse Inc.
  *
@@ -16,8 +22,9 @@
 
 // If your target is limited in memory remove this macro to save 10K RAM
 // #define EIDSP_QUANTIZE_FILTERBANK 0
-#define EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW 1
-#define EI_CLASSIFIER_SLICE_SIZE (EI_CLASSIFIER_RAW_SAMPLE_COUNT / EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW)
+#define EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW_ 1
+#define EI_CLASSIFIER_SLICE_SIZE (EI_CLASSIFIER_RAW_SAMPLE_COUNT / EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW_)
+#define THRESHOLD 0.7
 
 /*
  ** NOTE: If you run into TFLite arena allocation issue.
@@ -39,14 +46,13 @@
  **
  ** Cortex M0+ has no hardware floating point support, therfore DSP
  ** operations are rather slow. You can try decreasing
- ** EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW or tweak the MFCC/MFE block parameters
+ ** EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW_ or tweak the MFCC/MFE block parameters
  ** in Studio and re-deploy your project to get faster processing times.
  */
 
 /* Includes ---------------------------------------------------------------- */
 #include <Rimi-project-1_inferencing.h>
 #include <PDM.h>
-#include <Display.h>
 
 /** Audio buffers, pointers and selectors */
 typedef struct
@@ -63,9 +69,7 @@ static volatile bool record_ready = false;
 // static signed short *sampleBuffer;
 static signed short sampleBuffer[2048];
 static bool debug_nn = false; // Set this to true to see e.g. features generated from the raw signal
-static int print_results = -(EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW);
-
-Display display;
+static int print_results = -(EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW_);
 
 /* Functions --------------------------------------------------*/
 static void pdm_data_ready_inference_callback(void);
@@ -73,22 +77,19 @@ static bool microphone_inference_start(uint32_t n_samples);
 static bool microphone_inference_record(void);
 static int microphone_audio_signal_get_data(size_t offset, size_t length, float *out_ptr);
 static void microphone_inference_end(void);
+char* getInferenceResult(ei_impulse_result_t result);
 void print_inference_result(ei_impulse_result_t result);
 
 /**
  * @brief      Arduino setup function
  */
-void setup()
+static void AIsetup(void)
 {
     // put your setup code here, to run once:
-    display.setup();
     Serial.begin(115200);
-    display.prepare();
     // comment out the below line to cancel the wait for USB connection (needed for native USB)
     // while (!Serial);
     Serial.println("Edge Impulse Inferencing Demo");
-    display.print("Edge Impulse Inferencing Demo");
-    display.display();
 
     // summary of inferencing settings (from model_metadata.h)
     ei_printf("Inferencing settings:\n");
@@ -104,9 +105,6 @@ void setup()
     if (microphone_inference_start(EI_CLASSIFIER_SLICE_SIZE) == false)
     {
         ei_printf("ERR: Could not allocate audio buffer (size %d), this could be due to the window length of your model\r\n", EI_CLASSIFIER_RAW_SAMPLE_COUNT);
-        display.prepare();
-        display.printf("ERR: Could not allocate audio buffer\n");
-        display.display();
         return;
     }
 }
@@ -114,16 +112,13 @@ void setup()
 /**
  * @brief      Arduino main function. Runs the inferencing loop.
  */
-void loop()
+static char* AIloop(void)
 {
     bool m = microphone_inference_record();
     if (!m)
     {
         ei_printf("ERR: Failed to record audio...\n");
-        display.prepare();
-        display.printf("ERR: Failed to record audio...\n");
-        display.display();
-        return;
+        return (char*)"RECORDING FAIL";
     }
 
     signal_t signal;
@@ -135,19 +130,18 @@ void loop()
     if (res != EI_IMPULSE_OK)
     {
         ei_printf("ERR: Failed to run classifier (%d)\n", res);
-        display.prepare();
-        display.printf("ERR: Failed to run classifier\n");
-        display.display();
-        return;
+        return (char*)"CLASSIFIER FAIL";
     }
 
-    if (++print_results >= (EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW))
+    if (++print_results >= (EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW_))
     {
         // print inference return code
         ei_printf("run_classifier returned: %d\r\n", res);
-        print_inference_result(result);
+        return getInferenceResult(result);
+        // print_inference_result(result);
         print_results = 0;
     }
+    return (char*)"NONE";
 }
 
 /**
@@ -217,9 +211,6 @@ static bool microphone_inference_start(uint32_t n_samples)
     if (!PDM.begin(1, EI_CLASSIFIER_FREQUENCY))
     {
         ei_printf("ERR: Failed to start PDM!");
-        display.prepare();
-        display.printf("ERR: Failed to start PDM!");
-        display.display();
         while (1)
             ;
         return false;
@@ -247,11 +238,8 @@ static bool microphone_inference_record(void)
     {
         ei_printf(
             "Error sample buffer overrun. Decrease the number of slices per model window "
-            "EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW is currently set to %d\n",
-            EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW);
-        display.prepare();
-        display.printf("Error sample buffer overrun\n");
-        display.display();
+            "EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW_ is currently set to %d\n",
+            EI_CLASSIFIER_SLICES_PER_MODEL_WINDOW_);
         ret = false;
     }
 
@@ -286,6 +274,22 @@ static void microphone_inference_end(void)
     record_ready = false;
 }
 
+/**
+ * @brief Get the result of inferencing
+ * @param[in] result The result
+ * @return The inferencing result.
+ */
+char* getInferenceResult(ei_impulse_result_t result) {
+    // check with threshold
+    for (uint16_t i = 0; i < EI_CLASSIFIER_LABEL_COUNT; i++)
+    {
+        if (result.classification[i].value > THRESHOLD) {
+            return (char*)result.classification[i].label;
+        }
+    }
+    return (char*)"Unknown";
+}
+
 void print_inference_result(ei_impulse_result_t result)
 {
 
@@ -295,15 +299,12 @@ void print_inference_result(ei_impulse_result_t result)
               result.timing.classification,
               result.timing.anomaly);
 
-    display.prepare();
     ei_printf("Predictions:\r\n");
     for (uint16_t i = 0; i < EI_CLASSIFIER_LABEL_COUNT; i++)
     {
         ei_printf("  %s: ", ei_classifier_inferencing_categories[i]);
         ei_printf("%.5f\r\n", result.classification[i].value);
-        display.printf("%s: %.5f\n", ei_classifier_inferencing_categories[i], result.classification[i].value);
     }
-    display.display();
 
     // Print anomaly result (if it exists)
 #if EI_CLASSIFIER_HAS_ANOMALY == 1
@@ -313,4 +314,6 @@ void print_inference_result(ei_impulse_result_t result)
 
 #if !defined(EI_CLASSIFIER_SENSOR) || EI_CLASSIFIER_SENSOR != EI_CLASSIFIER_SENSOR_MICROPHONE
 #error "Invalid model for current sensor."
+#endif
+
 #endif
