@@ -4,6 +4,8 @@ import logo from "@/components/Aiport Logo2.svg";
 import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { EmergencyAlertDialog } from "@/components/ui/alert-dialog";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -21,17 +23,21 @@ export default function Issues() {
       <section className="w-2/3">
         <Card>
           <CardHeader>
-            <CardTitle>Zone Data</CardTitle>
+            <CardTitle>Issues</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
-              <TableCaption>A list of your recent invoices.</TableCaption>
+              <TableCaption>
+                A list of all the issues raised in the Airport
+              </TableCaption>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[100px]">Invoice</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Method</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead className="w-[100px]">Issue Id</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Zone Number</TableHead>
+                  <TableHead>Time & Date</TableHead>
+                  <TableHead>Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -39,7 +45,9 @@ export default function Issues() {
                   <TableCell className="font-medium">INV001</TableCell>
                   <TableCell>Paid</TableCell>
                   <TableCell>Credit Card</TableCell>
-                  <TableCell className="text-right">$250.00</TableCell>
+                  <TableCell>Credit Card</TableCell>
+                  <TableCell>Credit Card</TableCell>
+                  <TableCell><EmergencyAlertDialog /></TableCell>
                 </TableRow>
               </TableBody>
             </Table>
