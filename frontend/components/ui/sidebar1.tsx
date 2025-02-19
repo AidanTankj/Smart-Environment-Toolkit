@@ -50,6 +50,12 @@ export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSel
           >
             Issues
           </li>
+          <li 
+            className={`font-bold p-4 py-6 cursor-pointer mb-1 hover:bg-gray-700 hover:rounded-xl ${selectedSection === "graphs" && "bg-gray-700 rounded-xl"}`}
+            onClick={() => setSelectedSection("graphs")}
+          >
+            Graphs
+          </li>
         </ul>
       </nav>
     </div>
