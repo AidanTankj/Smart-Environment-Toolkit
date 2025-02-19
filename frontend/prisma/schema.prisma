@@ -123,3 +123,10 @@ model Issues {
   issueDate DateTime @default(now())
   createdAt DateTime @default(now())
 }
+
+model Movements {
+  movementId Int      @id @default(autoincrement())
+  role       Role
+  zoneN      String   @default("1")
+  createdAt  DateTime @default(now())
+}
