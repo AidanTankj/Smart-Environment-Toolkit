@@ -21,20 +21,22 @@ export async function GET(req: Request) {
   // Query the database to get flight details
   const { data, error } = await supabase
     .from("FlightInfo") // Your database table for flights
-    .select("flightN, flighId, company, originCity, originCode, destinationCity, destinationCode, scheduledTime, actualTime, terminalN, gateN, gateOpenTime, gateCloseTime, flightDistance, flightDuration")
+    // .select("flightN, flighId, company, originCity, originCode, destinationCity, destinationCode, scheduledTime, actualTime, terminalN, gateN, gateOpenTime, gateCloseTime, flightDistance, flightDuration")
+    .select("*")
     .eq("passport", passportNumber)
     .single(); // Get only one flight record per user
 
-    if (error || !data) {
-      return NextResponse.json({ error: "No flight found for this passport" }, { status: 204 });
+    if (error) {
+      console.error("❌ Error fetching data from Supabase:", error.message);
+      return NextResponse.json({ error: "Error fetching data" }, { status: 500 });
     }
-
-  // Handle errors
-  // if (error) {
-  //   return NextResponse.json({ error: error.message }, { status: 500 });
-  // }
-
-  return NextResponse.json(data, { status: 200 });
-}
-
+  
+    if (!data) {
+      console.log("⚠️ No data found for this passport");
+      return NextResponse.json({ error: "No flight found for this passport" }, { status: 404 });
+    }
+  
+    console.log("✅ Data retrieved from DB:", data);
+    return NextResponse.json(data, { status: 200 });
+  }
 

@@ -78,9 +78,9 @@ export default function MenuHome() {
             </div>
 
             <div className="mt-[50px] flex justify-between items-center">
-              <span className="text-2xl text-[#050024]">{flight ? formatTime(flight.scheduledTime) : "Loading..."}</span>
+              <span className="text-2xl text-[#050024]">{flight ? formatTime(flight.departureTime) : "Loading..."}</span>
               <span className="text-2xl text-[#050024]">----------</span>
-              <span className="text-2xl text-[#050024]">{flight ? formatTime(flight.scheduledTime) : "Loading..."}</span>
+              <span className="text-2xl text-[#050024]">{flight ? formatTime(flight.arrivalTime) : "Loading..."}</span>
             </div>
 
             <div className="mt-[30px] text-center">

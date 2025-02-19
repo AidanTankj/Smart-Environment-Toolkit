@@ -35,7 +35,7 @@ const Header= () => {
         
                   <div className="flex items-center gap-4">
                     <span className="text-[#050024] text-[26px] font-medium">
-                        {user?.role === "visitor" ? "Visitor" : `${user?.name} ${user?.surname}`}
+                        {user?.role === "visitor" ? "Visitor" : `${user?.name} ${user?.passport}`}
                     </span>
                     <Avatar className="w-[68px] h-[68px]">
                       <AvatarImage

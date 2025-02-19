@@ -36,7 +36,7 @@ export default function FlightInfoPage(){
     }
   
   return (
-    <div className="bg-white flex flex-row justify-center w-full">
+    <div className="bg-white flex flex-row justify-center w-full min-h-screen">
       <div className="bg-white w-[1440px] h-[816px] relative">
         {/* Sidebar */}
         <SideBar activePage={activePage}/>
@@ -82,11 +82,11 @@ export default function FlightInfoPage(){
                 <div className="flex justify-between gap-20">
                   <span className="text-[21px] mr-10 text-[#050024]">Scheduled:</span>
                   <span className="text-[21px] ml-10  text-[#050024]"> </span>
-                  <span className="text-[21px] ml-9  text-[#050024]">{flight ? formatTime(flight.scheduledTime) : "Loading..."}</span>
+                  <span className="text-[21px] ml-9  text-[#050024]">{flight ? formatTime(flight.departureTime) : "Loading..."}</span>
                 </div>
                 <div className="flex justify-between gap-20">
                   <span className="text-[21px] text-[#050024]">Actual:</span>
-                  <span className="text-[21px] text-[#050024]">{flight ? formatTime(flight.actualTime) : "Loading..."}</span>
+                  <span className="text-[21px] text-[#050024]">{flight ? formatTime(flight.actualDepartureTime) : "Loading..."}</span>
                 </div>
               </div>
 
@@ -94,11 +94,11 @@ export default function FlightInfoPage(){
                 <div className="flex justify-between gap-20">
                   <span className="text-[21px] mr-10 text-[#050024]">Scheduled:</span>
                   <span className="text-[21px] ml-10  text-[#050024]"> </span>
-                  <span className="text-[21px] ml-9 text-[#050024]">10:08am</span>
+                  <span className="text-[21px] ml-9 text-[#050024]">{flight ? formatTime(flight.arrivalTime) : "Loading..."}</span>
                 </div>
                 <div className="flex justify-between gap-20">
                   <span className="text-[21px] text-[#050024]">Estimated:</span>
-                  <span className="text-[21px] text-[#050024]">10:00am</span>
+                  <span className="text-[21px] text-[#050024]">{flight ? formatTime(flight.actualArrivalTime) : "Loading..."}</span>
                 </div>
               </div>
             </div>
