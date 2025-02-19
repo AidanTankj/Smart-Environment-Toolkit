@@ -9,8 +9,9 @@
 #include "Display.h"
 #include "Buzzer.h"
 #include "ClimateSensor.h"
-
 #include "Location.h"
+
+#include "EdgeImpulse.h"
 #include "light&Sound.h"
 
 #include "pico/multicore.h"
@@ -83,7 +84,7 @@ void sendData(String topic, String value) {
     // wait for ACKReceived
     // while(!ACKReceived) {
         mqttClient.publish(ACKTopic.c_str(), "{ack: send}");
-        Serial.println("ACKReceived sent");   
+        Serial.println("ACK request sent");   
     // }
 
 }
@@ -139,7 +140,7 @@ void sendACK() {
 }
 
 void loop() {
-    //Maintaining connection
+    // Maintaining connection
     if (!mqttClient.connected()) {
         Serial.println("Reconnecting to MQTT broker...");
         if (mqttClient.connect(picoClient.c_str())) {
@@ -201,8 +202,22 @@ void loop() {
 void core1() {
     // everything should work while this operates
     while (true) {
-        delay(1000);
-        Serial.println("Core 1");
+        String Prediction = AIloop();
+
+        // if (Prediction == "RECORDING FAIL") {
+        //     Serial.println("Recording failed");
+        // } else if (Prediction == "Terrorist") {
+        //     sendData("/" + picoID, Prediction);
+        // } else {
+        //     Serial.println("Prediction: " + Prediction);
+        //     sendData("/" + picoID, Prediction);
+        // }
+
+        // Record Audio
+
+        // Encode Audio
+
+        // Send Audio
     }
 }
 
@@ -228,6 +243,9 @@ void setup() {
 
     // Initialise LED strip
     strip.begin();
+
+    // Initalise EdgeImpulse
+    AIsetup();
 
     // Initialise multicore
     multicore_launch_core1(core1);
