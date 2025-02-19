@@ -9,7 +9,7 @@ import { Label } from "@radix-ui/react-label";
 import { Input } from "./input";
 import { Button } from "./button";
 import { useState } from "react";
-import { AddStaffForm } from "./form";
+import { AddStaffForm, AddIssueForm } from "./form";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -162,6 +162,39 @@ export function AddStaff() {
         </DialogHeader>
 
         <AddStaffForm setOpen={setOpen} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function AddIssue({ onIssueAdded }: { onIssueAdded: () => void }) {
+  const [open, setOpen] = useState(false); // Manage Dialog state
+
+  const handleClose = () => {
+    setOpen(false);
+    onIssueAdded();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          onClick={() => setOpen(true)}
+          variant="outline"
+          className="ml-auto"
+        >
+          Add Issue
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Add issue</DialogTitle>
+          <DialogDescription>
+            To add an issue please enter the respective details.
+          </DialogDescription>
+        </DialogHeader>
+
+        <AddIssueForm setOpen={handleClose} />
       </DialogContent>
     </Dialog>
   );
