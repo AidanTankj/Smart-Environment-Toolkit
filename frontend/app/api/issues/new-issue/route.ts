@@ -10,25 +10,29 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     // Get the request body
     const body = await req.json();
-    const { issueDate, issueType, issueDesc, zoneN } = body;
+    const { issueDate, issueType, issueDescription, issueZoneN } = body;
+
+    console.log("Request body:", body);
 
     // Validate input
     console.log("Validating issueDate, issueType, issueDesc and zoneN");
-    if (!issueDate || !issueType || !issueDesc || !zoneN) {
+    if (!issueDate || !issueType || !issueDescription || !issueZoneN) {
       return NextResponse.json(
         { error: "Please provide all the required fields" },
         { status: 400 },
       );
     }
 
+    const formattedDate = new Date(issueDate).toISOString();
+
     // Create a new issue
     console.log("Creating a new issue");
     await prisma.issues.create({
       data: {
-        issueDate,
+        issueDate: formattedDate,
         issueType,
-        issueDesc,
-        zoneN,
+        issueDesc: issueDescription,
+        zoneN: issueZoneN,
       },
     });
 
