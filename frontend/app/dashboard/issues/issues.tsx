@@ -1,6 +1,7 @@
 "use client";
 import { EmergencyAlertDialog } from "@/components/ui/alert-dialog";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -44,7 +45,7 @@ export default function Issues() {
   return (
     <main className="overflow-hidden flex flex-col items-center w-full">
       <section className="w-3/4">
-        <AddIssue onIssueAdded={fetchIssues}/>
+        <AddIssue onIssueAdded={fetchIssues} />
         <Card>
           <CardHeader>
             <CardTitle>Issues</CardTitle>
@@ -81,7 +82,17 @@ export default function Issues() {
                           {new Date(issue.issueDate).toLocaleString()}
                         </TableCell>
                         <TableCell className="m-0">
-                          <EmergencyAlertDialog />
+                          {issue.alert === true ? (
+                            <Button className="max-lg:hidden px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-opacity-80">
+                              Active
+                            </Button>
+                          ) : (
+                            <EmergencyAlertDialog
+                              issueId={issue.issueId}
+                              issueType={issue.issueType}
+                              issueZoneN={issue.zoneN}
+                            />
+                          )}
                         </TableCell>
                       </TableRow>
                     ))
