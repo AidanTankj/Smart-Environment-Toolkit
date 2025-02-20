@@ -21,64 +21,121 @@ import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Squash as Hamburger } from "hamburger-react";
 import { routes } from "@/app/hamburgerMenu/routes";  
+import { LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
 
+interface NavMobileProps {
+  setSelectedSection: (section: string) => void;
+  selectedSection: string;
+}
 
-export const NavMobile = () => {
+export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, selectedSection }) => {
   const [isOpen, setOpen] = useState(false);
   const ref = useRef(null);
+  const router = useRouter(); // Use useRouter
 
   useClickAway(ref, () => setOpen(false));
 
+  const logout = () => {
+    // Replace logic
+    console.log('User logged out');
+    router.push('/');
+  
+  };
+  
+
   return (
-    <div ref={ref} className="lg:hidden ">
-      <Hamburger toggled={isOpen} size={20} toggle={setOpen} color="white"/>
+    <div ref={ref} className="lg:hidden mt-5">
+      <Hamburger toggled={isOpen} size={20} toggle={setOpen} color="white" />
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.1 }}
-            className="fixed left-0 shadow-4xl right-0 top-[3.5rem] p-5 bg-neutral-950 border-10 border-b-white/20"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 backdrop-blur-xl bg-black/50 z-50"
           >
-            <ul className="grid gap-2">
-              {routes.map((route, idx) => {
+            <button
+              onClick={() => setOpen(false)}
+              className="fixed top-4 right-9 p-2 text-white text-[10vw] z-50 hover:text-gray-600"
+            >
+              &times;
+            </button>
 
-                return (
+            <motion.div
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -20, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed left-[5%] right-0 top-[18%] p-5 z-50"
+            >
+              <p className="relative text-[7vw] text-white left-[-1%] mb-10">
+                <span className="text-yellow-400 font-bold">Newcastle</span> Airport<sup>®</sup>
+              </p>
+
+              <ul className="grid gap-2.5">
+                {routes.map((route, idx) => (
                   <motion.li
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{
-                      type: "spring",
+                      type: 'spring',
                       stiffness: 260,
                       damping: 20,
                       delay: 0.1 + idx / 10,
                     }}
                     key={route.title}
-                    className="w-full p-[0.08rem] rounded-xl bg-gradient-to-tr from-neutral-800 via-neutral-950 to-neutral-700"
+                    className="w-full"
                   >
                     <a
-                      onClick={() => setOpen((prev) => !prev)}
-                      className={
-                        "flex items-center justify-between w-full p-5 rounded-xl bg-gray"
-                      }
-                      href={route.href}
+                      onClick={() => {
+                        setSelectedSection(route.page);
+                        selectedSection === route.page;
+                        setOpen((prev) => !prev);
+                      }}
+                      className="flex items-center justify-between w-full"
+                      href={"#"}
                     >
-                      <span className="flex gap-1 text-lg text-white ">{route.title}</span>
+                      <span className="flex items-center gap-2 text-[5.5vw] text-white">
+
+                        {route.icon && <route.icon size={24} />}
+                        {route.title}
+                      </span>
                     </a>
+
                   </motion.li>
-                );
-              })}
-            </ul>
-            <CustomAlertDialog />
+                ))}
+                
+              </ul>
+
+              <motion.button
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 260,
+                  damping: 20,
+                  delay: 0.1 + routes.length / 10, // Adjust delay
+                }}
+                className="flex items-center justify-between w-full mt-4" 
+                onClick={() => {
+                  logout();
+                  setOpen(false);
+                }}
+              >
+                <span className="flex text-red-500 items-center gap-2 text-[5.5vw] underline">
+                  <LogOut size={24} />
+                  Logout
+                </span>
+              </motion.button>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
     </div>
   );
 };
-
-
 
 export function HeaderFade({
   isSidebarOpen,
@@ -142,11 +199,7 @@ export function HeaderFade({
   );
 }
 
-export function HeaderFadeDashboard({
-  isSidebarOpen,
-}: {
-  isSidebarOpen: boolean;
-}) {
+export function HeaderFadeDashboard({ isSidebarOpen, selectedSection, setSelectedSection  }: { isSidebarOpen: boolean; selectedSection: string; setSelectedSection: (section: string) => void }) {
   const [isScrolled, setIsScrolled] = useState(false);
   useEffect(() => {
     const handleScroll = () => {
@@ -186,7 +239,7 @@ export function HeaderFadeDashboard({
         <div className="flex space-x-8"> 
           <CustomAlertDialog />
         </div>
-        <NavMobile/>
+        <NavMobile selectedSection={selectedSection} setSelectedSection={setSelectedSection}/>
       </div>
     </header>
   );

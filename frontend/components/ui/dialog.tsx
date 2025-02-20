@@ -181,8 +181,8 @@ export function AddIssue({ onIssueAdded }: { onIssueAdded: () => void }) {
         <Button
           onClick={() => setOpen(true)}
           variant="outline"
-          className="ml-auto"
-        >
+          className="ml-auto bg-gray-600 text-white hover:bg-gray-700 hover:text-white border-none"
+         >
           Add Issue
         </Button>
       </DialogTrigger>
