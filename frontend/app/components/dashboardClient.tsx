@@ -38,7 +38,12 @@ export default function DashboardClient({ pages }: DashboardClientProps) {
       <div className={`flex flex-col flex-1 transition-all w-full duration-300 max-lg:pl-0 pl-[calc(7.2rem)]`}>
        
         {/* Header */}
-          <HeaderFadeDashboard isSidebarOpen={isSidebarOpen} />
+          <HeaderFadeDashboard 
+            isSidebarOpen={isSidebarOpen} 
+            selectedSection={selectedSection}
+            setSelectedSection={setSelectedSection}
+          
+          />
 
         {/* Main Section Content */}
         <main className="flex-1 w-full">
