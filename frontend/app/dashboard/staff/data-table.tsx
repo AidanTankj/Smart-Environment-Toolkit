@@ -72,9 +72,9 @@ export function DataTable<TData, TValue>({
 
   return (
     
-    <div className="bg-white rounded-lg p-5 w-1/2 mx-auto">
-      <h2 className="text-4xl font-bold py-2 pl-2">Staff members</h2>
-      <div className="flex items-center py-4">
+    <div className="bg-white rounded-lg p-5 w-2/3 mx-auto max-lg:w-full">
+      <h2 className="text-4xl font-bold py-2 pl-2 max-lg:text-2xl max-lg:py-1">Staff members</h2>
+      <div className="flex py-4">
       
         <Input
           placeholder="Filter username..."
@@ -82,14 +82,14 @@ export function DataTable<TData, TValue>({
           onChange={(event) =>
             table.getColumn("username")?.setFilterValue(event.target.value)
           }
-          className="max-w-sm"
+          className="max-w-sm mr-[1vw]"
         />
 
         <AddStaff />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto">
+            <Button variant="outline" className="ml-[calc(5px)] max-lg:px-2 max-lg:ml-0">
               Columns
             </Button>
           </DropdownMenuTrigger>
