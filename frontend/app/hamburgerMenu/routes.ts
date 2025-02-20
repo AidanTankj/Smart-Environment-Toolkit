@@ -28,7 +28,7 @@ export const routes = [
   },
   {
     title: "Security",
-    page: "home",
+    page: "security",
     icon: Shield
   },
 ];
