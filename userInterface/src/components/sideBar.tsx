@@ -79,12 +79,14 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
           </span>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <span className="text-lg font-light text-[#ffffff80]">
+            <button
+                className="text-lg font-light text-[#ffffff80] cursor-pointer"
+              >
                 Privacy Policy
-              </span>
+              </button>
             </DialogTrigger>
 
-            <DialogContent className="w-[960px] h-[1728px] bg-white rounded-[28px] p-8">
+            <DialogContent className="w-[960px] h-[700px] bg-white rounded-[28px] p-8 overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="[font-family: 'Gilroy-Bold', Helvetica] text-[#14004a] text-4x1 text-center">
                   Privacy Policy
@@ -119,10 +121,7 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
                 <p>
                   We use the information we collect for purposes including:
                   <br />
-                  {/* <ul>
-              <li>To provide, operate, and maintain the Site</li>
-              <li>To improve, personalise, and expand our services</li>
-            </ul> */}
+                  Security of Your Information We use administrative, technical, and physical security measures to protect your personal information. While we strive to secure your personal information, please be aware that no security measures are perfect or impenetrable.
                 </p>
               </div>
             </DialogContent>
