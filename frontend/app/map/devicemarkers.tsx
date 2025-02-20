@@ -1,100 +1,172 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
-interface Device {
+interface Entity {
   id: string;
-  role: string;
+  type: "passenger" | "staff" | "luggage" | "visitor";
   zoneN: string;
   x: number;
   y: number;
-  createdAt: string;
+  info: Record<string, any>; // Stores additional info like passport, picoId, etc.
 }
 
+const SAFE_MARGIN = 10; // Minimum percentage away from edges
+const MAX_X = 90 - SAFE_MARGIN;
+const MAX_Y = 90 - SAFE_MARGIN;
+const MIN_X = SAFE_MARGIN;
+const MIN_Y = SAFE_MARGIN;
+
+const getRandomPosition = () => ({
+  x: Math.random() * (MAX_X - MIN_X) + MIN_X,
+  y: Math.random() * (MAX_Y - MIN_Y) + MIN_Y,
+});
+
 const roleColors: { [key: string]: string } = {
-  visitor: "bg-green-500", // Visitors → Green
-  passenger: "bg-blue-500", // Passengers → Blue
-  staff: "bg-red-500", // Staff → Red
-  luggage: "bg-yellow-500", // Luggage → Yellow
+  passenger: "bg-blue-500",
+  staff: "bg-red-500",
+  luggage: "bg-yellow-500",
+  visitor: "bg-green-500",
 };
 
-const RoomMap = ({
-  selectedTime,
-  zoneN,
-}: {
-  selectedTime: Date;
-  zoneN: string;
-}) => {
-  const [devices, setDevices] = useState<Device[]>([]);
+const RoomMap = ({ zoneN }: { zoneN: string }) => {
+  const [entities, setEntities] = useState<Entity[]>([]);
+  const entityPositionsRef = useRef<Record<string, { x: number; y: number }>>(
+    {},
+  );
 
   useEffect(() => {
-    async function fetchDeviceData() {
-      console.log(`Fetching device data for Zone ${zoneN} at:`, selectedTime);
+    async function fetchData() {
       try {
         const baseUrl =
           process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-        const formattedTime = selectedTime.toISOString(); // Convert timestamp to ISO format
 
-        // Fetch movements at a specific time
-        const response = await fetch(
-          `${baseUrl}/api/history/movement-hour?startTime=${formattedTime}&endTime=${formattedTime}`,
-        );
+        const [response1, response2, response3, response4] = await Promise.all([
+          fetch(`${baseUrl}/api/get-info/all-passengers-locations`),
+          fetch(`${baseUrl}/api/get-info/all-staff-locations`),
+          fetch(`${baseUrl}/api/get-info/all-luggages-locations`),
+          fetch(`${baseUrl}/api/get-info/all-visitors-locations`),
+        ]);
 
-        if (!response.ok) throw new Error("Failed to fetch history");
+        const parseJSON = async (response: Response) => {
+          try {
+            return await response.json();
+          } catch (error) {
+            console.error("Invalid JSON response:", error);
+            return {};
+          }
+        };
 
-        const data = await response.json();
-        console.log("Response movement!!!:", data);
-        const movementData = data.movements || [];
-        console.log("Movement data:", movementData);
+        const [passengers, staff, luggage, visitors] = await Promise.all([
+          parseJSON(response1),
+          parseJSON(response2),
+          parseJSON(response3),
+          parseJSON(response4),
+        ]);
 
-        // Filter data to only include devices from the given `zoneN`
-        const filteredData = movementData.filter(
-          (movement: any) => movement.zoneN === zoneN,
-        );
+        console.log("📌 Passengers:", passengers);
+        console.log("📌 Staff:", staff);
+        console.log("📌 Luggage:", luggage);
+        console.log("📌 Visitors:", visitors);
 
-        // Convert movement data to device locations
-        const newData: Device[] = filteredData.map(
-          (movement: any, index: number) => ({
-            id: `device-${movement.role}-${index}`,
-            role: movement.role,
-            zoneN: movement.zoneN,
-            x: Math.random() * 90 + 5, // Spread within the container (5% - 95%)
-            y: Math.random() * 90 + 5, // Spread within the container (5% - 95%)
-            createdAt: movement.createdAt,
-          }),
-        );
-        console.log("New device data:", newData);
+        const newEntities: Entity[] = [];
 
-        setDevices(newData);
+        const processEntities = (
+          data: any[],
+          type: "passenger" | "staff" | "luggage" | "visitor",
+          extraInfo: string[],
+        ) => {
+          data.forEach((item: any) => {
+            if (item.zoneN === zoneN) {
+              const id = `${type}-${item.picoId}`;
+              const { x, y } =
+                entityPositionsRef.current[id] || getRandomPosition();
+              entityPositionsRef.current[id] = { x, y };
+
+              const info: Record<string, any> = {};
+              extraInfo.forEach((key) => {
+                if (item[key]) info[key] = item[key];
+              });
+
+              newEntities.push({
+                id,
+                type,
+                zoneN: item.zoneN,
+                x,
+                y,
+                info,
+              });
+            }
+          });
+        };
+
+        processEntities(passengers?.allPassengersLocations || [], "passenger", [
+          "passport",
+          "picoId",
+        ]);
+        processEntities(staff?.allStaffsLocations || [], "staff", ["picoId"]);
+        processEntities(luggage?.allLuggagesLocations || [], "luggage", [
+          "picoId",
+        ]);
+        processEntities(visitors?.allVisitorsLocations || [], "visitor", [
+          "picoId",
+        ]);
+
+        console.log(`✅ Updated entities in Zone ${zoneN}:`, newEntities);
+        setEntities(newEntities);
       } catch (error) {
-        console.error("Error fetching device data:", error);
+        console.error("❌ Error fetching entity data:", error);
       }
     }
 
-    // Fetch immediately on mount
-    fetchDeviceData();
-
-    // Fetch every 3 seconds
-    const interval = setInterval(fetchDeviceData, 3000);
-
-    // Cleanup interval when component unmounts
+    fetchData();
+    const interval = setInterval(fetchData, 5000);
     return () => clearInterval(interval);
-  }, [selectedTime, zoneN]); // Re-fetch when the selected time changes
+  }, [zoneN]);
 
   return (
-    <div className="relative w-full h-full rounded-md border-2 border-gray-300">
-      {devices.map((device) => (
-        <div
-          key={device.id}
-          title={`${device.role} (Zone ${device.zoneN})`}
-          style={{
-            left: `${device.x}%`,
-            top: `${device.y}%`,
-          }}
-          className={`absolute w-6 h-6 ${roleColors[device.role] || "bg-gray-500"} 
-            rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2`}
-        >
-          {device.role.charAt(0).toUpperCase()}
-        </div>
-      ))}
+    <div className="relative w-full h-full rounded-md border-2 z-10 border-gray-300">
+      {entities.map((entity) => {
+        // Determine tooltip position dynamically
+        const tooltipClass = `
+          absolute whitespace-nowrap bg-black text-white text-xs rounded-md p-2 shadow-lg z-20
+          ${entity.x < 20 ? "left-0 translate-x-0" : ""}  /* Prevent cut-off on the left */
+          ${entity.x > 80 ? "right-0 translate-x-0" : ""} /* Prevent cut-off on the right */
+        `;
+
+        return (
+          <div
+            key={entity.id}
+            className={`absolute w-6 h-6 ${roleColors[entity.type] || "bg-gray-500"} 
+            rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group`}
+            style={{
+              left: `${entity.x}%`,
+              top: `${entity.y}%`,
+            }}
+          >
+            {entity.type.charAt(0).toUpperCase()}
+
+            {/* Tooltip with Extra Info */}
+            <div
+              className={`${tooltipClass} hidden group-hover:flex flex-col`}
+              style={{
+                bottom: entity.y < 20 ? "auto" : "8px", // Prevent cut-off at the top
+                top: entity.y < 20 ? "8px" : "auto",
+              }}
+            >
+              <p>
+                <strong>Type:</strong> {entity.type}
+              </p>
+              <p>
+                <strong>Zone:</strong> {entity.zoneN}
+              </p>
+              {Object.entries(entity.info).map(([key, value]) => (
+                <p key={key}>
+                  <strong>{key.replace(/([A-Z])/g, " $1")}:</strong> {value}
+                </p>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };
