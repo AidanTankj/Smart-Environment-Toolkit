@@ -45,19 +45,33 @@ const RoomMap = ({
         const movementData = data.movements || [];
         console.log("Movement data:", movementData);
 
+        const latestMovements: Record<string, any> = {};
+        movementData.forEach((movement: any) => {
+          if (
+            !latestMovements[movement.picoId] ||
+            new Date(movement.createdAt) >
+            new Date(latestMovements[movement.picoId].createdAt)
+          ) {
+            latestMovements[movement.picoId] = movement;
+          }
+        });
+
+        const latestFilteredData = Object.values(latestMovements);
+
         // Filter data to only include devices from the given `zoneN`
-        const filteredData = movementData.filter(
+        const filteredData = latestFilteredData.filter(
           (movement: any) => movement.zoneN === zoneN,
         );
 
         // Convert movement data to device locations
         const newData: Device[] = filteredData.map(
           (movement: any, index: number) => ({
-            id: `device-${movement.role}-${index}`,
+            id: `device-${movement.role}-${movement.picoId}`,
             role: movement.role,
+            picoId: movement.picoId,
             zoneN: movement.zoneN,
-            x: Math.random() * 90 + 5, // Spread within the container (5% - 95%)
-            y: Math.random() * 90 + 5, // Spread within the container (5% - 95%)
+            x: Math.random() * 90 + 5, // Spread within 5% - 95%
+            y: Math.random() * 90 + 5,
             createdAt: movement.createdAt,
           }),
         );
