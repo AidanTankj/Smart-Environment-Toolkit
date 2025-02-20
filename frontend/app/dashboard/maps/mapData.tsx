@@ -91,8 +91,6 @@ export default function ZoneStatistics() {
     }
 
     fetchData(); // Fetch the data when the component mounts
-    const interval = setInterval(fetchData, 5000); // Refresh every 5s
-    return () => clearInterval(interval);
   }, []); // Runs only on mount
 
   useEffect(() => {
