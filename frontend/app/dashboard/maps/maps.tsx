@@ -1,11 +1,50 @@
 "use client";
 import { useState, useEffect } from "react";
+import RoomMap from "@/app/map/devicemarkers";
+import Image from "next/image";
+import ZoneStatistics from "@/app/dashboard/maps/mapData";
 
-export default function MyComponent() {
+import {
+  Chart as ChartJS,
+  LineElement,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  Tooltip,
+  Legend,
+  TimeScale,
+} from "chart.js";
+import "chartjs-adapter-date-fns";
+
+ChartJS.register(
+  LineElement,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  Tooltip,
+  Legend,
+  TimeScale,
+);
+
+export default function mapspage() {
   const [fetchedData, setFetchedData] = useState<any | null>(null); // Temporary storage before updating the main state
   const [values, setValues] = useState<any[]>([]); // Store combined data for rendering
+  const [selectedTime, setSelectedTime] = useState(new Date()); // Default to current time
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState({
+    visitors: 0,
+    passengers: 0,
+    luggage: 0,
+    staff: 0,
+    zones: 0,
+    temperatures: Array(6).fill({
+      zone: "",
+      temp: 0,
+    }),
+  });
+
+  const zones = ["1", "2", "3", "4", "5", "6"];
 
   useEffect(() => {
     async function fetchData() {
@@ -66,7 +105,7 @@ export default function MyComponent() {
           luggage: Array.isArray(luggage?.allLuggagesLocations)
             ? luggage.allLuggagesLocations
             : [],
-          temperature: Array.isArray(temperature?.values) // ✅ Fix: Access `values`
+          temperature: Array.isArray(temperature?.values)
             ? temperature.values
             : [],
         });
@@ -79,17 +118,16 @@ export default function MyComponent() {
       }
     }
 
-    fetchData(); // Fetch the data when the component mounts
-    const interval = setInterval(fetchData, 5000); // Refresh every 5s
-    return () => clearInterval(interval);
+    fetchData();
   }, []); // Runs only on mount
 
+  // ✅ NEW: Update component when fetchedData changes
   useEffect(() => {
     if (fetchedData) {
       console.log("🚀 Updating State with MAP:", fetchedData);
 
       const quadrantData = Array.from({ length: 6 }, (_, index) => {
-        const zoneString = (1+ index).toString(); // Ensure it's compared as a string
+        const zoneString = (1 + index).toString(); // Ensure it's compared as a string
 
         return {
           passenger:
@@ -109,40 +147,37 @@ export default function MyComponent() {
       console.log("✅ Final Quadrant Data:", quadrantData);
       setValues(quadrantData);
     }
-  }, [fetchedData]);
+  }, [fetchedData]); // ✅ Runs whenever fetchedData updates
 
   return (
-    <div className="flex justify-center items-center container mx-auto py-10 w-full overflow-hidden">
-      <div className="w-[90%] md:w-[80%] lg:w-[60%] aspect-[3/2] border-8 border-grey-400 grid grid-cols-3 grid-rows-2 bg-white">
-        {loading ? (
-          <div className="col-span-3 row-span-2 flex justify-center items-center">
-            <p className="text-lg">Loading data...</p>
+    <div className="flex flex-col overflow-hidden w-full space-y-6 justify-center items-center py-10">
+      <div className="w-screen justify-center items-center overflow-auto">
+        <div
+          className="relative max-lg:w-[852px] max-lg:mx-auto ml-[calc(6.3rem)] w-[calc(100%-12rem)] border-2 border-red-500"
+          style={{}}
+        >
+          {/* Map */}
+          <Image
+            src="/airport-map.png"
+            alt="Landscape Image"
+            width={3400}
+            height={1396}
+            className="object-cover w-full h-full border-2 border-blue-500"
+            unoptimized
+          />
+
+          {/* Grid */}
+          {/* RoomMap Components for Each Zone */}
+          <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
+            {zones.map((zone) => (
+              <RoomMap key={zone} selectedTime={selectedTime} zoneN={zone} />
+            ))}
           </div>
-        ) : error ? (
-          <div className="col-span-3 row-span-2 flex justify-center items-center">
-            <p className="text-lg text-red-500">Error: {error}</p>
-          </div>
-        ) : (
-          values.length === 6 && // Check if the data has been loaded and contains 6 items
-          values.map((item, index) => (
-            <div
-              key={index}
-              className="text-[clamp(0rem,1.2vw,1.2rem)] flex flex-col justify-center items-center border border-gray-400 p-4 text-center"
-            >
-              <span className="font-bold">Quadrant {index + 1}</span>
-              <span className="text-blue-600">
-                🧑‍🤝‍🧑 Passengers: {item.passenger}
-              </span>
-              <span className="text-green-600">👨‍✈️ Staff: {item.staff}</span>
-              <span className="text-orange-600">
-                🧳 Luggage: {item.luggage}
-              </span>
-              <span className="text-red-600">
-                🌡️ Temperature: {item.temperature}
-              </span>
-            </div>
-          ))
-        )}
+        </div>
+      </div>
+
+      <div className="!mt-20 w-full md:w-[90%] lg:w-[80%] max-w-full">
+        <ZoneStatistics />
       </div>
     </div>
   );

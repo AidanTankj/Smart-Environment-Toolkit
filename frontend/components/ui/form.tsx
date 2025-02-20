@@ -24,6 +24,14 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
 const formSchema = z.object({
   picoId: z
     .string()
@@ -98,6 +106,31 @@ const formSchema5 = z.object({
       message: "Username can only contain letters and numbers.",
     }),
 });
+
+const formSchemaIssue = z.object({
+  issueType: z.enum(["fire", "security", "evacuation", "weather", "power"], {
+    message: "Invalid issue type selected.",
+  }), // Uses predefined enum values
+
+  issueDescription: z
+    .string()
+    .min(2, { message: "Description must be at least 2 characters long." })
+    .max(500, { message: "Description must be at most 500 characters long." }), // Extended max length for detailed description
+
+  issueDate: z.string().refine((value) => !isNaN(Date.parse(value)), {
+    message: "Invalid date format. Please provide a valid timestamp.",
+  }), // Ensures the date is a valid timestamp
+
+  issueZoneN: z
+    .string()
+    .min(1, { message: "Zone identifier must be at least 1 character long." })
+    .max(3, { message: "Zone identifier must be at most 3 characters long." }) // Restricts to max 3 characters
+    .regex(/^[0-9]+$/, {
+      message: "Zone must only contain numeric values.",
+    }),
+});
+
+export default formSchemaIssue;
 
 const Form = FormProvider;
 
@@ -711,6 +744,151 @@ export function AddStaffForm({
           )}
         />
 
+        <Button type="submit" className="!mt-6 bg-opacity-70">
+          Submit
+        </Button>
+      </form>
+    </Form>
+  );
+}
+
+export function AddIssueForm({
+  setOpen,
+}: {
+  setOpen: (open: boolean) => void;
+}) {
+  const router = useRouter();
+
+  const form = useForm<z.infer<typeof formSchemaIssue>>({
+    resolver: zodResolver(formSchemaIssue),
+    defaultValues: {
+      issueType: "",
+      issueDescription: "",
+      issueZoneN: "",
+      issueDate: new Date().toISOString(), // Default to current timestamp
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchemaIssue>) {
+    console.log("Submitting Issue:", values);
+
+    const response = await fetch("/api/issues/new-issue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+      credentials: "include",
+    });
+
+    console.log("Response:", await response.json());
+
+    setOpen(false);
+    router.refresh();
+  }
+
+  return (
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-4 text-gray-800"
+      >
+        {/* Issue Type (Dropdown) */}
+        <FormField
+          control={form.control}
+          name="issueType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Type of Emergency</FormLabel>
+              <FormControl>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
+                  <SelectTrigger className="bg-white bg-opacity-90 text-black">
+                    <SelectValue placeholder="Select an emergency type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="fire">🔥 Fire</SelectItem>
+                    <SelectItem value="security">🚔 Security</SelectItem>
+                    <SelectItem value="evacuation">⚠️ Hazard</SelectItem>
+                    <SelectItem value="weather">⛅️ Weather</SelectItem>
+                    <SelectItem value="power">⚡️ Power</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Issue Description */}
+        <FormField
+          control={form.control}
+          name="issueDescription"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="Enter the issue description"
+                  {...field}
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Issue Date (Timestamp) */}
+        <FormField
+          control={form.control}
+          name="issueDate"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Issue Date & Time</FormLabel>
+              <FormControl>
+                <Input
+                  type="datetime-local"
+                  value={
+                    field.value
+                      ? new Date(field.value).toISOString().slice(0, 16)
+                      : ""
+                  }
+                  onChange={(e) => {
+                    const date = new Date(e.target.value);
+                    const formattedDate = date
+                      .toISOString()
+                      .replace(/\.\d{3}Z$/, "Z"); // Removes milliseconds
+                    field.onChange(formattedDate);
+                  }}
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Zone Number */}
+        <FormField
+          control={form.control}
+          name="issueZoneN"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Zone Number</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="Enter the zone number (e.g., 2)"
+                  {...field}
+                  className="bg-white bg-opacity-90 text-black"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Submit Button */}
         <Button type="submit" className="!mt-6 bg-opacity-70">
           Submit
         </Button>

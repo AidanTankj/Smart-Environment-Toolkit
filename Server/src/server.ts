@@ -8,6 +8,7 @@ import findVisitorById from "./findVisitorById";
 const brokerUrl = 'mqtt://172.20.10.5'; // Use your laptop's local IP 
 const temperatureTopic = 'temperature/#';
 const locationTopic = 'location/#';
+const serverTopic = 'server/'; // Base topic for server-to-Pico communication
 
 // Connect to the MQTT broker
 const client = mqtt.connect(brokerUrl);
@@ -24,7 +25,21 @@ client.on('connect', () => {
         if (!err) console.log(`Subscribed to ${locationTopic}`);
     });
 });
-insertTemperature(1, 97);
+
+// Function to send a message to a specific Pico
+function sendToPico(picoId: number, message: string) {
+  const topic = serverTopic + picoId;
+  client.publish(topic, message, (err) => {
+      if (err) {
+          console.error(`Failed to send message to ${topic}:`, err);
+      } else {
+          console.log(`Message sent to ${topic}: ${message}`);
+      }
+  });
+}
+
+// Example: Send a message to Pico 1
+sendToPico(1, 'Hello from the server!');
 
 //Recieved messages
 client.on('message', (topic, message) => {
