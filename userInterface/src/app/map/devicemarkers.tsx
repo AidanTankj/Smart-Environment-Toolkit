@@ -11,11 +11,15 @@ interface Device {
 interface RoomMapProps {
   user?: Device | null; // Primary logged-in user
   extraPeople?: Device[]; // Additional users
-  luggage?: Device[]; // Luggage locations
+  luggage?: Device[] ; // Luggage locations
 }
 
 const RoomMap: React.FC<RoomMapProps> = ({ user, extraPeople = [], luggage = [] }) => {
   const [devices, setDevices] = useState<Device[]>([]);
+
+  useEffect(() => {
+    console.log("RoomMap received user:", user);
+  }, [user]);
 
   useEffect(() => {
     function generateRandomPosition() {
@@ -54,9 +58,9 @@ const RoomMap: React.FC<RoomMapProps> = ({ user, extraPeople = [], luggage = [] 
 
   return (
     <div className="relative mx-auto w-[300px] h-[300px] rounded-md border border-gray-400">
-      {devices.map((device) => (
+      {devices.map((device, index) => (
         <div
-          key={device.id}
+          key={device.id || index}
           title={device.id}
           style={{
             left: `${device.x}px`,

@@ -1,7 +1,6 @@
 "use client";
 import { Card, CardContent } from "@/components/ui/card";
 import React from "react";
-import { Button } from "@/components/ui/button";
 import SideBar from "@/components/sideBar";
 import Header from "@/components/header";
 
@@ -12,8 +11,19 @@ import { useFlightInfo } from "@/hooks/useFlightInfo";
 
 const activePage = 1;
 
+
+interface User {
+  role: string;
+  device_id?: string;
+  name?: string;
+  surname?: string;
+  flight?: string;
+  zoneN?: number;
+  passport?: string;
+};
+
 export default function MenuHome() {
-  const [user, setUser] = useState<any | null>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user") || "null");
@@ -21,7 +31,7 @@ export default function MenuHome() {
   }, []);
 
   const passportNumber = user?.passport || null;
-  const { flight, loading, error } = useFlightInfo(passportNumber);
+  const { flight} = useFlightInfo(passportNumber);
 
   // Function to check if gate should be displayed
   function shouldShowGate(departureTime: string) {
@@ -62,6 +72,7 @@ export default function MenuHome() {
               </div>
 
               <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className="w-[30px] h-[30px]"
                   alt="Plane"
@@ -100,7 +111,7 @@ export default function MenuHome() {
             <h3 className="font-medium text-2xl text-[#050024]">
               Find nearest
             </h3>
-
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="mt-[30px] w-[444px] h-[263px]"
               alt="Map"

@@ -35,6 +35,7 @@ export default function QRLoginPage() {
         // Redirect to home page
         router.push("/");
       } catch (err) {
+        console.error("Luggage Update API Error:", err);
         setError("Failed to login.");
       } finally {
         setLoading(false);

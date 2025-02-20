@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 
-// Initialize Supabase
-export const supabase = createClient(
-    process.env.SUPABASE_URL as string,
-    process.env.SUPABASE_KEY as string
-);
+
   
 export async function GET(req: Request) {
+
+  const supabase: SupabaseClient = createClient(
+    process.env.SUPABASE_URL as string,
+    process.env.SUPABASE_KEY as string
+  ); 
   // Extract the passport number from the query
   const { searchParams } = new URL(req.url);
   const passportNumber = searchParams.get("passport_number");
@@ -27,7 +28,7 @@ export async function GET(req: Request) {
     .single(); // Get only one flight record per user
 
     if (error) {
-      console.error("❌ Error fetching data from Supabase:", error.message);
+      console.error(" Error fetching data from Supabase:", error.message);
       return NextResponse.json({ error: "Error fetching data" }, { status: 500 });
     }
   

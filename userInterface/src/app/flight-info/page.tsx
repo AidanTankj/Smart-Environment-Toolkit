@@ -1,6 +1,5 @@
 "use client";
-import React, { JSX, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useFlightInfo } from "@/hooks/useFlightInfo";
@@ -13,22 +12,23 @@ import dayjs from "dayjs";
 const activePage = 2;
 
 export default function FlightInfoPage(){
-  const [user, setUser] = useState<any | null>(null);
-  
-    useEffect(() => {
-      const storedUser = JSON.parse(localStorage.getItem("user") || "null");
-      setUser(storedUser);
-    }, []);
+
+    const [user] = useState(() => {
+      if (typeof window !== "undefined") {
+      const storedUser = localStorage.getItem("user");
+      return storedUser ? JSON.parse(storedUser) : null;
+      }
+    });
   
     const passportNumber = user?.passport || null;
-    const { flight, loading, error } = useFlightInfo(passportNumber);
+    const { flight} = useFlightInfo(passportNumber);
   
     // Function to check if gate should be displayed
-    function shouldShowGate(departureTime: string) {
-      const now = dayjs();
-      const flightTime = dayjs(departureTime);
-      return flightTime.diff(now, "hour") <= 2; // ✅ Show gate if flight is in ≤ 2 hours
-    }
+    // function shouldShowGate(departureTime: string) {
+    //   const now = dayjs();
+    //   const flightTime = dayjs(departureTime);
+    //   return flightTime.diff(now, "hour") <= 2; // Show gate if flight is in ≤ 2 hours
+    // }
   
     // Format function for 12-hour format with AM/PM
     function formatTime(time: string) {
@@ -123,7 +123,7 @@ export default function FlightInfoPage(){
                   Gate Opens:
                 </span>
                 <span className="text-[21px] font-semibold text-[#050024]">
-                  {flight ? formatTime(flight.gateOpenTime) : "Loading..."}  
+                  {flight ? formatTime(flight.gateOpenTime) : "Loading..."}
                 </span>
               </div>
               <div className="flex justify-between">

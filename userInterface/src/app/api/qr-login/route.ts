@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-
-export const supabase = createClient(
-  process.env.SUPABASE_URL as string,
-  process.env.SUPABASE_KEY as string
-);
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 export async function GET(req: NextRequest) {
+  const supabase: SupabaseClient = createClient(
+      process.env.SUPABASE_URL as string,
+      process.env.SUPABASE_KEY as string
+    ); 
+    
   const { searchParams } = new URL(req.url);
   const device_id = searchParams.get("device_id");
 
@@ -32,9 +32,10 @@ export async function GET(req: NextRequest) {
 
     type UserDetails = {
       role: string;
+      device_id?: string;
       name?: string;
       surname?: string;
-      flight?: any;
+      flight?: string;
       zoneN?: number;
       passport?: string;
     };
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
 
       if (!passengerError && passenger?.passport) {
         // Fetch flight details
-        const { data: flightInfo, error: flightError } = await supabase
+        const { data: flightInfo} = await supabase
           .from("FlightInfo")
           .select("name, surname, flightN, passport")
           .eq("passport", passenger.passport)
@@ -59,6 +60,7 @@ export async function GET(req: NextRequest) {
 
         userDetails = {
           role: device.role,
+          device_id: device_id,
           name: flightInfo?.name || "Unknown",
           surname: flightInfo?.surname || "Unknown",
           flight: flightInfo?.flightN || null, // Include flight details if available

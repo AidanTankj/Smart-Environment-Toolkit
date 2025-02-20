@@ -1,25 +1,20 @@
 "use client";
-import { HomeIcon } from "lucide-react";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent } from "@/components/ui/card";
 import React from "react";
-import { Button } from "@/components/ui/button";
-
-import { ArrowLeftCircleIcon } from "lucide-react";
-import {
-    NavigationMenu,
-    NavigationMenuItem,
-    NavigationMenuLink,
-    NavigationMenuList,
-} from "@/components/ui/navigation-menu";
-import { JSX } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+interface User {
+  role: string;
+  device_id?: string;
+  name?: string;
+  surname?: string;
+  flight?: string;
+  zoneN?: number;
+  passport?: string;
+};
 
 const Header= () => {
-    const [user, setUser] = useState<any | null>(null);
+    const [user, setUser] = useState<User | null>(null);
 
     useEffect(() => {
         const storedUser = JSON.parse(localStorage.getItem("user") || "null");

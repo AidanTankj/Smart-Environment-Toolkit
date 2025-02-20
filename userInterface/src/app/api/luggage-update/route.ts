@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
-
-// Initialize Supabase
-export const supabase = createClient(
-    process.env.SUPABASE_URL as string,
-    process.env.SUPABASE_KEY as string
-);
   export async function GET(req: Request) {
+    const supabase: SupabaseClient = createClient(
+        process.env.SUPABASE_URL as string,
+        process.env.SUPABASE_KEY as string
+      ); 
+      
     try {
       const url = new URL(req.url);
       const device_id = url.searchParams.get("device_id");
@@ -27,6 +26,7 @@ export const supabase = createClient(
   
       return NextResponse.json({ luggage: data }, { status: 200 });
     } catch (error) {
+      console.error("Luggage Update API Error:", error);
       return NextResponse.json({ error: "Server error" }, { status: 500 });
     }
   }
