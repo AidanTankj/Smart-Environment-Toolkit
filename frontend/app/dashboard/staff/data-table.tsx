@@ -73,7 +73,7 @@ export function DataTable<TData, TValue>({
   return (
     
     <div className="bg-white rounded-lg p-5 w-2/3 mx-auto max-lg:w-full">
-      <h2 className="text-4xl font-bold py-2 pl-2 max-lg:text-2xl max-lg:py-1">Staff members</h2>
+      <h2 className="text-3xl font-bold py-2 pl-2 max-lg:text-2xl max-lg:py-1">Staff members</h2>
       <div className="flex py-4">
       
         <Input

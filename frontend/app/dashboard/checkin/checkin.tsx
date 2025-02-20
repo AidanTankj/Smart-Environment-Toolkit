@@ -8,7 +8,7 @@ export default function checkin() {
   return (
       <main className="w-full flex flex-col gap-8 row-start-2 items-center py-7">
         <div>
-          <h1 className="translate-x-[-5px] text-6xl font-bold text-white">
+          <h1 className="translate-x-[-5px] text-5xl font-bold text-white">
             Check-in
           </h1>
         </div>

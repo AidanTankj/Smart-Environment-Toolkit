@@ -42,12 +42,14 @@ export default function Issues() {
   const [loading, setLoading] = useState(true);
 
   return (
-    <main className="overflow-hidden flex flex-col items-center w-full">
-      <section className="w-3/4">
-        <AddIssue onIssueAdded={fetchIssues}/>
+    <main className="overflow-hidden flex flex-col items-center w-full py-10 max-lg:py-12">
+      <section className="w-3/4 max-lg:w-full">
         <Card>
-          <CardHeader>
-            <CardTitle>Issues</CardTitle>
+          <CardHeader className="pb-2">
+            <div className="flex">
+              <CardTitle><p className="flex text-3xl font-bold pl-1 max-lg:text-2xl max-lg:py-1">Issues</p></CardTitle>
+              <AddIssue onIssueAdded={fetchIssues}/>
+            </div>   
           </CardHeader>
           <CardContent>
             {loading ? (
