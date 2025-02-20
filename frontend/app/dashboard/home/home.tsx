@@ -167,7 +167,7 @@ export default function Overview() {
   };
 
   return (
-    <div className="w-4/5 grid grid-cols-4 gap-6 p-8 my-auto pt-5 max-lg:grid-cols-2 max-lg:w-[100%] max-lg:mt-2 max-lg:p-4">
+    <div className="w-4/5 grid grid-cols-4 gap-6 p-8 my-auto pt-5 max-lg:grid-cols-2 max-lg:w-[100%] max-lg:mt-4 max-lg:p-4">
       <Card>
         <CardHeader>
           <CardTitle>Visitors</CardTitle>
