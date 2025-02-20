@@ -2,123 +2,46 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const ZONES = ["Zone 1", "Zone 2", "Zone 3", "Zone 4", "Zone 5", "Zone 6"];
 
 export default function ZoneStatistics() {
-  const [fetchedData, setFetchedData] = useState<any | null>(null); // Temporary storage before updating the main state
-  const [values, setValues] = useState<any[]>([]); // Store combined data for rendering
+  const [visitors, setVisitors] = useState<number[]>([]);
+  const [luggage, setLuggage] = useState<number[]>([]);
+  const [staff, setStaff] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const baseUrl =
-          process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
-        // Fetch data from all endpoints
-        const [response1, response2, response3, response4] = await Promise.all([
-          fetch(`${baseUrl}/api/get-info/all-passengers-locations`, {
-            method: "GET",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-          }),
-          fetch(`${baseUrl}/api/get-info/all-staff-locations`, {
-            method: "GET",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-          }),
-          fetch(`${baseUrl}/api/get-info/all-luggages-locations`, {
-            method: "GET",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-          }),
-          fetch(`${baseUrl}/api/get-info/latest-temps-by-zone`, {
-            method: "GET",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-          }),
-        ]);
+  // Function to fetch data from each API
+  const fetchData = async () => {
+    try {
+      const [visitorsRes, luggageRes, staffRes] = await Promise.all([
+        fetch("/api/visitors").then((res) => res.json()),
+        fetch("/api/luggage").then((res) => res.json()),
+        fetch("/api/staff").then((res) => res.json()),
+      ]);
 
-        const parseJSON = async (response: Response) => {
-          try {
-            return await response.json();
-          } catch (error) {
-            console.error("Invalid JSON response:", error);
-            return {}; // Return empty object to avoid undefined errors
-          }
-        };
+      // Assuming API returns an array of numbers (1 for each zone)
+      setVisitors(visitorsRes.data || []);
+      setLuggage(luggageRes.data || []);
+      setStaff(staffRes.data || []);
 
-        const [passengers, staff, luggage, temperature] = await Promise.all([
-          parseJSON(response1),
-          parseJSON(response2),
-          parseJSON(response3),
-          parseJSON(response4),
-        ]);
-
-        console.log("single temp", temperature);
-
-        // Store fetched data separately before updating state
-        setFetchedData({
-          passengers: Array.isArray(passengers?.allPassengersLocations)
-            ? passengers.allPassengersLocations
-            : [],
-          staff: Array.isArray(staff?.allStaffsLocations)
-            ? staff.allStaffsLocations
-            : [],
-          luggage: Array.isArray(luggage?.allLuggagesLocations)
-            ? luggage.allLuggagesLocations
-            : [],
-          temperature: Array.isArray(temperature?.values) // ✅ Fix: Access `values`
-            ? temperature.values
-            : [],
-        });
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "An unknown error occurred",
-        );
-      } finally {
-        setLoading(false);
-      }
+      setLoading(false);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      setLoading(false);
     }
-
-    fetchData(); // Fetch the data when the component mounts
-  }, []); // Runs only on mount
+  };
 
   useEffect(() => {
-    if (fetchedData) {
-      console.log("🚀 Updating State with MAP TABLLEEE:", fetchedData);
+    fetchData(); // Fetch on mount
 
-      const quadrantData = Array.from({ length: 6 }, (_, index) => {
-        const zoneString = (1 + index).toString(); // Ensure it's compared as a string
+    const interval = setInterval(() => {
+      fetchData(); // Refresh every 3 seconds
+    }, 3000);
 
-        return {
-          passenger:
-            fetchedData.passengers.filter((p) => p.zoneN === zoneString)
-              .length || 0,
-          staff:
-            fetchedData.staff.filter((s) => s.zoneN === zoneString).length || 0,
-          luggage:
-            fetchedData.luggage.filter((l) => l.zoneN === zoneString).length ||
-            0,
-          temperature:
-            fetchedData.temperature.find((t) => t.zoneN === zoneString)?.temp ||
-            0, // Find the temperature for the zone
-        };
-      });
-
-      console.log("✅ Final Quadrant Data:", quadrantData);
-      setValues(quadrantData);
-    }
-  }, [fetchedData]);
+    return () => clearInterval(interval); // Cleanup on unmount
+  }, []);
 
   return (
     <Card className="col-span-2">
@@ -130,27 +53,25 @@ export default function ZoneStatistics() {
           <TableHeader>
             <TableRow>
               <TableHead>Zone</TableHead>
-              <TableHead>Passengers</TableHead>
-              <TableHead>Staff</TableHead>
+              <TableHead>Visitors</TableHead>
               <TableHead>Luggage</TableHead>
-              <TableHead>Temperature (°C)</TableHead>
+              <TableHead>Staff</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center">
+                <TableCell colSpan={4} className="text-center">
                   Loading...
                 </TableCell>
               </TableRow>
             ) : (
-              values.map((item, index) => (
+              ZONES.map((zone, index) => (
                 <TableRow key={index}>
-                  <TableCell>{index + 1}</TableCell>
-                  <TableCell>{item.passenger}</TableCell>
-                  <TableCell>{item.staff}</TableCell>
-                  <TableCell>{item.luggage}</TableCell>
-                  <TableCell>{item.temperature}°C</TableCell>
+                  <TableCell>{zone}</TableCell>
+                  <TableCell>{visitors[index] ?? "N/A"}</TableCell>
+                  <TableCell>{luggage[index] ?? "N/A"}</TableCell>
+                  <TableCell>{staff[index] ?? "N/A"}</TableCell>
                 </TableRow>
               ))
             )}
