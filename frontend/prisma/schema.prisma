@@ -45,6 +45,7 @@ model Picos {
   Passengers Passengers?
   Luggages   Luggages?
   Visitors   Visitors?
+  Movements  Movements[]
 }
 
 model Passengers {
@@ -130,4 +131,8 @@ model Movements {
   role       Role
   zoneN      String   @default("1")
   createdAt  DateTime @default(now())
+
+  // picoId that relates to a Pico doesnt need to be unique
+  picoId Int? 
+  pico   Picos? @relation(fields: [picoId], references: [picoId])
 }
