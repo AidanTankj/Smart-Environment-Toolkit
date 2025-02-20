@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 
 interface AudioPlayerProps {
     src: string;
-    name: string; // Add name for download link
+    name: string; 
 }
 
 export const AudioPlayer: React.FC<AudioPlayerProps> = ({ src, name }) => {
@@ -62,7 +62,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ src, name }) => {
     };
 
     return (
-        <div className="flex items-center space-x-2"> {/* Use flexbox for layout */}
+        <div className="flex items-center space-x-2">
             <button onClick={togglePlay} className="ml-auto font-medium py-2 px-4 bg-black text-white !text-sm rounded-md">
                 {isPlaying ? 'Pause' : 'Play'}
             </button>
@@ -74,14 +74,14 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ src, name }) => {
                 value={currentTime}
                 step="0.1"
                 onChange={handleSeek}
-                className="w-48" // Adjust width as needed
+                className="w-48"
             />
             <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
 
             <button onClick={downloadAudio} className="ml-auto font-medium py-2 px-4 bg-black text-white text-sm rounded-md">
                 Download
             </button>
-            <audio ref={audioRef} src={src} preload="metadata" /> {/* Keep audio element for functionality */}
+            <audio ref={audioRef} src={src} preload="metadata" />
 
         </div>
     );

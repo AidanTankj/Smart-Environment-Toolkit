@@ -104,12 +104,13 @@ const FileViewer = () => {
     }
 
     return (
-        <main className="mt-10 w-3/4 ">
-            <Card>
-                <CardHeader>
+        <main className="flex overflow-x-auto flex-col items-center w-full py-10">
+            <section className="w-3/4 max-lg:w-full">
+            <Card className="">
+                <CardHeader className="max-lg:p-5">
                     <CardTitle><span className="text-xl">Security Concerns</span></CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="max-lg:p-2">
                     <Table className="">
                         <TableHeader className="">
                             <TableRow>
@@ -135,6 +136,7 @@ const FileViewer = () => {
                     
                 </CardContent>
             </Card>
+            </section>
         </main>
     );
 };

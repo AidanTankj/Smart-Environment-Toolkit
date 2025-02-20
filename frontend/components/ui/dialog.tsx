@@ -238,7 +238,7 @@ export const AudioViewer: React.FC<AudioViewerProps> = ({ audioFile }) => {
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}> 
-        <DialogContent>
+        <DialogContent className="">
             <DialogHeader>
                 <DialogTitle>{selectedAudio?.name} Preview</DialogTitle>
             </DialogHeader>

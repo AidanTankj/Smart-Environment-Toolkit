@@ -41,8 +41,7 @@ export default function DashboardClient({ pages }: DashboardClientProps) {
           <HeaderFadeDashboard 
             isSidebarOpen={isSidebarOpen} 
             selectedSection={selectedSection}
-            setSelectedSection={setSelectedSection}
-          
+            setSelectedSection={setSelectedSection}          
           />
 
         {/* Main Section Content */}
