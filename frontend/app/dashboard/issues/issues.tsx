@@ -47,7 +47,7 @@ export default function Issues() {
 
   return (
     <main className="overflow-hidden flex flex-col items-center w-full">
-      <section className="w-3/4">
+      <section className="w-3/4 flex flex-col gap-4">
         <AddIssue onIssueAdded={fetchIssues} />
         <Card>
           <CardHeader>
