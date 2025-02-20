@@ -9,12 +9,24 @@ interface Device {
   createdAt: string;
 }
 
-const RoomMap = ({ selectedTime, zoneN }: { selectedTime: Date; zoneN: string }) => {
+const roleColors: { [key: string]: string } = {
+  visitor: "bg-green-500", // Visitors → Green
+  passenger: "bg-blue-500", // Passengers → Blue
+  staff: "bg-red-500", // Staff → Red
+  luggage: "bg-yellow-500", // Luggage → Yellow
+};
+
+const RoomMap = ({
+  selectedTime,
+  zoneN,
+}: {
+  selectedTime: Date;
+  zoneN: string;
+}) => {
   const [devices, setDevices] = useState<Device[]>([]);
 
   useEffect(() => {
     async function fetchDeviceData() {
-
       console.log(`Fetching device data for Zone ${zoneN} at:`, selectedTime);
       try {
         const baseUrl =
@@ -44,8 +56,8 @@ const RoomMap = ({ selectedTime, zoneN }: { selectedTime: Date; zoneN: string })
             id: `device-${movement.role}-${index}`,
             role: movement.role,
             zoneN: movement.zoneN,
-            x: getXCoordinate(movement.zoneN),
-            y: getYCoordinate(movement.zoneN),
+            x: Math.random() * 90 + 5, // Spread within the container (5% - 95%)
+            y: Math.random() * 90 + 5, // Spread within the container (5% - 95%)
             createdAt: movement.createdAt,
           }),
         );
@@ -58,7 +70,7 @@ const RoomMap = ({ selectedTime, zoneN }: { selectedTime: Date; zoneN: string })
     }
 
     fetchDeviceData();
-  }, [selectedTime]); // Re-fetch when the selected time changes
+  }, [selectedTime, zoneN]); // Re-fetch when the selected time changes
 
   return (
     <div className="relative w-full h-full rounded-md border-2 border-gray-300">
@@ -70,38 +82,14 @@ const RoomMap = ({ selectedTime, zoneN }: { selectedTime: Date; zoneN: string })
             left: `${device.x}%`,
             top: `${device.y}%`,
           }}
-          className="absolute w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2"
+          className={`absolute w-6 h-6 ${roleColors[device.role] || "bg-gray-500"} 
+            rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2`}
         >
           {device.role.charAt(0).toUpperCase()}
         </div>
       ))}
     </div>
   );
-};
-
-// Helper functions to map zone numbers to x/y coordinates
-const getXCoordinate = (zoneN: string) => {
-  const positions: Record<string, number> = {
-    "1": 10,
-    "2": 30,
-    "3": 50,
-    "4": 70,
-    "5": 90,
-    "6": 80,
-  };
-  return positions[zoneN] || 0;
-};
-
-const getYCoordinate = (zoneN: string) => {
-  const positions: Record<string, number> = {
-    "1": 10,
-    "2": 20,
-    "3": 40,
-    "4": 60,
-    "5": 80,
-    "6": 70,
-  };
-  return positions[zoneN] || 0;
 };
 
 export default RoomMap;
