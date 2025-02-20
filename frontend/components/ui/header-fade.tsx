@@ -58,7 +58,7 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
           >
             <button
               onClick={() => setOpen(false)}
-              className="fixed top-4 right-9 p-2 text-white text-[10vw] z-50 hover:text-gray-600"
+              className="fixed top-4 right-9 p-2 text-white text-[clamp(2.4rem,6vw,3rem)] z-50 hover:text-gray-600"
             >
               &times;
             </button>
@@ -68,9 +68,9 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -20, opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed left-[5%] right-0 top-[18%] p-5 z-50"
+              className="fixed left-[5%] right-0 top-[13%] p-5 z-50"
             >
-              <p className="relative text-[7vw] text-white left-[-1%] mb-10">
+              <p className="relative text-[clamp(1.2rem,8vw,3rem)] text-white left-[-1%] mb-7">
                 <span className="text-yellow-400 font-bold">Newcastle</span> Airport<sup>®</sup>
               </p>
 
@@ -86,7 +86,7 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
                       delay: 0.1 + idx / 10,
                     }}
                     key={route.title}
-                    className="w-full"
+                    className="flex items-center justify-between"
                   >
                     <a
                       onClick={() => {
@@ -94,10 +94,10 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
                         selectedSection === route.page;
                         setOpen((prev) => !prev);
                       }}
-                      className="flex items-center justify-between w-full"
+                      className="flex items-center justify-between"
                       href={"#"}
                     >
-                      <span className="flex items-center gap-2 text-[5.5vw] text-white">
+                      <span className="flex items-center gap-2 text-[clamp(1.5rem,5vw,1.8rem)] text-white">
 
                         {route.icon && <route.icon size={24} />}
                         {route.title}
@@ -118,13 +118,13 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
                   damping: 20,
                   delay: 0.1 + routes.length / 10, // Adjust delay
                 }}
-                className="flex items-center justify-between w-full mt-4" 
+                className="flex items-center justify-between px-2 mt-2 rounded-lg border-white bg-white" 
                 onClick={() => {
                   logout();
                   setOpen(false);
                 }}
               >
-                <span className="flex text-red-500 items-center gap-2 text-[5.5vw] underline">
+                <span className="flex text-red-500 items-center gap-2 text-[clamp(1.5rem,5vw,1.8rem)] underline">
                   <LogOut size={24} />
                   Logout
                 </span>
