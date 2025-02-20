@@ -50,8 +50,11 @@ export default function Issues() {
       <section className="w-3/4 flex flex-col gap-4">
         <AddIssue onIssueAdded={fetchIssues} />
         <Card>
-          <CardHeader>
-            <CardTitle>Issues</CardTitle>
+          <CardHeader className="pb-2">
+            <div className="flex">
+              <CardTitle><p className="flex text-3xl font-bold pl-1 max-lg:text-2xl max-lg:py-1">Issues</p></CardTitle>
+              <AddIssue onIssueAdded={fetchIssues}/>
+            </div>   
           </CardHeader>
           <CardContent>
             {loading ? (
