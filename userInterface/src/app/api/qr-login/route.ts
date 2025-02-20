@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
 
     type UserDetails = {
       role: string;
-      device_id?: string;
+      device_id: string;
       name?: string;
       surname?: string;
       flight?: string;
@@ -40,7 +40,10 @@ export async function GET(req: NextRequest) {
       passport?: string;
     };
 
-    let userDetails: UserDetails = { role: device.role };
+    let userDetails: UserDetails = { 
+      role: device.role,
+      device_id: device_id,
+     };
 
     if (device.role === "passenger") {
       // Fetch passenger details

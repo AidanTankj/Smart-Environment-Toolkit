@@ -12,10 +12,9 @@ import { Input } from "@/components/ui/input";
 
 import SideBar from "@/components/sideBar";
 import Header from "@/components/header";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const activePage = 4;
-
 
 export default function MapPage() {
 
@@ -38,18 +37,18 @@ export default function MapPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-    
+
         if (!issueDate || !issueType || !issueDesc) {
             alert("Please fill all fields");
             return;
         }
-    
+
         try {
             // Convert the date to the correct format manually
             const [datePart, timePart] = issueDate.split(", ");
             const [day, month, year] = datePart.split("/");
             const formattedDate = `${year}-${month}-${day}T${timePart}`;
-    
+
             const response = await fetch("/api/submit-report", {
                 method: "POST",
                 headers: {
@@ -62,9 +61,9 @@ export default function MapPage() {
                     zoneN: 1,
                 }),
             });
-    
+
             const data = await response.json();
-    
+
             if (response.ok) {
                 alert("Issue submitted successfully!");
             } else {
@@ -74,8 +73,7 @@ export default function MapPage() {
             alert(`Error: ${error}`);
         }
     };
-    
-    
+
 
     return (
         <div className="bg-white flex flex-row justify-center w-full min-h-screen">

@@ -33,7 +33,12 @@ export default function QRLoginPage() {
         localStorage.setItem("user", JSON.stringify(data.user));
 
         // Redirect to home page
-        router.push("/");
+        if(data.user.role ==="passenger"){
+          router.push("/");
+        }
+        else{
+          router.push("/map");
+        }
       } catch (err) {
         console.error("Luggage Update API Error:", err);
         setError("Failed to login.");
