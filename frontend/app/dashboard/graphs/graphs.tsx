@@ -1,11 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
-import RoomMap from "@/app/map/devicemarkers";
-import { Slider } from "@/components/ui/slider";
-import DateSlider from "@/components/ui/date-slider";
-import ZoneStatistics from "./mapData";
+import RoomMap from "@/app/map/deviceMarkerPerHour";
 import Image from "next/image";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+
+import TimeSlider from "@/components/ui/time-slider";
 
 import { Line } from "react-chartjs-2";
 import {
@@ -34,6 +33,7 @@ export default function mapspage() {
   const [fetchedData, setFetchedData] = useState<any | null>(null); // Temporary storage before updating the main state
   const [values, setValues] = useState<any[]>([]); // Store combined data for rendering
   const [chartData, setChartData] = useState(null); // Store combined data for rendering]
+  const [selectedTime, setSelectedTime] = useState(new Date()); // Default to current time
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState({
@@ -47,6 +47,8 @@ export default function mapspage() {
       temp: 0,
     }),
   });
+
+  const zones = ["1", "2", "3", "4", "5", "6"];
 
   const zoneColors: { [key: string]: string } = {
     "1": "rgb(255, 99, 132)", // Red
@@ -219,33 +221,19 @@ export default function mapspage() {
           />
 
           {/* Grid */}
+          {/* RoomMap Components for Each Zone */}
           <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
-            {loading ? (
-              <div className="col-span-3 row-span-2 flex justify-center items-center">
-                <p className="text-lg">Loading data...</p>
-              </div>
-            ) : error ? (
-              <div className="col-span-3 row-span-2 flex justify-center items-center">
-                <p className="text-lg text-red-500">Error: {error}</p>
-              </div>
-            ) : (
-              values.length === 6 && // Check correct number of data
-              values.map((item, index) => (
-                <div
-                  key={item.zoneN + "-" + index}
-                  className="text-[clamp(0rem,1.2vw,1.2rem)] flex flex-col justify-center items-center p-4 text-center"
-                >
-                  <span className="font-bold max-lg:text-base">
-                    Zone {index + 1}
-                  </span>
-                  <RoomMap />
-                </div>
-              ))
-            )}
+            {zones.map((zone) => (
+              <RoomMap key={zone} selectedTime={selectedTime} zoneN={zone} />
+            ))}
           </div>
         </div>
       </div>
-      <DateSlider />
+
+      <TimeSlider
+        selectedTime={selectedTime}
+        setSelectedTime={setSelectedTime}
+      />
 
       <div className="!mt-20 w-full md:w-[90%] lg:w-[80%] max-w-full">
         <Card>
