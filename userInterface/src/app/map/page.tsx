@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 
 import SideBar from "@/components/sideBar";
 import RoomMap from "./devicemarkers";
@@ -14,17 +15,29 @@ interface User {
   flight?: string;
   zoneN?: number;
   passport?: string;
-};
+}
+
+const zones = ["1", "2", "3", "4", "5", "6"];
 
 export default function MapPage() {
-  //const [extraPeople, setExtraPeople] = useState<any[]>([]);
+  const [trackedPersons, setTrackedPersons] = useState<string[]>([]);
+  const [showInput, setShowInput] = useState(false);
+  const [newDeviceId, setNewDeviceId] = useState("");
 
-  //const [extraPeople] = useState<User[]>([]);
-  //const [luggage, setLuggage] = useState<any[]>([]);
-  // const [showAddPersonModal, setShowAddPersonModal] = useState(false);
-  // const [showAddLuggageModal, setShowAddLuggageModal] = useState(false);
-  // const [newPersonId, setNewPersonId] = useState("");
-  // const [newLuggageId, setNewLuggageId] = useState("");
+  const handleAddPersonClick = () => {
+    setShowInput(true);
+  };
+
+  const handleTrackPerson = () => {
+    if (newDeviceId.trim() === "") {
+      alert("Please enter a valid Device ID.");
+      return;
+    }
+
+    setTrackedPersons((prev) => [...prev, newDeviceId]);
+    setNewDeviceId(""); // Clear input field
+    setShowInput(false); // Hide input field after submission
+  };
 
   return (
     <div className="bg-white flex flex-row justify-center w-full min-h-screen">
@@ -37,31 +50,64 @@ export default function MapPage() {
           <p className="mt-[82px] text-[21px] text-[#00000080]">Airport Map</p>
         </div>
 
-        <div
-          className="relative w-full md:w-[90%] lg:w-[80%] max-w-full bg-[url('/airport-map.png')] bg-cover border-5 border-gray-400"
-          style={{
-            aspectRatio: "2.4 / 1",
-            height: "auto",
-          }}
-        >
-          
+        <div className="w-screen justify-center items-center overflow-auto">
+          <div
+            className="relative max-lg:w-[852px] max-lg:mx-auto ml-[calc(6.3rem)] w-[calc(100%-12rem)] border-2 border-red-500"
+            style={{}}
+          >
+            {/* Map */}
+            <Image
+              src="/airport-map.png"
+              alt="Landscape Image"
+              width={3400}
+              height={1396}
+              className="object-cover w-full h-full border-2 border-blue-500"
+              unoptimized
+            />
 
+            {/* Grid */}
+            {/* RoomMap Components for Each Zone */}
+            <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
+              {zones.map((zone) => (
+                <RoomMap
+                  key={zone}
+                  zoneN={zone}
+                  trackedPersons={trackedPersons}
+                />
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Action Buttons */}
         <div className="absolute bottom-16 left-[404px] flex space-x-[522px]">
-          <Button
-            variant="secondary"
-            className="w-[248px] h-[75px] bg-[#eeeff8] rounded-[28px] text-[#050024] text-[26px] font-semibold"
-          >
-            Add luggage
-          </Button>
-          <Button
-            variant="default"
-            className="w-[248px] h-[75px] bg-[#14004a] rounded-[28px] text-white text-[26px] font-semibold"
-          >
-            Add person
-          </Button>
+          {/* Add Person Button */}
+          {!showInput ? (
+            <Button
+              variant="default"
+              className="w-[248px] h-[75px] bg-[#14004a] rounded-[28px] text-white text-[26px] font-semibold"
+              onClick={handleAddPersonClick}
+            >
+              Add person
+            </Button>
+          ) : (
+            <div className="flex items-center space-x-2">
+              <input
+                type="text"
+                placeholder="Enter Device ID"
+                value={newDeviceId}
+                onChange={(e) => setNewDeviceId(e.target.value)}
+                className="border border-gray-300 rounded-md px-3 py-1"
+              />
+              <Button
+                variant="default"
+                className="bg-green-500 text-white px-4 py-1 rounded-md"
+                onClick={handleTrackPerson}
+              >
+                Connect
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>
