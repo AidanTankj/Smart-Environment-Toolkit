@@ -50,7 +50,7 @@ export default function MapPage() {
           <p className="mt-[82px] text-[21px] text-[#00000080]">Airport Map</p>
         </div>
 
-        <div className="w-screen justify-center items-center overflow-auto">
+        <div className="absolute top-[190px] left-[310px] w-[1250px] overflow-auto">
           <div
             className="relative max-lg:w-[852px] max-lg:mx-auto ml-[calc(6.3rem)] w-[calc(100%-12rem)] border-2 border-red-500"
             style={{}}
@@ -97,11 +97,11 @@ export default function MapPage() {
                 placeholder="Enter Device ID"
                 value={newDeviceId}
                 onChange={(e) => setNewDeviceId(e.target.value)}
-                className="border border-gray-300 rounded-md px-3 py-1"
+                className="pl-2 w-58 h-[60px] bg-[#f3f3f3] rounded-l-[14px]"
               />
               <Button
                 variant="default"
-                className="bg-green-500 text-white px-4 py-1 rounded-md"
+                className="w-24 h-[60px] bg-[#14004a]  rounded-r-[14px] text-white"
                 onClick={handleTrackPerson}
               >
                 Connect

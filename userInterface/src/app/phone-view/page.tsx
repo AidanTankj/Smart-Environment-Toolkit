@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import dayjs from "dayjs";
 import { useFlightInfo } from "@/hooks/useFlightInfo";
+import RoomMap from "../map/devicemarkers";
 
 interface User {
   role: string;
@@ -26,6 +27,9 @@ interface User {
   passport?: string;
 };
 
+const zones = ["1", "2", "3", "4", "5", "6"];
+
+
 export default function PhoneView() {
   const [user, setUser] = useState<User | null>(null);
 
@@ -36,6 +40,37 @@ export default function PhoneView() {
 
   const passportNumber = user?.passport || null;
   const { flight} = useFlightInfo(passportNumber);
+
+  useEffect(() => {
+    async function fetchUser() {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+
+      if (!storedUser?.device_id) {
+        console.error("No valid user found in localStorage.");
+        return;
+      }
+
+      try {
+        // Fetch latest user role from Supabase
+        const response = await fetch(`/api/qr-login?device_id=${storedUser.device_id}`);
+        const updatedUser = await response.json();
+
+        if (updatedUser && updatedUser.role) {
+          setUser(updatedUser); // ✅ Update state
+          localStorage.setItem("user", JSON.stringify(updatedUser)); // ✅ Update localStorage
+          console.log("Updated user in localStorage:", updatedUser);
+        }
+      } catch (error) {
+        console.error("Error fetching user role:", error);
+      }
+    }
+
+    fetchUser(); // Fetch immediately
+    const interval = setInterval(fetchUser, 5000); // ✅ Check for role updates every 5s
+
+    return () => clearInterval(interval);
+  }, []); // Remove dependency on user?.role
+
 
   // Function to check if gate should be displayed
   // function shouldShowGate(departureTime: string) {
@@ -53,6 +88,25 @@ export default function PhoneView() {
   const [issueType, setIssueType] = useState("");
   const [issueDesc, setIssueDesc] = useState("");
 
+  const [trackedPersons, setTrackedPersons] = useState<string[]>([]);
+    const [showInput, setShowInput] = useState(false);
+    const [newDeviceId, setNewDeviceId] = useState("");
+  
+    const handleAddPersonClick = () => {
+      setShowInput(true);
+    };
+  
+    const handleTrackPerson = () => {
+      if (newDeviceId.trim() === "") {
+        alert("Please enter a valid Device ID.");
+        return;
+      }
+  
+      setTrackedPersons((prev) => [...prev, newDeviceId]);
+      setNewDeviceId(""); // Clear input field
+      setShowInput(false); // Hide input field after submission
+    };
+    
   const handleSetCurrentDate = () => {
     const now = new Date();
     const formattedDate = now.toLocaleString("en-GB", {
@@ -132,61 +186,16 @@ export default function PhoneView() {
 
         <div className="mt-[30px] mx-4">
           <h1 className="[font-family:'Gilroy-Medium',Helvetica] text-4xl text-[#050024]">
-            Enjoy your flight, {user?.role === "visitor" ? "Visitor" : `${user?.name} ${user?.surname}`}!
+            Enjoy your flight,<br/> {user?.role === "visitor" ? "Visitor" : `${user?.name} ${user?.surname}`}!
           </h1>
           <p className="mt-[25px] text-[17px] text-[#050024]">
             That is the time to pack your<br /> stuff, your flight is in
             <span className="font-medium"> 7 days</span>!
           </p>
         </div>
-
-        <Card className="absolute w-[500px] h-[510px] top-[190px] left-[404px] rounded-[28px] [background:linear-gradient(180deg,rgba(197,202,233,0.3)_31.47%,rgba(253,187,48,0.3)_87.49%)]">
-          <CardContent className="p-7">
-            <p className="font-medium text-[21px] text-[#050024]">{flight ? flight.company : "Loading..."}</p>
-
-            <div className="mt-[92px] flex justify-between items-center">
-              <div className="text-center">
-                <h3 className="text-[52px] font-semibold text-[#050024]">
-                  {flight ? flight.originCode : "Loading..."}
-                </h3>
-                <p className="text-2xl text-[#050024]">{flight ? flight.originCity : "Loading..."}</p>
-              </div>
-
-              <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="w-[30px] h-[30px]"
-                  alt="Plane"
-                  src="https://c.animaapp.com/fECwvm6S/img/plane.svg"
-                />
-              </div>
-
-              <div className="text-center">
-                <h3 className="text-[52px] font-semibold text-[#050024]">
-                  {flight ? flight.destinationCode : "Loading..."}
-                </h3>
-                <p className="text-2xl text-[#050024]">{flight ? flight.destinationCity : "Loading..."}</p>
-              </div>
-            </div>
-
-            <div className="mt-[50px] flex justify-between items-center">
-              <span className="text-2xl text-[#050024]">{flight ? formatTime(flight.departureTime) : "Loading..."}</span>
-              <span className="text-2xl text-[#050024]">----------</span>
-              <span className="text-2xl text-[#050024]">{flight ? formatTime(flight.arrivalTime) : "Loading..."}</span>
-            </div>
-
-            <div className="mt-[30px] text-center">
-              <p className="text-[21px] text-[#050024]">1x Small Bag</p>
-              <p className="text-[21px] text-[#050024]">1x Luggage</p>
-            </div>
-
-            <h3 className="mt-[20px] font-semibold text-[28px] text-[#050024]">
-              Your ticket
-            </h3>
-          </CardContent>
-        </Card>
-
+        
         {/* Ticket Card */}
+        {user?.role === "visitor" ? null :       
         <Card className="mx-4 mt-[25px] h-[368px] rounded-[28px] [background:linear-gradient(180deg,rgba(253,187,48,0.3)_0%,rgba(197,202,233,0.3)_50%,rgba(253,187,48,0.3)_83.53%)]">
           <CardContent className="relative pt-16">
             <div className="flex justify-between items-center px-[23px]">
@@ -225,7 +234,7 @@ export default function PhoneView() {
             </div>
 
           </CardContent>
-        </Card>
+        </Card>}
 
 
         {/* Direction Section */}
@@ -251,14 +260,35 @@ export default function PhoneView() {
         </div>
 
         {/* Map Section */}
-        <div className="mt-[25px] mx-4">
+  
+        <div className=" mt-[25px] mx-4 overflow-auto">
           <h2 className="text-[28px] font-medium">Map</h2>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="../../../public/terminal.png"
-            alt="Map"
-            className="mt-4 w-full h-[368px] object-cover rounded-[28px]"
-          />
+          <div
+            className="relative h-[368px] max-lg:w-[852px] max-lg:mx-auto ml-[calc(6.3rem)] w-[calc(100%-12rem)] border-2 border-red-500"
+            style={{}}
+          >
+            {/* Map */}
+            <img
+              src="/airport-map.png"
+              alt="Landscape Image"
+              width={3400}
+              height={1396}
+              className="object-cover w-full h-full border-2 border-blue-500"
+
+            />
+
+            {/* Grid */}
+            {/* RoomMap Components for Each Zone */}
+            <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
+              {zones.map((zone) => (
+                <RoomMap
+                  key={zone}
+                  zoneN={zone}
+                  trackedPersons={trackedPersons}
+                />
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Search Section */}
