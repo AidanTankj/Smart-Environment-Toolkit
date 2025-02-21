@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Staffs {
+  staffId   String    @id @default("")
+  username  String    @unique
+  name      String
+  surname   String
+  password  String    @unique
+  iv        String
+  role      StaffRole @default(normal)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @default(now()) @updatedAt
+  zoneN     String?   @default("1")
+  picoId    Int?      @unique
+  pico      Picos?    @relation(fields: [picoId], references: [picoId])
+}
+
+model Picos {
+  picoId     Int         @id @default(autoincrement())
+  role       Role        @default(visitor)
+  Luggages   Luggages?
+  Movements  Movements[]
+  Passengers Passengers?
+  Staffs     Staffs?
+  Visitors   Visitors?
+}
+
+model Passengers {
+  passport  String     @id @default("")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime?  @default(now()) @updatedAt
+  zoneN     String     @default("1")
+  picoId    Int        @unique
+  luggages  Luggages[]
+  pico      Picos      @relation(fields: [picoId], references: [picoId])
+}
+
+model Luggages {
+  luggageId   Int        @id @default(autoincrement())
+  passengerId String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime?  @default(now()) @updatedAt
+  zoneN       String     @default("1")
+  picoId      Int        @unique
+  passenger   Passengers @relation(fields: [passengerId], references: [passport])
+  pico        Picos      @relation(fields: [picoId], references: [picoId])
+}
+
+model Temperatures {
+  temperatureId Int      @id @default(autoincrement())
+  temp          Float
+  createdAt     DateTime @default(now())
+  zoneN         String   @default("1")
+}
+
+model Visitors {
+  visitorId Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @default(now()) @updatedAt
+  zoneN     String    @default("1")
+  picoId    Int?      @unique
+  pico      Picos?    @relation(fields: [picoId], references: [picoId])
+}
+
+model FlightInfo {
+  flighId             Int       @id @default(autoincrement())
+  flightN             String    @default(cuid())
+  name                String
+  surname             String
+  passport            String    @unique
+  company             String
+  originCity          String
+  originCode          String
+  destinationCity     String
+  destinationCode     String
+  departureTime       DateTime
+  actualDepartureTime DateTime?
+  arrivalTime         DateTime
+  actualArrivalTime   DateTime?
+  terminalN           String
+  gateN               String
+  gateOpenTime        DateTime
+  gateCloseTime       DateTime
+  flightDistance      Float
+  flightDuration      Float
+}
+
+model Issues {
+  issueId   Int      @id @default(autoincrement())
+  issueType String
+  issueDesc String
+  zoneN     String   @default("1")
+  alert     Boolean  @default(false)
+  issueDate DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+model Movements {
+  movementId Int      @id @default(autoincrement())
+  role       Role
+  zoneN      String   @default("1")
+  createdAt  DateTime @default(now())
+  picoId     Int?
+  pico       Picos?   @relation(fields: [picoId], references: [picoId])
+}
+
+enum Role {
+  visitor
+  passenger
+  staff
+  luggage
+}
+
+enum StaffRole {
+  normal
+  super
+}

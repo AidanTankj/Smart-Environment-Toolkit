@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 
 import SideBar from "@/components/sideBar";
 import RoomMap from "./devicemarkers";
@@ -14,18 +15,11 @@ interface User {
   flight?: string;
   zoneN?: number;
   passport?: string;
-};
+}
+
+const zones = ["1", "2", "3", "4", "5", "6"];
 
 export default function MapPage() {
-  //const [extraPeople, setExtraPeople] = useState<any[]>([]);
-
-  //const [extraPeople] = useState<User[]>([]);
-  //const [luggage, setLuggage] = useState<any[]>([]);
-  // const [showAddPersonModal, setShowAddPersonModal] = useState(false);
-  // const [showAddLuggageModal, setShowAddLuggageModal] = useState(false);
-  // const [newPersonId, setNewPersonId] = useState("");
-  // const [newLuggageId, setNewLuggageId] = useState("");
-
   return (
     <div className="bg-white flex flex-row justify-center w-full min-h-screen">
       <div className="w-[1440px] h-[816px] relative">
@@ -37,15 +31,29 @@ export default function MapPage() {
           <p className="mt-[82px] text-[21px] text-[#00000080]">Airport Map</p>
         </div>
 
-        <div
-          className="relative w-full md:w-[90%] lg:w-[80%] max-w-full bg-[url('/airport-map.png')] bg-cover border-5 border-gray-400"
-          style={{
-            aspectRatio: "2.4 / 1",
-            height: "auto",
-          }}
-        >
-          
+        <div className="w-screen justify-center items-center overflow-auto">
+          <div
+            className="relative max-lg:w-[852px] max-lg:mx-auto ml-[calc(6.3rem)] w-[calc(100%-12rem)] border-2 border-red-500"
+            style={{}}
+          >
+            {/* Map */}
+            <Image
+              src="/airport-map.png"
+              alt="Landscape Image"
+              width={3400}
+              height={1396}
+              className="object-cover w-full h-full border-2 border-blue-500"
+              unoptimized
+            />
 
+            {/* Grid */}
+            {/* RoomMap Components for Each Zone */}
+            <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
+              {zones.map((zone) => (
+                <RoomMap key={zone} zoneN={zone} />
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Action Buttons */}
