@@ -76,15 +76,33 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
 
   return (
     <div className="relative w-full h-full rounded-md border-2 border-gray-300">
-      {userPosition && (
+      {userPosition && user && (
         <div
-          className="absolute w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2"
+          className="absolute w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
           style={{
             left: `${userPosition.x}%`,
             top: `${userPosition.y}%`,
           }}
         >
           👤
+          {/* Tooltip */}
+          <div
+            className="absolute hidden group-hover:flex flex-col bg-black text-white text-xs rounded-md p-2 shadow-lg z-20"
+            style={{
+              bottom: userPosition.y < 20 ? "auto" : "8px",
+              top: userPosition.y < 20 ? "8px" : "auto",
+              left: userPosition.x > 80 ? "auto" : "0",
+              right: userPosition.x > 80 ? "0" : "auto",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <p>
+              <strong>Role:</strong> {user.role}
+            </p>
+            <p>
+              <strong>Device ID:</strong> {user.device_id}
+            </p>
+          </div>
         </div>
       )}
     </div>
