@@ -30,26 +30,32 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     // Fetch the latest movement record for the given device_id
-    const latestMovement = await prisma.movements.findFirst({
+    const passenger = await prisma.passengers.findFirst({
       where: { picoId: picoId },
-      orderBy: { createdAt: "desc" }, // Get the most recent movement
-      select: { zoneN: true, createdAt: true }, // Select zone number and timestamp
+      orderBy: { createdAt: "desc" }, // Get the most recent entry
+      select: { zoneN: true, createdAt: true, passport: true }, // Fetch passport too
     });
 
-    if (!latestMovement) {
+    if (!passenger || !passenger.passport) {
       return NextResponse.json(
-        { message: "No movement found for this device" },
+        { message: "No passport found for this device" },
         { status: 404 },
       );
     }
 
-    console.log(`✅ Latest zone for device ${deviceId}:`, latestMovement.zoneN);
+    console.log(`✅ Latest zone for device ${deviceId}:`, passenger.zoneN);
+
+    // Fetch luggage data linked to the passport
+    const luggage = await prisma.luggages.findMany({
+      where: { passengerId: passenger.passport.trim() }, // Ensure exact match
+    });
 
     return NextResponse.json(
       {
         message: "Latest zone retrieved successfully",
-        zone: latestMovement.zoneN,
-        lastUpdated: latestMovement.createdAt, // Include timestamp
+        zone: passenger.zoneN,
+        luggage: luggage.length > 0 ? luggage : 0, // Return `0` if no luggage is found
+        lastUpdated: passenger.createdAt,
       },
       { status: 200 },
     );
