@@ -108,7 +108,7 @@ const formSchema5 = z.object({
 });
 
 const formSchemaIssue = z.object({
-  issueType: z.enum(["fire", "security", "evacuation", "weather", "power"], {
+  issueType: z.enum(["fire", "medical", "security", "hazard"], {
     message: "Invalid issue type selected.",
   }), // Uses predefined enum values
 
@@ -808,10 +808,9 @@ export function AddIssueForm({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="fire">🔥 Fire</SelectItem>
+                    <SelectItem value="medical">🏥 Medical</SelectItem>
                     <SelectItem value="security">🚔 Security</SelectItem>
-                    <SelectItem value="evacuation">⚠️ Hazard</SelectItem>
-                    <SelectItem value="weather">⛅️ Weather</SelectItem>
-                    <SelectItem value="power">⚡️ Power</SelectItem>
+                    <SelectItem value="hazard">⚠️ Hazard</SelectItem>
                   </SelectContent>
                 </Select>
               </FormControl>

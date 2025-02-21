@@ -1,7 +1,6 @@
 "use client";
 import { EmergencyAlertDialog } from "@/components/ui/alert-dialog";
 
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -26,9 +25,6 @@ export default function Issues() {
         throw new Error("Failed to fetch issues");
       }
       const data = await res.json();
-      // Order data.issues by issueDate in descending order
-      data.issues.sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
-
       setIssues(data.issues);
     } catch (error) {
       console.error(error);
@@ -48,8 +44,8 @@ export default function Issues() {
 
   return (
     <main className="overflow-hidden flex flex-col items-center w-full">
-      <section className="w-3/4 flex flex-col gap-4">
-        <AddIssue onIssueAdded={fetchIssues} />
+      <section className="w-3/4">
+        <AddIssue onIssueAdded={fetchIssues}/>
         <Card>
           <CardHeader className="pb-2">
             <div className="flex">
@@ -93,18 +89,7 @@ export default function Issues() {
                           {new Date(issue.issueDate).toLocaleString()}
                         </TableCell>
                         <TableCell className="m-0">
-                          {issue.alert === true ? (
-                            <Button className="max-lg:hidden px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-opacity-80">
-                              Active
-                            </Button>
-                          ) : (
-                            <EmergencyAlertDialog
-                              issueId={issue.issueId}
-                              issueType={issue.issueType}
-                              issueZoneN={issue.zoneN}
-                              onSubmitAlert={fetchIssues}
-                            />
-                          )}
+                          <EmergencyAlertDialog />
                         </TableCell>
                       </TableRow>
                     ))

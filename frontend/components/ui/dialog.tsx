@@ -10,6 +10,7 @@ import { Input } from "./input";
 import { Button } from "./button";
 import { useState } from "react";
 import { AddStaffForm, AddIssueForm } from "./form";
+import { AudioPlayer } from "@/app/dashboard/security/audio-player";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -181,8 +182,8 @@ export function AddIssue({ onIssueAdded }: { onIssueAdded: () => void }) {
         <Button
           onClick={() => setOpen(true)}
           variant="outline"
-          className="ml-auto bg-gray-600 text-white hover:bg-gray-700 hover:text-white border-none"
-         >
+          className="ml-auto"
+        >
           Add Issue
         </Button>
       </DialogTrigger>
@@ -199,6 +200,57 @@ export function AddIssue({ onIssueAdded }: { onIssueAdded: () => void }) {
     </Dialog>
   );
 }
+
+
+interface AudioFile {
+  id: string;
+  name: string;
+  url: string;
+  timestamp: string;
+  picoid?: string;
+}
+
+interface AudioViewerProps {
+  audioFile: AudioFile;
+
+}
+
+
+
+export const AudioViewer: React.FC<AudioViewerProps> = ({ audioFile }) => {
+  const [open, setOpen] = useState(false); // Manage Dialog state
+  const [selectedAudio, setSelectedAudio] = useState<AudioFile | null>(null);
+
+  const handlePreview = (audio: AudioFile) => {
+    setSelectedAudio(audio);
+    setOpen(true);
+  };
+
+  const closeDialog = () => {
+    setOpen(false);
+    setSelectedAudio(null);
+  };
+
+  return (
+    <main>
+      <Button onClick={() => handlePreview(audioFile)} variant="outline" className="ml-auto">
+          Preview Audio
+      </Button>
+
+      <Dialog open={open} onOpenChange={setOpen}> 
+        <DialogContent className="">
+            <DialogHeader>
+                <DialogTitle>{selectedAudio?.name} Preview</DialogTitle>
+            </DialogHeader>
+            {selectedAudio && <AudioPlayer src={selectedAudio.url} name={selectedAudio.name} />}
+            <DialogFooter>
+                <Button onClick={closeDialog}>Close</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </main>
+  );
+};
 
 export {
   Dialog,
