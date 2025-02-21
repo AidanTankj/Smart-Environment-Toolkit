@@ -17,48 +17,50 @@ interface Luggage {
   picoId: number;
 }
 
-const RoomMap = ({ zoneN }: { zoneN: string }) => {
+interface TrackedUser {
+  deviceId: string;
+  zoneN: string;
+}
+
+interface RoomMapProps {
+  zoneN: string;
+  trackedPersons: string[];
+}
+
+const RoomMap: React.FC<RoomMapProps> = ({ zoneN, trackedPersons }) => {
   const [user, setUser] = useState<{
     role: string;
     device_id: string;
     passport: string;
+    zoneN: string;
   } | null>(null);
   const [userPosition, setUserPosition] = useState<{
     x: number;
     y: number;
   } | null>(null);
   const [luggage, setLuggage] = useState<Luggage[]>([]);
+  const [trackedUsers, setTrackedUsers] = useState<TrackedUser[]>([]);
 
+  // Load user from localStorage
   useEffect(() => {
     try {
       const storedUser = JSON.parse(localStorage.getItem("user") || "null");
-
-      if (!storedUser || !storedUser.device_id) {
-        console.warn("⚠️ No valid user found in localStorage");
-        return;
+      if (storedUser?.device_id) {
+        setUser(storedUser);
       }
-
-      console.log("✅ Stored User:", storedUser);
-      setUser(storedUser);
     } catch (error) {
       console.error("❌ Error parsing user from localStorage:", error);
     }
   }, []);
 
+  // Fetch user and luggage data
   useEffect(() => {
-    if (!user || !user.device_id) {
-      console.warn("⏳ Skipping fetch: user or device_id is missing");
-      return;
-    }
+    if (!user || !user.device_id) return;
 
     const fetchData = async () => {
       try {
         const baseUrl =
           process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-        console.log(
-          `📡 Fetching zone and luggage data for device_id=${user.device_id}`,
-        );
-
         const response = await fetch(
           `${baseUrl}/api/get-info/myself?device_id=${user.device_id}&passport=${user.passport}`,
           {
@@ -68,74 +70,95 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
           },
         );
 
-        if (!response.ok) {
-          throw new Error(`HTTP Error: ${response.status}`);
-        }
-
+        if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
         const data = await response.json();
-        console.log("✅ Received Zone Data:", data);
 
+        // Ensure user is only displayed in the correct zone
         if (data.zone === zoneN && zoneCoordinates[data.zone]) {
-          setUserPosition(zoneCoordinates[data.zone]); // Update user position
+          setUserPosition(zoneCoordinates[data.zone]);
+        } else {
+          setUserPosition(null); // Hide user if not in this zone
         }
 
-        if (data.luggage && Array.isArray(data.luggage)) {
-          const filteredLuggage = data.luggage.filter(
-            (item) => item.zoneN === zoneN,
-          );
-          setLuggage(filteredLuggage);
+        // Ensure only luggage in the correct zone is displayed
+        if (Array.isArray(data.luggage)) {
+          setLuggage(data.luggage.filter((item) => item.zoneN === zoneN));
+        } else {
+          setLuggage([]);
         }
       } catch (error) {
-        console.error("❌ Error fetching entity data:", error);
+        console.error("❌ Error fetching user data:", error);
       }
     };
 
     fetchData();
     const interval = setInterval(fetchData, 3000);
     return () => clearInterval(interval);
-  }, [user]);
+  }, [user, zoneN]);
+
+  // Fetch tracked persons' locations every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      trackedPersons.forEach((deviceId) => fetchPersonZone(deviceId));
+    }, 3000);
+
+    return () => clearInterval(interval); // Cleanup interval on unmount
+  }, [trackedPersons]);
+
+  const fetchPersonZone = async (deviceId: string) => {
+    try {
+      const baseUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+      const response = await fetch(
+        `${baseUrl}/api/get-info/myself?device_id=${deviceId}`,
+      );
+
+      if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+      const data = await response.json();
+
+      if (data.zone && data.zone === zoneN && zoneCoordinates[data.zone]) {
+        setTrackedUsers((prev) => [
+          ...prev.filter((person) => person.deviceId !== deviceId),
+          { deviceId, zoneN: data.zone },
+        ]);
+      } else {
+        // Remove if user is in a different zone
+        setTrackedUsers((prev) =>
+          prev.filter((person) => person.deviceId !== deviceId),
+        );
+      }
+    } catch (error) {
+      console.error(`❌ Error fetching person ${deviceId} data:`, error);
+    }
+  };
 
   return (
     <div className="relative w-full h-full rounded-md border-2 border-gray-300">
-      {/* User Icon */}
-      {userPosition && user && (
+      {/* User Marker (only if in the correct zone) */}
+      {userPosition && (
         <div
           className="absolute w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
-          style={{
-            left: `${userPosition.x}%`,
-            top: `${userPosition.y}%`,
-          }}
+          style={{ left: `${userPosition.x}%`, top: `${userPosition.y}%` }}
         >
           👤
-          {/* Tooltip */}
-          <div
-            className="absolute hidden group-hover:flex flex-col bg-black text-white text-xs rounded-md p-2 shadow-lg z-20"
-            style={{
-              bottom: userPosition.y < 20 ? "auto" : "8px",
-              top: userPosition.y < 20 ? "8px" : "auto",
-              left: userPosition.x > 80 ? "auto" : "0",
-              right: userPosition.x > 80 ? "0" : "auto",
-              whiteSpace: "nowrap",
-            }}
-          >
+          <div className="absolute hidden group-hover:flex flex-col bg-black text-white text-xs rounded-md p-2 shadow-lg z-20">
             <p>
-              <strong>Role:</strong> {user.role}
+              <strong>Role:</strong> {user?.role}
             </p>
             <p>
-              <strong>Device ID:</strong> {user.device_id}
+              <strong>Device ID:</strong> {user?.device_id}
             </p>
             <p>
-              <strong>Passport:</strong> {user.passport}
+              <strong>Passport:</strong> {user?.passport}
             </p>
           </div>
         </div>
       )}
 
-      {/* Luggage Icons */}
+      {/* Luggage Markers (only for correct zone) */}
       {luggage.map((item) => {
         const luggagePosition = zoneCoordinates[item.zoneN];
-
-        if (!luggagePosition) return null; // Skip if zone is not defined
+        if (!luggagePosition) return null;
 
         return (
           <div
@@ -147,17 +170,7 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
             }}
           >
             🎒
-            {/* Tooltip */}
-            <div
-              className="absolute hidden group-hover:flex flex-col bg-black text-white text-xs rounded-md p-2 shadow-lg z-20"
-              style={{
-                bottom: luggagePosition.y < 20 ? "auto" : "8px",
-                top: luggagePosition.y < 20 ? "8px" : "auto",
-                left: luggagePosition.x > 80 ? "auto" : "0",
-                right: luggagePosition.x > 80 ? "0" : "auto",
-                whiteSpace: "nowrap",
-              }}
-            >
+            <div className="absolute hidden group-hover:flex flex-col bg-black text-white text-xs rounded-md p-2 shadow-lg z-20">
               <p>
                 <strong>Luggage ID:</strong> {item.luggageId}
               </p>
@@ -170,6 +183,33 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
               <p>
                 <strong>Last Updated:</strong>{" "}
                 {new Date(item.updatedAt).toLocaleString()}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Tracked Persons Markers (only for correct zone) */}
+      {trackedUsers.map((tracked) => {
+        const trackedPosition = zoneCoordinates[tracked.zoneN];
+        if (!trackedPosition) return null;
+
+        return (
+          <div
+            key={tracked.deviceId}
+            className="absolute w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
+            style={{
+              left: `${trackedPosition.x}%`,
+              top: `${trackedPosition.y}%`,
+            }}
+          >
+            🧑‍💼
+            <div className="absolute hidden group-hover:flex flex-col bg-black text-white text-xs rounded-md p-2 shadow-lg z-20">
+              <p>
+                <strong>Device ID:</strong> {tracked.deviceId}
+              </p>
+              <p>
+                <strong>Zone:</strong> {tracked.zoneN}
               </p>
             </div>
           </div>
