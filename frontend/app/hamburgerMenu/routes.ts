@@ -1,4 +1,4 @@
-import { Home, Ticket, Map, Users, AlertTriangle, Shield } from "lucide-react";
+import { Home, Ticket, Map, Users, AlertTriangle, Shield, ChartLine } from "lucide-react";
 
 export const routes = [
   {
@@ -25,6 +25,11 @@ export const routes = [
     title: "Issues",
     page: "issues",
     icon: AlertTriangle
+  },
+  {
+    title: "Graphs",
+    page: "graphs",
+    icon: ChartLine
   },
   {
     title: "Security",

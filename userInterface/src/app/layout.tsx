@@ -32,7 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       try {
         // Fetch latest user role from Supabase
-        const response = await fetch(`/api/qr?device_id=${storedUser.device_id}`);
+        const response = await fetch(`/api/qr-login?device_id=${storedUser.device_id}`);
         const updatedUser = await response.json();
 
         if (updatedUser && updatedUser.role) {

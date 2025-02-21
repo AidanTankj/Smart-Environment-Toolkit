@@ -644,7 +644,7 @@ export function ProfileForm4() {
           )}
         />
 
-        <Button type="submit" className="!mt-6 bg-opacity-70">
+        <Button type="submit" className="!mt-6 bg-black">
           Submit
         </Button>
       </form>
