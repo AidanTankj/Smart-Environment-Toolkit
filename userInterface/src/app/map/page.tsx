@@ -20,6 +20,25 @@ interface User {
 const zones = ["1", "2", "3", "4", "5", "6"];
 
 export default function MapPage() {
+  const [trackedPersons, setTrackedPersons] = useState<string[]>([]);
+  const [showInput, setShowInput] = useState(false);
+  const [newDeviceId, setNewDeviceId] = useState("");
+
+  const handleAddPersonClick = () => {
+    setShowInput(true);
+  };
+
+  const handleTrackPerson = () => {
+    if (newDeviceId.trim() === "") {
+      alert("Please enter a valid Device ID.");
+      return;
+    }
+
+    setTrackedPersons((prev) => [...prev, newDeviceId]);
+    setNewDeviceId(""); // Clear input field
+    setShowInput(false); // Hide input field after submission
+  };
+
   return (
     <div className="bg-white flex flex-row justify-center w-full min-h-screen">
       <div className="w-[1440px] h-[816px] relative">
@@ -50,7 +69,11 @@ export default function MapPage() {
             {/* RoomMap Components for Each Zone */}
             <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
               {zones.map((zone) => (
-                <RoomMap key={zone} zoneN={zone} />
+                <RoomMap
+                  key={zone}
+                  zoneN={zone}
+                  trackedPersons={trackedPersons}
+                />
               ))}
             </div>
           </div>
@@ -58,18 +81,33 @@ export default function MapPage() {
 
         {/* Action Buttons */}
         <div className="absolute bottom-16 left-[404px] flex space-x-[522px]">
-          <Button
-            variant="secondary"
-            className="w-[248px] h-[75px] bg-[#eeeff8] rounded-[28px] text-[#050024] text-[26px] font-semibold"
-          >
-            Add luggage
-          </Button>
-          <Button
-            variant="default"
-            className="w-[248px] h-[75px] bg-[#14004a] rounded-[28px] text-white text-[26px] font-semibold"
-          >
-            Add person
-          </Button>
+          {/* Add Person Button */}
+          {!showInput ? (
+            <Button
+              variant="default"
+              className="w-[248px] h-[75px] bg-[#14004a] rounded-[28px] text-white text-[26px] font-semibold"
+              onClick={handleAddPersonClick}
+            >
+              Add person
+            </Button>
+          ) : (
+            <div className="flex items-center space-x-2">
+              <input
+                type="text"
+                placeholder="Enter Device ID"
+                value={newDeviceId}
+                onChange={(e) => setNewDeviceId(e.target.value)}
+                className="border border-gray-300 rounded-md px-3 py-1"
+              />
+              <Button
+                variant="default"
+                className="bg-green-500 text-white px-4 py-1 rounded-md"
+                onClick={handleTrackPerson}
+              >
+                Connect
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>
