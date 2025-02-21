@@ -137,7 +137,7 @@ const RoomMap: React.FC<RoomMapProps> = ({ zoneN, trackedPersons }) => {
       {/* User Marker (only if in the correct zone) */}
       {userPosition && (
         <div
-          className="absolute w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
+          className="absolute w-10 h-10 bg-red-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
           style={{ left: `${userPosition.x}%`, top: `${userPosition.y}%` }}
         >
           👤
@@ -163,7 +163,7 @@ const RoomMap: React.FC<RoomMapProps> = ({ zoneN, trackedPersons }) => {
         return (
           <div
             key={item.luggageId}
-            className="absolute w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
+            className="absolute w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
             style={{
               left: `${luggagePosition.x}%`,
               top: `${luggagePosition.y}%`,
@@ -197,7 +197,7 @@ const RoomMap: React.FC<RoomMapProps> = ({ zoneN, trackedPersons }) => {
         return (
           <div
             key={tracked.deviceId}
-            className="absolute w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
+            className="absolute w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
             style={{
               left: `${trackedPosition.x}%`,
               top: `${trackedPosition.y}%`,
