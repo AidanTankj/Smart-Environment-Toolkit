@@ -39,7 +39,8 @@ export default function Issues() {
 
   // Fetch the list of all the issues raised in the Airport
   useEffect(() => {
-    fetchIssues();
+    const interval = setInterval(fetchIssues, 3000);
+    return () => clearInterval(interval);
   }, []);
 
   const [issues, setIssues] = useState([]);
@@ -52,9 +53,13 @@ export default function Issues() {
         <Card>
           <CardHeader className="pb-2">
             <div className="flex">
-              <CardTitle><p className="flex text-3xl font-bold pl-1 max-lg:text-2xl max-lg:py-1">Issues</p></CardTitle>
-              <AddIssue onIssueAdded={fetchIssues}/>
-            </div>   
+              <CardTitle>
+                <p className="flex text-3xl font-bold pl-1 max-lg:text-2xl max-lg:py-1">
+                  Issues
+                </p>
+              </CardTitle>
+              <AddIssue onIssueAdded={fetchIssues} />
+            </div>
           </CardHeader>
           <CardContent>
             {loading ? (
