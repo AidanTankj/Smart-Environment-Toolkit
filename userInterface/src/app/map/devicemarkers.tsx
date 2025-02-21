@@ -8,14 +8,26 @@ const zoneCoordinates: { [key: string]: { x: number; y: number } } = {
   "5": { x: 70, y: 90 },
 };
 
+interface Luggage {
+  luggageId: number;
+  passengerId: string;
+  createdAt: string;
+  updatedAt: string;
+  zoneN: string;
+  picoId: number;
+}
+
 const RoomMap = ({ zoneN }: { zoneN: string }) => {
-  const [user, setUser] = useState<{ role: string; device_id: string } | null>(
-    null,
-  );
+  const [user, setUser] = useState<{
+    role: string;
+    device_id: string;
+    passport: string;
+  } | null>(null);
   const [userPosition, setUserPosition] = useState<{
     x: number;
     y: number;
   } | null>(null);
+  const [luggage, setLuggage] = useState<Luggage[]>([]);
 
   useEffect(() => {
     try {
@@ -43,10 +55,12 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
       try {
         const baseUrl =
           process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-        console.log(`📡 Fetching zone data for device_id=${user.device_id}`);
+        console.log(
+          `📡 Fetching zone and luggage data for device_id=${user.device_id}`,
+        );
 
         const response = await fetch(
-          `${baseUrl}/api/get-info/myself?device_id=${user.device_id}`,
+          `${baseUrl}/api/get-info/myself?device_id=${user.device_id}&passport=${user.passport}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -64,6 +78,13 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
         if (data.zone === zoneN && zoneCoordinates[data.zone]) {
           setUserPosition(zoneCoordinates[data.zone]); // Update user position
         }
+
+        if (data.luggage && Array.isArray(data.luggage)) {
+          const filteredLuggage = data.luggage.filter(
+            (item) => item.zoneN === zoneN,
+          );
+          setLuggage(filteredLuggage);
+        }
       } catch (error) {
         console.error("❌ Error fetching entity data:", error);
       }
@@ -76,6 +97,7 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
 
   return (
     <div className="relative w-full h-full rounded-md border-2 border-gray-300">
+      {/* User Icon */}
       {userPosition && user && (
         <div
           className="absolute w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
@@ -102,9 +124,57 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
             <p>
               <strong>Device ID:</strong> {user.device_id}
             </p>
+            <p>
+              <strong>Passport:</strong> {user.passport}
+            </p>
           </div>
         </div>
       )}
+
+      {/* Luggage Icons */}
+      {luggage.map((item) => {
+        const luggagePosition = zoneCoordinates[item.zoneN];
+
+        if (!luggagePosition) return null; // Skip if zone is not defined
+
+        return (
+          <div
+            key={item.luggageId}
+            className="absolute w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs transform -translate-x-1/2 -translate-y-1/2 relative group"
+            style={{
+              left: `${luggagePosition.x}%`,
+              top: `${luggagePosition.y}%`,
+            }}
+          >
+            🎒
+            {/* Tooltip */}
+            <div
+              className="absolute hidden group-hover:flex flex-col bg-black text-white text-xs rounded-md p-2 shadow-lg z-20"
+              style={{
+                bottom: luggagePosition.y < 20 ? "auto" : "8px",
+                top: luggagePosition.y < 20 ? "8px" : "auto",
+                left: luggagePosition.x > 80 ? "auto" : "0",
+                right: luggagePosition.x > 80 ? "0" : "auto",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <p>
+                <strong>Luggage ID:</strong> {item.luggageId}
+              </p>
+              <p>
+                <strong>Zone:</strong> {item.zoneN}
+              </p>
+              <p>
+                <strong>Pico ID:</strong> {item.picoId}
+              </p>
+              <p>
+                <strong>Last Updated:</strong>{" "}
+                {new Date(item.updatedAt).toLocaleString()}
+              </p>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };
