@@ -149,7 +149,7 @@ export function AddStaff() {
         <Button
           onClick={() => setOpen(true)}
           variant="outline"
-          className="ml-auto"
+          className="ml-auto max-lg:px-2 max-lg:mr-[3px]"
         >
           Add Staff
         </Button>

@@ -222,7 +222,7 @@ export function HeaderFadeDashboard({ isSidebarOpen, selectedSection, setSelecte
 
       <div
         className={`fixed transition-all left-[calc(7.2rem)] max-lg:left-0 duration-300 h-24 ${
-          isScrolled ? "bg-gray-400 bg-opacity-10 backdrop-blur-md" : "bg-transparent"
+          isScrolled ? "bg-black bg-opacity-60 backdrop-blur-md" : "bg-transparent"
         } ${ isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
         } max-lg:w-full `}
       >
