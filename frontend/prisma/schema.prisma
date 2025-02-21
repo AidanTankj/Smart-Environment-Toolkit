@@ -30,7 +30,7 @@ model Staffs {
   role      StaffRole @default(normal)
   createdAt DateTime  @default(now())
   updatedAt DateTime? @default(now()) @updatedAt
-  zoneN     String?   @default("0")
+  zoneN     String?   @default("1")
 
   // Make picoId optional
   picoId Int?   @unique
@@ -45,13 +45,14 @@ model Picos {
   Passengers Passengers?
   Luggages   Luggages?
   Visitors   Visitors?
+  Movements  Movements[]
 }
 
 model Passengers {
   passport  String    @id @default("")
   createdAt DateTime  @default(now())
   updatedAt DateTime? @default(now()) @updatedAt
-  zoneN     String    @default("0")
+  zoneN     String    @default("1")
 
   picoId   Int        @unique
   pico     Picos?     @relation(fields: [picoId], references: [picoId])
@@ -64,7 +65,7 @@ model Luggages {
   passenger   Passengers @relation(fields: [passengerId], references: [passport]) // Relation field
   createdAt   DateTime   @default(now())
   updatedAt   DateTime?  @default(now()) @updatedAt
-  zoneN       String     @default("0")
+  zoneN       String     @default("1")
 
   picoId Int    @unique
   pico   Picos? @relation(fields: [picoId], references: [picoId])
@@ -74,7 +75,7 @@ model Temperatures {
   temperatureId Int      @id @default(autoincrement())
   temp          Float
   createdAt     DateTime @default(now())
-  zoneN         String   @default("0")
+  zoneN         String   @default("1")
 
   // TODO: do we need the id of the pico?
 }
@@ -83,7 +84,7 @@ model Visitors {
   visitorId Int       @id @default(autoincrement())
   createdAt DateTime  @default(now())
   updatedAt DateTime? @default(now()) @updatedAt
-  zoneN     String    @default("0")
+  zoneN     String    @default("1")
 
   // Make picoId optional
   picoId Int?   @unique
@@ -120,6 +121,18 @@ model Issues {
   issueType String
   issueDesc String
   zoneN     String   @default("1")
+  alert     Boolean  @default(false)
   issueDate DateTime @default(now())
   createdAt DateTime @default(now())
+}
+
+model Movements {
+  movementId Int      @id @default(autoincrement())
+  role       Role
+  zoneN      String   @default("1")
+  createdAt  DateTime @default(now())
+
+  // picoId that relates to a Pico doesnt need to be unique
+  picoId Int? 
+  pico   Picos? @relation(fields: [picoId], references: [picoId])
 }
