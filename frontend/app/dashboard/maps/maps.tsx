@@ -46,6 +46,16 @@ export default function mapspage() {
 
   const zones = ["1", "2", "3", "4", "5", "6"];
 
+  // Define labels for each zone
+  const zoneLabels: { [key: string]: string } = {
+    "1": "Check-in Desk",
+    "2": "Security Check",
+    "3": "Gate 1",
+    "4": "Waiting Area",
+    "5": "Leisure Zone",
+    "6": "Gate 2",
+  };
+
   useEffect(() => {
     async function fetchData() {
       try {
@@ -170,7 +180,14 @@ export default function mapspage() {
           {/* RoomMap Components for Each Zone */}
           <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
             {zones.map((zone) => (
-              <RoomMap key={zone} selectedTime={selectedTime} zoneN={zone} />
+              <div key={zone} className="relative flex flex-col items-center">
+                {/* Title for each zone */}
+                <div className="absolute top-2 text-center bg-black text-white px-2 py-1 text-xs rounded-md shadow-lg">
+                  {zoneLabels[zone] || `Zone ${zone}`}
+                </div>
+                {/* RoomMap Component */}
+                <RoomMap selectedTime={selectedTime} zoneN={zone} />
+              </div>
             ))}
           </div>
         </div>

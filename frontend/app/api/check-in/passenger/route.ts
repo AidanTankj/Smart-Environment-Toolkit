@@ -50,7 +50,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     console.log("Checking if person exists in visitors table");
     console.log("personPicoId type:", typeof personPicoId, personPicoId);
     const personPicoIdInt = parseInt(personPicoId, 10);
-    console.log("personPicoIdInt type:", typeof personPicoIdInt, personPicoIdInt);
+    console.log(
+      "personPicoIdInt type:",
+      typeof personPicoIdInt,
+      personPicoIdInt,
+    );
 
     if (isNaN(personPicoIdInt)) {
       return NextResponse.json(
@@ -69,7 +73,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     if (visitor) {
       console.log("Deleting person from visitors table");
-      await prisma.visitors.delete({
+      await prisma.visitors.deleteMany({
         where: { picoId: personPicoIdInt },
       });
     }
@@ -103,6 +107,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       data: {
         picoId: personPicoIdInt,
       },
+    });
+
+    // Update picos table to show that the current picoId changes role from visitor to passenger
+    await prisma.picos.updateMany({
+      where: { picoId: personPicoIdInt },
+      data: { role: "passenger" },
     });
 
     // Return the token and user details
