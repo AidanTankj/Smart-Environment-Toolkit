@@ -24,7 +24,7 @@ interface EditableTableProps {
     initialData: TableRowData[];
   }
 
-const EntitiesTable: React.FC = () => {
+const AlertsTable: React.FC = () => {
   const [tableData, setTableData] = useState<TableRowData[]>([
     // Sample
     { id: 1, alert: 'fire', pico: '1', light: true, sound: 0},
@@ -123,4 +123,4 @@ const EntitiesTable: React.FC = () => {
 };
 
 
-export default EntitiesTable;
+export default AlertsTable;

@@ -3,7 +3,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import React, { useState, ChangeEvent } from 'react';
 import { CloudUpload } from 'lucide-react';
-import EntitiesTable from './settingstables';
+import AlertsTable from './settingstables';
 
 
 export default function Settings() {
@@ -44,7 +44,7 @@ export default function Settings() {
 
         <div className="mb-4">
           <h2 className="mb-3 underline"> Emergency Alerts </h2>
-          <EntitiesTable />
+          <AlertsTable />
         </div>
 
         <div className="mb-4">
