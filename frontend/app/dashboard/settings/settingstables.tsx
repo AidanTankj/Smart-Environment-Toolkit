@@ -22,6 +22,7 @@ interface TableRowData  {
 
 interface EditableTableProps {
     initialData: TableRowData[];
+    initialDataEntities: EntitiesTableRowData[];
   }
 
 const AlertsTable: React.FC = () => {
@@ -73,7 +74,7 @@ const AlertsTable: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded text-black p-2 flex flex-col">
+    <div className="bg-white rounded text-black p-6 flex flex-col">
         <Table>
         <TableHeader className="p-4">
             <TableRow>
@@ -81,6 +82,7 @@ const AlertsTable: React.FC = () => {
             <TableHead>Pico</TableHead>
             <TableHead>Light</TableHead>
             <TableHead>Sound</TableHead>
+            <TableHead></TableHead>
             </TableRow>
         </TableHeader>
         <TableBody>
@@ -122,5 +124,82 @@ const AlertsTable: React.FC = () => {
   );
 };
 
+interface EntitiesTableRowData  {
+  id: number;
+  types: string;
+  permission: number;
+}
+
+export const EntitiesTable: React.FC = () => {
+  const [tableData, setTableData] = useState<EntitiesTableRowData[]>([
+    // Sample
+    { id: 1, types: 'Visitor', permission: 1},
+    { id: 2, types: 'Staff', permission: 2},
+    
+  ]);
+
+  const handleInputChange = (
+    id: number,
+    field: keyof EntitiesTableRowData,
+    value: string | boolean
+  ) => {
+    setTableData((prevData) =>
+      prevData.map((row) =>
+        row.id === id ? { ...row, [field]: value } : row
+      )
+    );
+  };
+
+  const handleSave = async () => {
+    try {
+      // Send datat to backend
+      const response = await fetch('/api/saveData', {
+      });
+  
+      if (response.ok) {
+        console.log('Data saved');
+      } else {
+        console.error('Failed to save data');
+      }
+    } catch (error) {
+      console.error('Error saving data:', error);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded text-black p-6 flex flex-col">
+        <Table>
+        <TableHeader className="">
+            <TableRow>
+            <TableHead>Types</TableHead>
+            <TableHead>Permission</TableHead>
+            <TableHead></TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
+            {tableData.map((row) => (
+            <TableRow key={row.id}>
+                <TableCell>
+                <Input
+                    type="text"
+                    value={row.types}
+                    onChange={(e) => handleInputChange(row.id, 'types', e.target.value)}
+                />
+                </TableCell>
+                <TableCell>
+                <Input
+                    type="number"
+                    value={row.permission}
+                    onChange={(e) => handleInputChange(row.id, 'permission', e.target.value)}
+                />
+                </TableCell>
+            </TableRow>
+            ))}
+        </TableBody>
+        </Table>
+        <Button className="self-end mt-2" onClick={handleSave}>Save Changes</Button>
+    </div>
+  );
+};
 
 export default AlertsTable;
