@@ -35,7 +35,7 @@ const EnvironmentsPage: React.FC = () => {
       { id: 6, name: 'Sandbox' },
     ];
     setEnvironments(sampleData);
-    setPopoverStates(sampleData.map(() => false)); // Initialize popover states
+    setPopoverStates(sampleData.map(() => false));
   }, []);
 
   const handleDelete = async (id: number) => {
@@ -87,7 +87,7 @@ const EnvironmentsPage: React.FC = () => {
             {environments.map((env, index) => (
               <div
                 key={env.id}
-                className="group relative p-20 max-h-10 bg-black border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden"
+                className="group relative p-20 max-h-10 bg-black border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-5px]" // Added hover effect
               >
                 <span
                   className="text-2xl font-medium text-gray-300 transition-colors duration-200 group-hover:text-gray-100"
@@ -110,7 +110,10 @@ const EnvironmentsPage: React.FC = () => {
                     <MoreVertical
                       className="absolute top-4 right-4 text-gray-400 cursor-pointer hover:text-gray-200 transition-colors duration-200"
                       size={20}
-                      onClick={() => togglePopover(index)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        togglePopover(index);
+                      }}
                     />
                   </PopoverTrigger>
                   <PopoverContent className="w-25">
@@ -132,7 +135,7 @@ const EnvironmentsPage: React.FC = () => {
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel onClick={() => togglePopover(index)}>Cancel</AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => handleDelete(env.id)}
                             className="bg-red-600 hover:bg-red-800"
