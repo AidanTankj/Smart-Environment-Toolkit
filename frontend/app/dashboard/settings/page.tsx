@@ -14,6 +14,31 @@ export default function Settings() {
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
   };
+
+  const handleSaveChanges = async () => {
+    
+  };
+
+  const handleDeleteEnvironment = async () => {
+    if (window.confirm('Are you sure you want to delete this environment?')) {
+      try {
+        const response = await fetch('/api/', {
+          method: 'DELETE',
+        });
+
+        if (response.ok) {
+          console.log('Environment deleted successfully');
+          
+        } else {
+          console.error('Failed to delete environment');
+          
+        }
+      } catch (error) {
+        console.error('Error deleting environment:', error);
+       
+      }
+    }
+  };
   
   return (
     <body className="bg-black">
@@ -75,12 +100,19 @@ export default function Settings() {
             />
         </div>
         <div className="mt-10 flex">
-          <button className="flex px-7 rounded border-red-600 border border-2 p-2">
-            <span> Delete </span>
+         <button
+            className="flex px-7 rounded border-red-600 border border-2 p-2"
+            onClick={handleDeleteEnvironment}
+          >
+            <span>Delete</span>
           </button>
-          <button className="flex px-7 ml-auto rounded border-white-600 border border-2 p-2">
-            <span> Save Changes </span>
+          <button
+            className="flex px-7 ml-auto rounded border-white-600 border border-2 p-2"
+            onClick={handleSaveChanges}
+          >
+            <span>Save Changes</span>
           </button>
+
         </div>
       </div>
     </body>
