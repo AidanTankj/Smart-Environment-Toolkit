@@ -16,8 +16,8 @@ interface TableRowData  {
   id: number;
   alert: string;
   pico: string;
-  light: boolean;
-  sound: number;
+  light: string;
+  sound: boolean;
 }
 
 interface EditableTableProps {
@@ -28,8 +28,8 @@ interface EditableTableProps {
 const AlertsTable: React.FC = () => {
   const [tableData, setTableData] = useState<TableRowData[]>([
     // Sample
-    { id: 1, alert: 'fire', pico: '1', light: true, sound: 0},
-    { id: 2, alert: 'flood', pico: '2', light: false, sound: 50},
+    { id: 1, alert: 'fire', pico: '1', light: 'Red', sound: true},
+    { id: 2, alert: 'flood', pico: '2', light: 'Green', sound: false},
     
   ]);
 
@@ -103,23 +103,27 @@ const AlertsTable: React.FC = () => {
                 />
                 </TableCell>
                 <TableCell>
-                <Checkbox
-                    checked={row.light}
-                    onCheckedChange={(checked) => handleCheckboxChange(row.id, 'light', !!checked)}
-                />
-                </TableCell>
-                <TableCell>
                 <Input
                     type="text"
-                    value={row.sound}
-                    onChange={(e) => handleInputChange(row.id, 'sound', e.target.value)}
+                    value={row.light}
+                    onChange={(e) => handleInputChange(row.id, 'light', e.target.value)}
+                />
+
+                </TableCell>
+                <TableCell>
+                <Checkbox className="ml-3"
+                    checked={row.sound}
+                    onCheckedChange={(checked) => handleCheckboxChange(row.id, 'sound', !!checked)}
                 />
                 </TableCell>
             </TableRow>
             ))}
         </TableBody>
         </Table>
-        <Button className="self-end mt-2" onClick={handleSave}>Save Changes</Button>
+        <div className="flex">
+          <Button className="mt-2 mr-auto">Add</Button>
+          <Button className="mt-2 ml-auto" onClick={handleSave}>Save Changes</Button>
+        </div>
     </div>
   );
 };
@@ -197,9 +201,149 @@ export const EntitiesTable: React.FC = () => {
             ))}
         </TableBody>
         </Table>
-        <Button className="self-end mt-2" onClick={handleSave}>Save Changes</Button>
+        <div className="flex">
+          <Button className="mt-2 mr-auto">Add</Button>
+          <Button className="mt-2 ml-auto" onClick={handleSave}>Save Changes</Button>
+        </div>
     </div>
   );
 };
 
+
+
+interface MapTableRowData {
+  id: number;
+  zone1: string;
+  zone2: string;
+  zone3: string;
+  zone4: string;
+  zone5: string;
+  zone6: string;
+}
+
+export const MapTable: React.FC = () => {
+  const [tableData, setTableData] = useState<MapTableRowData[]>([
+    { id: 1, zone1: 'The loo', zone2: 'Johnson', zone3: 'The vesuvius', zone4: 'The Throne', zone5: 'The chamber', zone6: 'The shed' },
+  
+  ]);
+
+  const handleInputChange = (
+    id: number,
+    field: keyof MapTableRowData,
+    value: string | number | boolean
+  ) => {
+    setTableData((prevData) =>
+      prevData.map((row) =>
+        row.id === id ? { ...row, [field]: value } : row
+      )
+    );
+  };
+
+  const handleSave = async () => {
+    try {
+      const response = await fetch('/api/customData', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(tableData),
+      });
+
+      if (response.ok) {
+        console.log('Custom data saved');
+      } else {
+        console.error('Failed to save custom data');
+      }
+    } catch (error) {
+      console.error('Error saving custom data:', error);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded text-black p-6 flex flex-col">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Zone 1</TableHead>
+            <TableHead>Zone 2</TableHead>
+            <TableHead>Zone 3</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tableData.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone1}
+                  onChange={(e) => handleInputChange(row.id, 'zone1', e.target.value)}
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone2}
+                  onChange={(e) => handleInputChange(row.id, 'zone2', e.target.value)}
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone3}
+                  onChange={(e) => handleInputChange(row.id, 'zone3', e.target.value)}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+
+      <Table className="">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Zone 4</TableHead>
+            <TableHead>Zone 5</TableHead>
+            <TableHead>Zone 6</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tableData.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell>
+              <Input
+                  type="text"
+                  value={row.zone4}
+                  onChange={(e) => handleInputChange(row.id, 'zone4', e.target.value)}
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone5}
+                  onChange={(e) => handleInputChange(row.id, 'zone5', e.target.value)}
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone6}
+                  onChange={(e) => handleInputChange(row.id, 'zone6', e.target.value)}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+
+      <Button className="self-end mt-2" onClick={handleSave}>Save Changes</Button>
+    </div>
+  );
+};
+
+
+
+
 export default AlertsTable;
+
+
+
