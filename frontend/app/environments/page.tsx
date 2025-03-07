@@ -27,12 +27,9 @@ const EnvironmentsPage: React.FC = () => {
 
   useEffect(() => {
     const sampleData: EnvironmentOption[] = [
-      { id: 1, name: 'Development' },
-      { id: 2, name: 'Staging' },
-      { id: 3, name: 'Production' },
-      { id: 4, name: 'Testing' },
-      { id: 5, name: 'QA' },
-      { id: 6, name: 'Sandbox' },
+      { id: 1, name: 'Airport' },
+      { id: 2, name: 'Supermarket' },
+      { id: 3, name: 'School' },
     ];
     setEnvironments(sampleData);
     setPopoverStates(sampleData.map(() => false));
