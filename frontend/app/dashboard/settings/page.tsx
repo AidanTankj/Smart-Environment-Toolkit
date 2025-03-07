@@ -66,6 +66,11 @@ export default function Settings() {
               className="border-t-0 border-r-0 border-l-0 rounded w-[60%] rounded-none"
             />
         </div>
+        <div className="mt-10">
+          <button className="flex px-7 rounded border-red-600 border border-2 p-2">
+            <span> Delete </span>
+          </button>
+        </div>
       </div>
     </body>
   );
