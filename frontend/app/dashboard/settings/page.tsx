@@ -6,6 +6,7 @@ import { CloudUpload } from 'lucide-react';
 import { EntitiesTable, MapTable} from './settingstables';
 import AlertsTable from './settingstables';
 import { Switch } from '@/components/ui/switch';
+import { UploadFile } from '@/components/ui/dialog';
 
 
 export default function Settings() {
@@ -59,10 +60,7 @@ export default function Settings() {
         
         <div className="mb-8">
           <h2 className="mb-3 underline"> Map </h2>
-          <button className="flex rounded border p-2 my-3">
-            <CloudUpload className="mr-2"/>
-            <span> Upload Image </span>
-          </button>
+          <UploadFile />
           <MapTable />
         </div>
 
