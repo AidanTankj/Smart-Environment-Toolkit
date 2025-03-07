@@ -1,0 +1,166 @@
+"use client";
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Plus, MoreVertical } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
+interface EnvironmentOption {
+  id: number;
+  name: string;
+}
+
+const EnvironmentsPage: React.FC = () => {
+  const [environments, setEnvironments] = useState<EnvironmentOption[]>([]);
+  const [deleteEnvId, setDeleteEnvId] = useState<number | null>(null);
+  const [popoverStates, setPopoverStates] = useState<boolean[]>([]);
+
+  useEffect(() => {
+    const sampleData: EnvironmentOption[] = [
+      { id: 1, name: 'Development' },
+      { id: 2, name: 'Staging' },
+      { id: 3, name: 'Production' },
+      { id: 4, name: 'Testing' },
+      { id: 5, name: 'QA' },
+      { id: 6, name: 'Sandbox' },
+    ];
+    setEnvironments(sampleData);
+    setPopoverStates(sampleData.map(() => false)); // Initialize popover states
+  }, []);
+
+  const handleDelete = async (id: number) => {
+    const index = environments.findIndex((env) => env.id === id);
+    if (index !== -1) {
+      setPopoverStates((prevStates) => {
+        const newStates = [...prevStates];
+        newStates[index] = false;
+        return newStates;
+      });
+    }
+
+    try {
+      const response = await fetch(`/api/environments/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setEnvironments((prevEnvironments) =>
+          prevEnvironments.filter((env) => env.id !== id)
+        );
+      } else {
+        console.error('Failed to delete environment');
+      }
+    } catch (error) {
+      console.error('Error deleting environment:', error);
+    }
+    setDeleteEnvId(null);
+  };
+
+  const togglePopover = (index: number) => {
+    setPopoverStates((prevStates) => {
+      const newStates = [...prevStates];
+      newStates[index] = !newStates[index];
+      return newStates;
+    });
+  };
+
+  return (
+    <body className="bg-black">
+      <div className="flex flex-col min-h-screen border text-white w-[80%] mx-auto my-5">
+        <div className="bg-black border-b p-12">
+          <h1 className="text-7xl font-semibold text-gray-100 tracking-tight transition-colors duration-300 hover:text-white">
+            Your Environments
+          </h1>
+        </div>
+        <div className="flex-grow bg-black p-24">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-y-14 gap-20">
+            {environments.map((env, index) => (
+              <div
+                key={env.id}
+                className="group relative p-20 max-h-10 bg-black border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden"
+              >
+                <span
+                  className="text-2xl font-medium text-gray-300 transition-colors duration-200 group-hover:text-gray-100"
+                  style={{ userSelect: 'none' }}
+                >
+                  {env.name}
+                </span>
+
+                <Popover
+                  open={popoverStates[index]}
+                  onOpenChange={(newOpen) =>
+                    setPopoverStates((prevStates) => {
+                      const newStates = [...prevStates];
+                      newStates[index] = newOpen;
+                      return newStates;
+                    })
+                  }
+                >
+                  <PopoverTrigger asChild>
+                    <MoreVertical
+                      className="absolute top-4 right-4 text-gray-400 cursor-pointer hover:text-gray-200 transition-colors duration-200"
+                      size={20}
+                      onClick={() => togglePopover(index)}
+                    />
+                  </PopoverTrigger>
+                  <PopoverContent className="w-25">
+                    <Button variant="ghost" className="w-full justify-start">
+                      Rename
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button className="bg-white w-full justify-start text-red-500">
+                          Delete
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently
+                            delete your environment.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(env.id)}
+                            className="bg-red-600 hover:bg-red-800"
+                          >
+                            Continue
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            ))}
+
+            <div className="group p-20 max-h-10 border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center">
+              <Button
+                className="group-hover:text-gray-100 p-4 text-2xl text-gray-300 bg-black transition-colors duration-200"
+                style={{ userSelect: 'none' }}
+              >
+                <Plus className="mr-2" />
+                Create New
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </body>
+  );
+};
+
+export default EnvironmentsPage;
