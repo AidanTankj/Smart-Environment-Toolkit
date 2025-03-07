@@ -3,8 +3,9 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import React, { useState, ChangeEvent } from 'react';
 import { CloudUpload } from 'lucide-react';
-import { EntitiesTable} from './settingstables';
+import { EntitiesTable, MapTable} from './settingstables';
 import AlertsTable from './settingstables';
+import { Switch } from '@/components/ui/switch';
 
 
 export default function Settings() {
@@ -31,33 +32,38 @@ export default function Settings() {
             />
         </div>
         
-        <div className="mb-4">
+        <div className="mb-8">
           <h2 className="mb-3 underline"> Map </h2>
-          <button className="flex rounded border p-2">
+          <button className="flex rounded border p-2 my-3">
             <CloudUpload className="mr-2"/>
             <span> Upload Image </span>
           </button>
+          <MapTable />
         </div>
 
-        <div className="mb-4">
+        <div className="mb-8">
           <h2 className="mb-3 underline"> Entities </h2>
           <EntitiesTable />
         </div>
 
-        <div className="mb-4">
+        <div className="mb-8">
           <h2 className="mb-3 underline"> Emergency Alerts </h2>
           <AlertsTable />
         </div>
 
-        <div className="mb-4">
+        <div className="mb-8">
           <h2 className="mb-3 underline"> Pico Information </h2>
+          <span className="mr-4">Link Pico to User ?</span> <Switch className="relative data-[state=unchecked]:bg-red-500 data-[state=checked]:bg-green-500 top-0.5 border-white"/>
+
         </div>
 
-        <div className="mb-4">
-          <h2 className="mb-3 underline"> Enable Security </h2>
+        <div className="mb-8">
+          <h2 className="mb-3 underline"> Security </h2>
+          <span className="mr-4">Enable Security ?</span> <Switch className="relative data-[state=unchecked]:bg-red-500 data-[state=checked]:bg-green-500 top-0.5 border-white"/>
+
         </div>
 
-        <div className="mb-4">
+        <div className="mb-8">
           <h2 className="underline"> QR Code </h2>
           <Label htmlFor="qrInput" className="text-xs">URL:</Label>
             <Input
@@ -68,9 +74,12 @@ export default function Settings() {
               className="border-t-0 border-r-0 border-l-0 rounded w-[60%] rounded-none"
             />
         </div>
-        <div className="mt-10">
+        <div className="mt-10 flex">
           <button className="flex px-7 rounded border-red-600 border border-2 p-2">
             <span> Delete </span>
+          </button>
+          <button className="flex px-7 ml-auto rounded border-white-600 border border-2 p-2">
+            <span> Save Changes </span>
           </button>
         </div>
       </div>
