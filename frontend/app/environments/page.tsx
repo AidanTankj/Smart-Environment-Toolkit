@@ -119,17 +119,25 @@ const EnvironmentsPage: React.FC = () => {
                       })
                     }
                   >
-                    <PopoverTrigger asChild>
-                      <MoreVertical
-                        className="absolute top-4 right-4 text-gray-400 cursor-pointer hover:text-gray-200 transition-colors duration-200"
-                        size={20}
+                    <PopoverTrigger>
+                      <div 
                         onClick={(e) => {
-                          e.stopPropagation();
-                          togglePopover(index);
+                        e.stopPropagation();
+                        e.preventDefault();
+                        togglePopover(index);
                         }}
-                      />
+                      >
+                        <MoreVertical
+                          className="absolute top-4 right-4 text-gray-400 cursor-pointer hover:text-gray-200 transition-colors duration-200"
+                          size={20}
+                        />
+                      </div>
                     </PopoverTrigger>
-                    <PopoverContent className="w-25">
+                    <PopoverContent className="w-25"
+                      onClick={(e) => {
+                        e.stopPropagation(); // Stop propagation here
+                      }}
+                    >
                       <Button variant="ghost" className="w-full justify-start">
                         Rename
                       </Button>
