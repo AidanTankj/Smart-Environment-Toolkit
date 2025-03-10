@@ -42,19 +42,19 @@ export default function Settings() {
   };
   
   return (
-    <body className="bg-black">
-      <div className="w-[50%] mx-auto border p-8 my-5 text-white">
+    
+      <div className="mx-auto border p-8 my-5 text-black">
         <div>
           <h1 className="text-3xl mb-3"> Settings </h1>
         </div>
         <div>
-          <Label htmlFor="nameInput" className="underline text-md">Name:</Label>
+          <Label htmlFor="nameInput" className="text-md">Name:</Label>
             <Input
               type="text"
               id="nameInput"
               value={name}
               onChange={handleInputChange}
-              className="p-2 border-t-0 border-r-0 border-l-0 rounded w-[60%] rounded-none mb-4"
+              className="p-2 border-black border-t-0 border-r-0 border-l-0 rounded w-[60%] rounded-none mb-4"
             />
         </div>
         
@@ -113,6 +113,5 @@ export default function Settings() {
 
         </div>
       </div>
-    </body>
   );
 }
