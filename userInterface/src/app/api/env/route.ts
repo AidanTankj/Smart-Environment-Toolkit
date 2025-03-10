@@ -11,7 +11,7 @@ export async function GET(req: Request) {
     
       try {
         const { data, error } = await supabase
-            .from("environment_settings")
+            .from("envSettings")
             .select("*")
             .eq("is_active", true)
             .single();

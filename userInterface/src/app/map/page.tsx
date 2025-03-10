@@ -8,7 +8,7 @@ import RoomMap from "./devicemarkers";
 import Header from "@/components/header";
 
 import { useActiveEnvironment } from "@/hooks/interface";
-import { Environment } from "../types/environment"; // Import the Environment type
+//import { Environment } from "../types/environment"; // Import the Environment type
 
 interface User {
   role: string;
@@ -20,14 +20,16 @@ interface User {
   passport?: string;
 }
 
-const zones = ["1", "2", "3", "4", "5", "6"];
+//const zones = ["1", "2", "3", "4", "5", "6"];
 
 export default function MapPage() {
   const [trackedPersons, setTrackedPersons] = useState<string[]>([]);
   const [showInput, setShowInput] = useState(false);
   const [newDeviceId, setNewDeviceId] = useState("");
 
+  
   const { environment, loading, error } = useActiveEnvironment();
+  const zones = environment?.zone_names || [];
   
   const handleAddPersonClick = () => {
     setShowInput(true);
