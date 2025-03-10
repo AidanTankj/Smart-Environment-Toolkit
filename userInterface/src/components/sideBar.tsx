@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 
 const menuItems = [
   { label: "Home", number: 1, href: "/" },
-  { label: "Flight info", number: 2, href: "./flight-info" },
+  { label: "Dashboard", number: 2, href: "./flight-info" },
   { label: "Map", number: 3, href: "./map" },
   { label: "Report accident", number: 4, href: "./report-accident" },
 ];

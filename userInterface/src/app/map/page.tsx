@@ -7,6 +7,9 @@ import SideBar from "@/components/sideBar";
 import RoomMap from "./devicemarkers";
 import Header from "@/components/header";
 
+import { useActiveEnvironment } from "@/hooks/interface";
+import { Environment } from "../types/environment"; // Import the Environment type
+
 interface User {
   role: string;
   device_id?: string;
@@ -24,6 +27,8 @@ export default function MapPage() {
   const [showInput, setShowInput] = useState(false);
   const [newDeviceId, setNewDeviceId] = useState("");
 
+  const { environment, loading, error } = useActiveEnvironment();
+  
   const handleAddPersonClick = () => {
     setShowInput(true);
   };
@@ -38,7 +43,8 @@ export default function MapPage() {
     setNewDeviceId(""); // Clear input field
     setShowInput(false); // Hide input field after submission
   };
-
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;  
   return (
     <div className="bg-white flex flex-row justify-center w-full min-h-screen">
       <div className="w-[1440px] h-[816px] relative">
@@ -47,7 +53,7 @@ export default function MapPage() {
         <Header />
         {/* Main Content */}
         <div className="absolute top-[35px] left-[432px]">
-          <p className="mt-[82px] text-[21px] text-[#00000080]">Airport Map</p>
+          <p className="mt-[82px] text-[21px] text-[#00000080]">{environment?.name}  Map</p>
         </div>
 
         <div className="absolute top-[190px] left-[310px] w-[1250px] overflow-auto">

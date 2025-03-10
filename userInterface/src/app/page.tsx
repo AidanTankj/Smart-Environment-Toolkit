@@ -11,7 +11,6 @@ import { useFlightInfo } from "@/hooks/useFlightInfo";
 
 const activePage = 1;
 
-
 interface User {
   role: string;
   device_id?: string;
@@ -30,6 +29,7 @@ const locations = {
 };
 
 export default function MenuHome() {
+
   const [user, setUser] = useState<User | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
 
