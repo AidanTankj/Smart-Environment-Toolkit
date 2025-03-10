@@ -142,6 +142,7 @@ model envSettings {
   name                     String
   zoneNames                String[]
   mapImageUrl              String
+  labelPico                Boolean  @default(false)
   numberOfZones            Int
   entityTypes              String[]
   emergencyTypes           String[]
