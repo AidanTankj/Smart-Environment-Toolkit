@@ -38,8 +38,6 @@ const EnvironmentsPage: React.FC = () => {
     setOpen(false);
   };
 
-
-
   useEffect(() => {
     const sampleData: EnvironmentOption[] = [
       { id: 1, name: 'Airport', directory: './'},
