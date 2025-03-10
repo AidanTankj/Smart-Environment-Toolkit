@@ -33,11 +33,11 @@ export async function GET(req: Request) {
     }
   
     if (!data) {
-      console.log("⚠️ No data found for this passport");
+      console.log("No data found for this passport");
       return NextResponse.json({ error: "No flight found for this passport" }, { status: 404 });
     }
   
-    console.log("✅ Data retrieved from DB:", data);
+    console.log("Data retrieved from DB:", data);
     return NextResponse.json(data, { status: 200 });
   }
 

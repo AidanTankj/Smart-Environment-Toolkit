@@ -123,9 +123,9 @@ export default function MapPage() {
                                     <SelectValue placeholder="choose from drop list" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="Fire alert">Fire alert</SelectItem>
+                                    <SelectItem value="fire">Fire alert</SelectItem>
                                     <SelectItem value="Life threat">Life threat</SelectItem>
-                                    <SelectItem value="Service needed">Service needed</SelectItem>
+                                    <SelectItem value="security">Service needed</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

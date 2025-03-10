@@ -42,6 +42,7 @@ export default function MenuHome() {
   const { flight } = useFlightInfo(passportNumber);
 
   // Function to check if gate should be displayed
+  // Use callback
   function shouldShowGate(departureTime: string) {
     const now = dayjs();
     const flightTime = dayjs(departureTime);

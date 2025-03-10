@@ -21,7 +21,7 @@ export default function FlightInfoPage(){
     });
   
     const passportNumber = user?.passport || null;
-    const { flight} = useFlightInfo(passportNumber);
+    const { flight, loading} = useFlightInfo(passportNumber);
   
     // Function to check if gate should be displayed
     // function shouldShowGate(departureTime: string) {
@@ -36,6 +36,7 @@ export default function FlightInfoPage(){
     }
   
   return (
+    // if its loading show spinner/error
     <div className="bg-white flex flex-row justify-center w-full min-h-screen">
       <div className="bg-white w-[1440px] h-[816px] relative">
         {/* Sidebar */}
