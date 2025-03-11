@@ -183,15 +183,12 @@ client.on('message', async (topic, message) => {
     const sound = alert?.emergencySettings.soundOn;
     //colours for the lights and if on or off
     const light = alert?.emergencySettings.lightOn;
-    const colour = "#FF0000";
-    if (colour) {
-      const colour = alert?.emergencySettings.colour;
-    }
+    const colour = alert?.emergencySettings.colour;
+    
     const reciever = alert?.emergencySettings.receiver; //Not Staff or Staff
 
     sendEmergencyCall(1, `Emergency|${message1}|${zoneName}|${sound}|${light}|${colour}|${reciever}`);
-    sendEmergencyCall(2, `Alert|${reciever}`);
-    sendEmergencyCall(1, `Staff: 1 ${alert?.zoneN}`)
+    sendEmergencyCall(1, `Alert|${reciever}`);
   };
 
 
