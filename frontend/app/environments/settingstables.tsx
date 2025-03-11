@@ -14,10 +14,11 @@ import { Button } from '@/components/ui/button';
 
 interface TableRowData  {
   id: number;
-  alert: string;
-  pico: string;
-  light: string;
+  alertName: string;
+  message: string;
+  colorWheel: string;
   sound: boolean;
+  receiver: string;
 }
 
 interface EditableTableProps {
@@ -28,7 +29,7 @@ interface EditableTableProps {
 const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = ({ onDataChange }) => {
   const [tableData, setTableData] = useState<TableRowData[]>([
     // Sample
-    { id: 1, alert: '', pico: '', light: '', sound: false},
+    { id: 1, alertName: '', message: '', colorWheel: '', sound: false, receiver: ''},
   ]);
 
   const [nextId, setNextId] = useState(2); // Start with ID 2
@@ -36,7 +37,7 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
   const handleAddRow = () => {
     setTableData((prevData) => [
       ...prevData,
-      { id: nextId, alert: '', pico: '', light: '', sound: false }, // Add new row with default values
+      { id: nextId, alertName: '', message: '', colorWheel: '', sound: false, receiver: '' }, // Add new row with default values
     ]);
     setNextId((prevId) => prevId + 1); // Increment nextId
   };
@@ -74,11 +75,11 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
         <Table>
         <TableHeader className="p-4">
             <TableRow>
-            <TableHead>Alert</TableHead>
-            <TableHead>Pico</TableHead>
-            <TableHead>Light</TableHead>
+            <TableHead>Alert name</TableHead>
+            <TableHead>Message</TableHead>
+            <TableHead>Color wheel</TableHead>
             <TableHead>Sound</TableHead>
-            <TableHead></TableHead>
+            <TableHead>Receiver</TableHead>
             </TableRow>
         </TableHeader>
         <TableBody>
@@ -87,22 +88,22 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
                 <TableCell>
                 <Input
                     type="text"
-                    value={row.alert}
-                    onChange={(e) => handleInputChange(row.id, 'alert', e.target.value)}
+                    value={row.alertName}
+                    onChange={(e) => handleInputChange(row.id, 'alertName', e.target.value)}
                 />
                 </TableCell>
                 <TableCell>
                 <Input
                     type="text"
-                    value={row.pico}
-                    onChange={(e) => handleInputChange(row.id, 'pico', e.target.value)}
+                    value={row.message}
+                    onChange={(e) => handleInputChange(row.id, 'message', e.target.value)}
                 />
                 </TableCell>
                 <TableCell>
                 <Input
                     type="text"
-                    value={row.light}
-                    onChange={(e) => handleInputChange(row.id, 'light', e.target.value)}
+                    value={row.colorWheel}
+                    onChange={(e) => handleInputChange(row.id, 'colorWheel', e.target.value)}
                 />
 
                 </TableCell>
@@ -111,6 +112,14 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
                     checked={row.sound}
                     onCheckedChange={(checked) => handleCheckboxChange(row.id, 'sound', !!checked)}
                 />
+                </TableCell>
+                <TableCell>
+                <Input
+                    type="text"
+                    value={row.receiver}
+                    onChange={(e) => handleInputChange(row.id, 'receiver', e.target.value)}
+                />
+
                 </TableCell>
             </TableRow>
             ))}
