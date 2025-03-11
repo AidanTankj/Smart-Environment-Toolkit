@@ -62,11 +62,32 @@ async function checkAndHandleAlerts() {
           console.log(`Alert handled and updated for issue ID: ${issue.id}`);
         }
 
+        // Fetch the active environment ID
+        const { data: activeEnv, error: envError } = await supabase
+          .from("envSettings")
+          .select('id')
+          .eq('isActive', true)
+          .single(); // Expecting only one active environment
+
+        if (envError) {
+          console.error('Error fetching active environment:', envError);
+          continue;
+        }
+
+        if (!activeEnv) {
+          console.warn('No active environment found.');
+          continue;
+        }
+
+        const activeEnvId = activeEnv.id;
+
         // Fetch emergency settings where issueType matches EmergencySettings.id
         const { data: emergencySettings, error: emergencyError } = await supabase
           .from("EmergencySettings")
           .select('*')
-          .eq('id', issue.issueType); // Assuming issueType corresponds to EmergencySettings.id
+          .eq('id', issue.issueType) // Ensure it matches the issue type
+          .eq('envSettingsId', activeEnvId); // Ensure it belongs to the active environment
+
 
         if (emergencyError) {
           console.error('Error fetching emergency settings:', emergencyError);
@@ -377,38 +398,6 @@ async function updateOrInsertPicoZone(picoId: number, tableName: string, zoneN: 
     return { data: null };
   }
 }
-
-//console.log('MQTT backend running...');
-
-async function insertPico(Id: string) {
-
-  try {
-    const response = await supabase.from('/Picos').insert({ picoId: Id })
-
-    console.log('Inserted data:', response);
-  } catch (error) {
-    console.error('Error inserting data:', error);
-  }
-}
-
-//insertPico("fsfds");
-
-async function insertLuggage(luggageId: string, passengerId: number, weight: number, createdAt: Date, updatedAt: Date, picoId: number, xLocation: number, yLocation: number) {
-
-  try {
-    const response = await supabase.from('/Luggages').insert({ luggageId: luggageId, passengerId: passengerId, weight: weight, createdAt: createdAt, updatedAt: updatedAt, picoId: picoId, xLocation: xLocation, yLocation: yLocation })
-
-    console.log('Inserted data:', response);
-  } catch (error) {
-    console.error('Error inserting data:', error);
-  }
-}
-
-//Convert to date 
-const createdAt = new Date(1990, 4, 7);
-const updatedAt = new Date(1990, 4, 8);
-
-//insertLuggage("dsds",3,4,createdAt,updatedAt,11,9,5);
 
 async function insertPassanger(passengerId: string, name: string, surname: string, flightNumber: string, createdAt: Date, updatedAt: Date, picoId: string, xLocation: number, yLocation: number) {
   try {
