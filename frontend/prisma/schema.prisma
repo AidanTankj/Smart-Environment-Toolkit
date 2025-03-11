@@ -144,7 +144,7 @@ model envSettings {
   mapImageUrl              String
   labelPico                Boolean  @default(false)
   entityTypes              String[]
-  qrCodeUrl                String
+  qrCodeUrl                String @default("http://localhost:3000")
   isVoiceRecognitionActive Boolean  @default(true)
   isActive                 Boolean  @default(true)
 
