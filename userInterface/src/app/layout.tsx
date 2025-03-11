@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { useEffect, useState } from "react";
 import PhoneView from "./phone-view/page";
+import { ColorBlindModeProvider } from "../ColorBlindModeContext";
+
 
 
 const geistSans = Geist({
@@ -65,7 +67,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {isMobile ? <PhoneView /> : <main>{children}</main>}
+        {isMobile ? <PhoneView /> : <main><ColorBlindModeProvider>{children}</ColorBlindModeProvider></main>}
       </body>
     </html>
   );

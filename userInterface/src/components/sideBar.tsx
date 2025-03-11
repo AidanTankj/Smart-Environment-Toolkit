@@ -7,8 +7,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 
-import SettingsModal from "./SettingsModal";
-
 const menuItems = [
   { label: "Home", number: 1, href: "/" },
   { label: "Dashboard", number: 2, href: "./flight-info" },
@@ -19,6 +17,10 @@ const menuItems = [
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+
+import SettingsModal from "./SettingsModal";
+import { useColorBlindMode } from "../ColorBlindModeContext";
+
 
 interface SidebarProps {
   activePage: number;
@@ -35,20 +37,16 @@ interface User {
 };
 
 const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
+  const { colorBlindMode } = useColorBlindMode();
   const [user, setUser] = useState<User | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const [colorBlindMode, setColorBlindMode] = useState(false);
-
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user") || "null");
     setUser(storedUser);
-    const savedSetting = localStorage.getItem("colorBlindMode");
-    if (savedSetting !== null) {
-      setColorBlindMode(JSON.parse(savedSetting));
-    }
   }, []);
 
   useEffect(() => {
@@ -60,15 +58,9 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
   }, [colorBlindMode]);
   
 
-  // Handle saving the setting when "Save" is clicked
-  const handleSave = () => {
-    console.log("handleSave() called! Current state:", colorBlindMode);
-    localStorage.setItem("colorBlindMode", JSON.stringify(colorBlindMode));
-};  
-
   return (
     <div className="sticky w-[382px] h-[784px] top-4 left-4">
-      <div className="relative w-[368px] h-[784px] bg-[#050023] rounded-[28px] ">
+      <div className={`${colorBlindMode ? "relative w-[368px] h-[784px] bg-[#000F10] rounded-[28px] " :  "relative w-[368px] h-[784px] bg-[#050023] rounded-[28px] "}`}>
         <Link href="/">
           <Button
             variant="default"
@@ -91,7 +83,7 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
                 key={item.label}
                 className={`px-8 py-3 text-[26px] font-semibold 
               ${Number(item.number) === activePage
-                    ? "bg-[#130049] text-white"
+                    ? `${colorBlindMode ? "bg-[#fff] text-black" : "bg-[#14004a] text-white"}`
                     : "text-[#ffffff80]"
                   } ${Number(item.number) === activePage ? "rounded-[18px] mx-3.5" : ""}`}
               >
@@ -104,33 +96,7 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
 
         <div className="absolute bottom-8 left-8 w-[300px] flex justify-between items-center">
 
-          <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-            <DialogTrigger asChild>
-
-              <Button className="w-[130px] h-[55px] flex justify-between items-center text-[26px] font-light text-[#ffffff80] bg-gray-800 text-white px-4 py-2 rounded-md border border-gray-800" variant="outline">Settings</Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] pointer-events-auto">
-              <DialogHeader>
-                <DialogTitle className="text-[26px]">Settings</DialogTitle>
-              </DialogHeader>
-              <div className="grid gap-2 py-4">
-                <div className="flex row items-center gap-4">
-                  <Switch checked={colorBlindMode}
-                    id="colo  rblind-mode"
-                    onCheckedChange={() => setColorBlindMode(!colorBlindMode)}
-                  />
-                  <Label htmlFor="colorblind-mode" className="text-lg text-right">
-                    Turn on colourblind mode
-                  </Label>
-                </div>
-
-              </div>
-              <DialogFooter>
-              <Button onClick={() => { setIsModalOpen(false); handleSave(); }} type="submit">
-              Save changes</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+          <SettingsModal/>
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>

@@ -8,6 +8,8 @@ import RoomMap from "./devicemarkers";
 import Header from "@/components/header";
 
 import { useActiveEnvironment } from "@/hooks/interface";
+
+import { useColorBlindMode } from "../../ColorBlindModeContext";
 //import { Environment } from "../types/environment"; // Import the Environment type
 
 interface User {
@@ -29,6 +31,7 @@ export default function MapPage() {
 
   
   const { environment, loading, error } = useActiveEnvironment();
+  const { colorBlindMode } = useColorBlindMode();
   const zones = environment?.zone_names || [];
   
   const handleAddPersonClick = () => {
@@ -93,7 +96,7 @@ export default function MapPage() {
           {!showInput ? (
             <Button
               variant="default"
-              className="w-[248px] h-[75px] bg-[#14004a] rounded-[28px] text-white text-[26px] font-semibold"
+              className={`${colorBlindMode ? "w-[248px] h-[75px] bg-[#031618]  rounded-[28px] text-[26px] font-semibold text-white" : "w-[248px] h-[75px] bg-[#14004a] rounded-[28px] text-white text-[26px] font-semibold" }`}
               onClick={handleAddPersonClick}
             >
               Add person
@@ -109,7 +112,7 @@ export default function MapPage() {
               />
               <Button
                 variant="default"
-                className="w-24 h-[60px] bg-[#14004a]  rounded-r-[14px] text-white"
+                className={`${colorBlindMode ? "w-24 h-[60px] bg-[#031618]  rounded-r-[14px] text-white" : "w-24 h-[60px] bg-[#14004a]  rounded-r-[14px] text-white" }`}
                 onClick={handleTrackPerson}
               >
                 Connect

@@ -4,6 +4,7 @@ import React from "react";
 import { useEffect, useState } from "react";
 import { useActiveEnvironment } from "@/hooks/interface";
 import { Environment } from "../types/environment"; // Import the Environment type
+import { useColorBlindMode } from "../ColorBlindModeContext";
 
 
 interface User {
@@ -19,6 +20,7 @@ interface User {
 const Header = () => {
   const [user, setUser] = useState<User | null>(null);
   const { environment, loading, error } = useActiveEnvironment();
+  const { colorBlindMode } = useColorBlindMode();
 
 
 
@@ -33,8 +35,7 @@ const Header = () => {
   return (
     <header className="absolute w-[996px] h-[68px] top-[25px] left-[432px] flex justify-between items-center">
       <h1 className="text-[38px]">
-        <span className="text-[#fdbb30] font-bold">{environment?.name} </span>
-        <span className="text-[#fdbb30] font-medium">Airport</span>
+        <span className={`${colorBlindMode ? "text-[#002BFF] font-bold": " text-[#fdbb30] font-bold"}`}>{environment?.name} </span>
       </h1>
 
       <div className="flex items-center gap-4">

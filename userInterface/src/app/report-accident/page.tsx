@@ -14,6 +14,7 @@ import SideBar from "@/components/sideBar";
 import Header from "@/components/header";
 import { useEffect, useState } from "react";
 import  UploadCSV from "../../components/UploadCSV";
+import { useColorBlindMode } from "../../ColorBlindModeContext";
 
 const activePage = 4;
 
@@ -22,6 +23,8 @@ export default function MapPage() {
     const [issueDate, setIncidentDate] = useState("");
     const [issueType, setIssueType] = useState("");
     const [issueDesc, setIssueDesc] = useState("");
+    const { colorBlindMode } = useColorBlindMode();
+    
 
     const handleSetCurrentDate = () => {
         const now = new Date();
@@ -110,7 +113,7 @@ export default function MapPage() {
                                 />
 
                                 <button
-                                    className="w-24 h-[60px] bg-[#14004a] mr-[-50px] rounded-r-[14px] text-white"
+                                    className={`${colorBlindMode ? "w-24 h-[60px] bg-[#031618] mr-[-50px] rounded-r-[14px] text-white" : "w-24 h-[60px] bg-[#14004a] mr-[-50px] rounded-r-[14px] text-white"}`}
                                     onClick={handleSetCurrentDate}
                                     type="button"
                                 >
@@ -144,7 +147,7 @@ export default function MapPage() {
                             />
                             <Button
                                 type="submit"
-                                className="w-[260px] h-[60px] bg-[#14004a] rounded-[14px] "
+                                className={`${colorBlindMode ? "w-[260px] h-[60px] bg-[#031618] rounded-[14px] " : "w-[260px] h-[60px] bg-[#14004a] rounded-[14px] " }`}
                             >
                                 Submit
                             </Button>

@@ -9,6 +9,9 @@ import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { useFlightInfo } from "@/hooks/useFlightInfo";
 
+import { useColorBlindMode } from "../ColorBlindModeContext";
+
+
 const activePage = 1;
 
 interface User {
@@ -32,11 +35,14 @@ export default function MenuHome() {
 
   const [user, setUser] = useState<User | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
+  const { colorBlindMode } = useColorBlindMode();
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user") || "null");
     setUser(storedUser);
   }, []);
+
+  
 
   const passportNumber = user?.passport || null;
   const { flight } = useFlightInfo(passportNumber);
