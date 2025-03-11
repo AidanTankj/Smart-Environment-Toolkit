@@ -64,10 +64,11 @@ const formSchema = z.object({
 
   alertsData: z.array(z.object({
     id: z.number(),
-    alert: z.string().optional(),
-    pico: z.string().optional(),
-    light: z.string().optional(),
+    alertName: z.string().optional(),
+    message: z.string().optional(),
+    colorWheel: z.string().optional(),
     sound: z.boolean().optional(),
+    receiver: z.string().optional(),
     // Add other alert properties as needed
   })).refine((data) => {
     if (!data || data.length === 0) {
@@ -93,10 +94,11 @@ interface MapTableRowData {
 
 interface TableRowData  {
   id: number;
-  alert: string;
-  pico: string;
-  light: string;
+  alertName: string;
+  message: string;
+  colorWheel: string;
   sound: boolean;
+  receiver: string;
 }
 
 interface EntitiesTableRowData  {

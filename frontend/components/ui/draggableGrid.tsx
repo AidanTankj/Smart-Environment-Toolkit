@@ -1,6 +1,6 @@
 "use client";
 
-import RoomMap from "@/app/map/devicemarkers";
+import RoomMap from "@/app/airport/map/devicemarkers";
 import { DndContext, useDraggable, DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";

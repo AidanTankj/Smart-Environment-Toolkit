@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 
 export default function RootLayout({ children }: { children: React.ReactNode;}) {
   const pathname = usePathname(); // Get the current route
-  const isRootPage = pathname === "/"; // Check if it's the root page
+  const isRootPage = pathname === "/airport"; // Check if it's the root page
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [selectedSection, setSelectedSection] = useState("home");
 

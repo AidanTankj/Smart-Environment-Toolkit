@@ -10,7 +10,7 @@ import { Input } from "./input";
 import { Button } from "./button";
 import { useState } from "react";
 import { AddStaffForm, AddIssueForm } from "./form";
-import { uploadFile } from "@/app/dashboard/settings/fileupload";
+import { uploadFile } from "@/app/airport/dashboard/settings/fileupload";
 
 const Dialog = DialogPrimitive.Root;
 
