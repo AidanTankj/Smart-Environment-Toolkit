@@ -17,6 +17,8 @@ import {
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import Create from './create';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 
 interface EnvironmentOption {
   id: number;
@@ -29,6 +31,10 @@ const EnvironmentsPage: React.FC = () => {
   const [deleteEnvId, setDeleteEnvId] = useState<number | null>(null);
   const [popoverStates, setPopoverStates] = useState<boolean[]>([]);
   const [open, setOpen] = useState(false);
+  const [renameEnvId, setRenameEnvId] = useState<number | null>(null);
+  const [renameEnvName, setRenameEnvName] = useState<string>("");
+  const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
+
 
   const handleOpen = () => {
     setOpen(true);
@@ -59,7 +65,7 @@ const EnvironmentsPage: React.FC = () => {
     }
 
     try {
-      const response = await fetch(`/api/environments/${id}`, {
+      const response = await fetch(``, {
         method: 'DELETE',
       });
 
@@ -75,6 +81,20 @@ const EnvironmentsPage: React.FC = () => {
     }
     setDeleteEnvId(null);
   };
+
+  const handleRenameName = (
+    id: number,
+    field: keyof EnvironmentOption,
+    newName: string | boolean
+  ) => {
+    setEnvironments((prevData) =>
+      prevData.map((env) =>
+        env.id === id ? { ...env, [field]: newName } : env
+      )
+    );
+  };
+
+
 
   const togglePopover = (index: number) => {
     setPopoverStates((prevStates) => {
@@ -136,9 +156,30 @@ const EnvironmentsPage: React.FC = () => {
                         e.stopPropagation(); // Stop propagation here
                       }}
                     >
-                      <Button variant="ghost" className="w-full justify-start">
-                        Rename
-                      </Button>
+                      
+                    <Dialog>
+                        <DialogTrigger asChild>
+                          <Button className="bg-white w-full justify-start text-red-500">
+                            Rename
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="">
+                          <DialogHeader>
+                            <DialogTitle>Rename environment</DialogTitle>
+                            <DialogDescription>
+                              Please enter the new environment name.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <Input
+                            type="text"
+                            value={env.name}
+                            onChange={(e) => handleRenameName(env.id, 'name', e.target.value)}
+                          />
+                        
+                        </DialogContent>
+                      </Dialog>
+
+
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button className="bg-white w-full justify-start text-red-500">
