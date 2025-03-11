@@ -10,6 +10,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
+import ColorPicker from '@/components/ui/color-picker';
 
 
 interface TableRowData  {
@@ -100,11 +101,7 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
                 />
                 </TableCell>
                 <TableCell>
-                <Input
-                    type="text"
-                    value={row.colorWheel}
-                    onChange={(e) => handleInputChange(row.id, 'colorWheel', e.target.value)}
-                />
+                <ColorPicker />
 
                 </TableCell>
                 <TableCell>
