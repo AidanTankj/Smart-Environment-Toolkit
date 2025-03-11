@@ -158,7 +158,7 @@ model EmergencySettings {
   id       Int     @id @default(autoincrement())
   label    String
   message  String
-  color    String  @default("255 0 0")
+  colour    String  @default("255 0 0")
   lightOn  Boolean @default(false)
   soundOn  Boolean @default(false)
   receiver String
