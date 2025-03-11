@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HeaderFadeDashboard } from "@/components/ui/header-fade";
 import { CustomAlertDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import Home from "./home/home";
+import Home from "./home/home2";
 import Maps from "./maps/maps";
 import Staff from "./staff/staff";
 import Checkin from "./checkin/checkin";
