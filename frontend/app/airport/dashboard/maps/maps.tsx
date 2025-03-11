@@ -1,8 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
-import RoomMap from "@/app/map/devicemarkers";
+import RoomMap from "@/app/airport/map/devicemarkers";
 import Image from "next/image";
-import ZoneStatistics from "@/app/dashboard/maps/mapData";
+import ZoneStatistics from "@/app/airport/dashboard/maps/mapData";
 
 import {
   Chart as ChartJS,

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import RoomMap from "@/app/map/deviceMarkerPerHour";
+import RoomMap from "@/app/airport/map/deviceMarkerPerHour";
 import Image from "next/image";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 

@@ -12,7 +12,7 @@ import Graphs from "./graphs/graphs";
 import Security from "./security/security"
 import Sidebar from "@/components/ui/sidebar1";
 import React from "react";
-import DashboardClient from "@/app/components/dashboardClient";
+import DashboardClient from "@/app/airport/components/dashboardClient";
 
 export default function Page() {
   return (

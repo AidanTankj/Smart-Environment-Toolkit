@@ -10,8 +10,8 @@ const Staff = dynamic(() => import("@/app/dashboard/staff"), { ssr: false });
 /* import Home from "@/app/dashboard/home/home";
 import Maps from "@/app/dashboard/maps";
 import Staff from "@/app/dashboard/staff"; */
-import { StaffData, columns } from "@/app/dashboard/staff/columns";
-import { DataTable } from "@/app/dashboard/staff/data-table";
+import { StaffData, columns } from "@/app/airport/dashboard/staff/columns";
+import { DataTable } from "@/app/airport/dashboard/staff/data-table";
 import Sidebar from "@/components/ui/sidebar1";
 import React from "react";
 import dynamic from "next/dynamic";

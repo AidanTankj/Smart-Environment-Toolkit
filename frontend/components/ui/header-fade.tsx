@@ -20,7 +20,7 @@ import { useClickAway } from "react-use";
 import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Squash as Hamburger } from "hamburger-react";
-import { routes } from "@/app/hamburgerMenu/routes";  
+import { routes } from "@/app/airport/components/routes";  
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 
