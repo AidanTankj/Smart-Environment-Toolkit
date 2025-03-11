@@ -112,13 +112,13 @@ const EnvironmentsPage: React.FC = () => {
             Your Environments
           </h1>
         </div>
-        <div className="flex-grow bg-black p-24">
+        <div className="flex-grow bg-white p-24">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-y-14 gap-20">
             {environments.map((env, index) => (
               <Link href={`${env.directory}`} key={env.id}>
                 <div
                   key={env.id}
-                  className="group relative p-20 max-h-10 bg-black border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-5px]" // Added hover effect
+                  className="group relative p-20 max-h-10 bg-black border border-gray-800 rounded hover:bg-opacity-50 cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-5px]" // Added hover effect
                 >
                   <span
                     className="text-2xl font-medium text-gray-300 transition-colors duration-200 group-hover:text-gray-100"
@@ -214,7 +214,7 @@ const EnvironmentsPage: React.FC = () => {
 
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger>
-                <div onClick={handleOpen} className="group p-20 max-h-10 border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center">
+                <div onClick={handleOpen} className="group relative p-20 max-h-10 bg-black border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center hover:bg-opacity-50 overflow-hidden hover:translate-y-[-5px]">
                   <Button
                     className="group-hover:text-gray-100 p-4 text-2xl text-gray-300 bg-black transition-colors duration-200"
                     style={{ userSelect: 'none' }}
