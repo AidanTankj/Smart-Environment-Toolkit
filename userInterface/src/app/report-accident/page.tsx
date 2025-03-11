@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import SideBar from "@/components/sideBar";
 import Header from "@/components/header";
 import { useEffect, useState } from "react";
+import  UploadCSV from "../../components/UploadCSV";
 
 const activePage = 4;
 
@@ -83,6 +84,7 @@ export default function MapPage() {
                 <Header />
 
                 <div className="mt-20 absolute w-[1020px] h-[515px] top-[60px] left-[432px]">
+
                     <h2 className="text-[32px] font-semibold text-[#050024]">
                         Report an Issue Anonymously & Securely
                     </h2>

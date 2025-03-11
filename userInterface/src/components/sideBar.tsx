@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+
+import SettingsModal from "./SettingsModal";
 
 const menuItems = [
   { label: "Home", number: 1, href: "/" },
@@ -13,6 +15,10 @@ const menuItems = [
   { label: "Map", number: 3, href: "./map" },
   { label: "Report accident", number: 4, href: "./report-accident" },
 ];
+
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 
 interface SidebarProps {
   activePage: number;
@@ -32,14 +38,37 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+  const [colorBlindMode, setColorBlindMode] = useState(false);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user") || "null");
     setUser(storedUser);
+    const savedSetting = localStorage.getItem("colorBlindMode");
+    if (savedSetting !== null) {
+      setColorBlindMode(JSON.parse(savedSetting));
+    }
   }, []);
+
+  useEffect(() => {
+    if (colorBlindMode) {
+      document.body.classList.add("color-blind-mode");
+    } else {
+      document.body.classList.remove("color-blind-mode");
+    }
+  }, [colorBlindMode]);
+  
+
+  // Handle saving the setting when "Save" is clicked
+  const handleSave = () => {
+    console.log("handleSave() called! Current state:", colorBlindMode);
+    localStorage.setItem("colorBlindMode", JSON.stringify(colorBlindMode));
+};  
 
   return (
     <div className="sticky w-[382px] h-[784px] top-4 left-4">
-      <div className="relative w-[368px] h-[784px] bg-[#050023] rounded-[28px]">
+      <div className="relative w-[368px] h-[784px] bg-[#050023] rounded-[28px] ">
         <Link href="/">
           <Button
             variant="default"
@@ -74,12 +103,38 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
 
 
         <div className="absolute bottom-8 left-8 w-[300px] flex justify-between items-center">
-          <span className="text-[26px] font-light text-[#ffffff80]">
-            Settings
-          </span>
+
+          <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+            <DialogTrigger asChild>
+
+              <Button className="w-[130px] h-[55px] flex justify-between items-center text-[26px] font-light text-[#ffffff80] bg-gray-800 text-white px-4 py-2 rounded-md border border-gray-800" variant="outline">Settings</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px] pointer-events-auto">
+              <DialogHeader>
+                <DialogTitle className="text-[26px]">Settings</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-2 py-4">
+                <div className="flex row items-center gap-4">
+                  <Switch checked={colorBlindMode}
+                    id="colo  rblind-mode"
+                    onCheckedChange={() => setColorBlindMode(!colorBlindMode)}
+                  />
+                  <Label htmlFor="colorblind-mode" className="text-lg text-right">
+                    Turn on colourblind mode
+                  </Label>
+                </div>
+
+              </div>
+              <DialogFooter>
+              <Button onClick={() => { setIsModalOpen(false); handleSave(); }} type="submit">
+              Save changes</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-            <button
+              <button
                 className="text-lg font-light text-[#ffffff80] cursor-pointer"
               >
                 Privacy Policy
