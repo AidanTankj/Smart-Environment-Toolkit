@@ -10,6 +10,7 @@ interface EnvironmentConfig {
   zoneNames: string[]; 
   deviceMarkers: string[];
   emergencies: string[];
+  checkinTabs: { value: string; label: string; content: string }[];
 
 }
 
@@ -40,6 +41,11 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
           zoneNames: [],
           deviceMarkers: [],
           emergencies: [],
+          checkinTabs: [
+            { value: "pototo", label: "pototo", content: "Pico registration for passengers." },
+            { value: "tomata", label: "tomata", content: "Pico registration for staff members." },
+            { value: "kumber", label: "Lugkumbergage", content: "Pico registration for luggage." },
+          ],
         }
 
         setConfig(defaultData);
