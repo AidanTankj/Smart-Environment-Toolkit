@@ -44,13 +44,32 @@ const EnvironmentsPage: React.FC = () => {
     setOpen(false);
   };
 
+  const fetchEnvironments = async () => {
+    try {
+      const response = await fetch(`api/environment/get-all`, {
+        method: 'GET',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("all envss", data);
+        setEnvironments(data);
+      } else {
+        console.error('Failed to fetch environments');
+      }
+    } catch (error) {
+      console.error('Error fetching environments:', error);
+    }
+  }
+
   useEffect(() => {
     const sampleData: EnvironmentOption[] = [
       { id: 1, name: 'Airport', directory: './airport'},
       { id: 2, name: 'Supermarket', directory: '#' },
       { id: 3, name: 'School', directory: '#' },
     ];
-    setEnvironments(sampleData);
+    //setEnvironments(sampleData);
+    fetchEnvironments();
     setPopoverStates(sampleData.map(() => false));
   }, []);
 
@@ -65,7 +84,7 @@ const EnvironmentsPage: React.FC = () => {
     }
 
     try {
-      const response = await fetch(``, {
+      const response = await fetch(`api/environment/delete?id=${id}`, {
         method: 'DELETE',
       });
 

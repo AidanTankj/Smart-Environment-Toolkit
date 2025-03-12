@@ -1,14 +1,15 @@
 "use client";
-import React, { useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useRef } from "react";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { UploadFile } from '@/components/ui/dialog';
-import { EntitiesTable, MapTable } from './settingstables';
-import AlertsTable from './settingstables';
-import { Switch } from '@/components/ui/switch';
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { UploadFile } from "@/components/ui/dialog";
+import { EntitiesTable, MapTable } from "./settingstables";
+import AlertsTable from "./settingstables";
+import { Switch } from "@/components/ui/switch";
+import UploadCSV from "./UploadCSV";
 import {
   Form,
   FormControl,
@@ -18,7 +19,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
-
 
 const formSchema = z.object({
   name: z
@@ -32,52 +32,79 @@ const formSchema = z.object({
   picoLinked: z.boolean().default(false),
   securityEnabled: z.boolean().default(false),
   qrUrl: z.string().url({ message: "Invalid URL format" }).optional(),
-  mapData: z.array(z.object({
-    id: z.number(),
-    zone1: z.string().optional(),
-    zone2: z.string().optional(),
-    zone3: z.string().optional(),
-    zone4: z.string().optional(),
-    zone5: z.string().optional(),
-    zone6: z.string().optional(),
-  })).refine((data) => {
-    if (!data || data.length === 0) {
-      return false;
-    }
-    return data.every(row => {
-      return Object.values(row).every(value => value !== undefined && value !== null && value !== '');
-    });
-  }, { message: "All map data rows must be filled." }),
-  entitiesData: z.array(z.object({
-    id: z.number(),
-    types: z.string().optional(),
-    permission: z.number().optional(),
-    // Add other entity properties as needed
-  })).refine((data) => {
-    if (!data || data.length === 0) {
-      return false;
-    }
-    return data.every(row => {
-      return Object.values(row).every(value => value !== undefined && value !== null && value !== '');
-    });
-  }, { message: "All entities data rows must be filled." }),
+  mapData: z
+    .array(
+      z.object({
+        id: z.number(),
+        zone1: z.string().optional(),
+        zone2: z.string().optional(),
+        zone3: z.string().optional(),
+        zone4: z.string().optional(),
+        zone5: z.string().optional(),
+        zone6: z.string().optional(),
+      }),
+    )
+    .refine(
+      (data) => {
+        if (!data || data.length === 0) {
+          return false;
+        }
+        return data.every((row) => {
+          return Object.values(row).every(
+            (value) => value !== undefined && value !== null && value !== "",
+          );
+        });
+      },
+      { message: "All map data rows must be filled." },
+    ),
+  entitiesData: z
+    .array(
+      z.object({
+        id: z.number(),
+        types: z.string().optional(),
+        permission: z.number().optional(),
+        // Add other entity properties as needed
+      }),
+    )
+    .refine(
+      (data) => {
+        if (!data || data.length === 0) {
+          return false;
+        }
+        return data.every((row) => {
+          return Object.values(row).every(
+            (value) => value !== undefined && value !== null && value !== "",
+          );
+        });
+      },
+      { message: "All entities data rows must be filled." },
+    ),
 
-  alertsData: z.array(z.object({
-    id: z.number(),
-    alertName: z.string().optional(),
-    message: z.string().optional(),
-    colorWheel: z.string().optional(),
-    sound: z.boolean().optional(),
-    receiver: z.string().optional(),
-    // Add other alert properties as needed
-  })).refine((data) => {
-    if (!data || data.length === 0) {
-      return false;
-    }
-    return data.every(row => {
-      return Object.values(row).every(value => value !== undefined && value !== null && value !== '');
-    });
-  }, { message: "All alerts data rows must be filled." }),
+  alertsData: z
+    .array(
+      z.object({
+        id: z.number(),
+        alertName: z.string().optional(),
+        message: z.string().optional(),
+        colorWheel: z.string().optional(),
+        sound: z.boolean().optional(),
+        receiver: z.string().optional(),
+        // Add other alert properties as needed
+      }),
+    )
+    .refine(
+      (data) => {
+        if (!data || data.length === 0) {
+          return false;
+        }
+        return data.every((row) => {
+          return Object.values(row).every(
+            (value) => value !== undefined && value !== null && value !== "",
+          );
+        });
+      },
+      { message: "All alerts data rows must be filled." },
+    ),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -92,7 +119,7 @@ interface MapTableRowData {
   zone6: string;
 }
 
-interface TableRowData  {
+interface TableRowData {
   id: number;
   alertName: string;
   message: string;
@@ -101,12 +128,11 @@ interface TableRowData  {
   receiver: string;
 }
 
-interface EntitiesTableRowData  {
+interface EntitiesTableRowData {
   id: number;
   types: string;
   permission: number;
 }
-
 
 interface CreateProps {
   closeDialog: () => void;
@@ -128,7 +154,6 @@ export default function Create({ closeDialog }: CreateProps) {
 
   const submitButtonRef = useRef<HTMLButtonElement>(null);
 
-
   const handleButtonClick = async () => {
     await form.trigger(); // Manually trigger validation
 
@@ -140,85 +165,61 @@ export default function Create({ closeDialog }: CreateProps) {
     } else {
       // If no errors, proceed with onSubmit or any other logic
       form.handleSubmit(async (data: FormValues) => {
-        onSubmit(data)
+        onSubmit(data);
       })(); // Manually call onSubmit with current values
     }
   };
 
   const onSubmit = async (data: FormValues) => {
     try {
-      const response = await fetch('', {
-        method: 'POST',
+      const response = await fetch("api/environment/new", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          name: data.name,
+          zoneNames: data.mapData.map((row) => Object.values(row).join(",")),
+          mapImageUrl: "https://example.com/map.jpg",
+          labelPico: data.picoLinked,
+          entityTypes: data.entitiesData.map((row) =>
+            Object.values(row).join(","),
+          ),
+          emergencyTypes: data.alertsData.map((row) => ({
+            label: row.alertName,
+            message: row.message,
+            colour: row.colorWheel || "255 0 0",
+            lightOn: row.sound ?? false,
+            soundOn: row.sound ?? false,
+            receiver: row.receiver,
+          })),
+          qrCodeUrl: data.qrUrl,
+          isVoiceRecognitionActive: data.securityEnabled,
+          isActive: true,
+        }),
       });
-      console.log(data)
+      console.log(data);
 
       if (response.ok) {
-        console.log('Environment created successfully');
-
-        const duplicationResponse = await fetch('../api/environmentcreation', {
-          method: 'POST',
-          headers: {
-              'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-              sourceFolder: '/app/template', // Replace with your source folder
-              destinationFolder: `/app/${data.name}`, // Replace with your destination folder
-          }),
-        });
-
-
-        if (duplicationResponse.ok) {
-          console.log('Folder duplicated successfully');
-          closeDialog();
-
-          toast("Environment successfully created.", {
-            description: `Enter your new environment from the menu.`,
-          });
-
-        } else {
-
-          const errorData = await duplicationResponse.json();
-
-          if (duplicationResponse.status === 400) {
-              form.setError("name", {
-                  type: "manual",
-                  message: errorData.error,
-              });
-              console.log("Duplicate file")
-              toast("Please enter a different environment name", {
-                description: `An environment with that name already exists.`,
-              });
-
-          } else {
-              console.error('Folder duplication failed');
-          }
-        }
-
-
+        console.log("Environment created successfully");
       } else {
-        console.error('Failed to create environment');
+        console.error("Failed to create environment");
       }
     } catch (error) {
-      console.error('Error creating environment:', error);
+      console.error("Error creating environment:", error);
     }
   };
 
-
-
   const handleMapDataChange = (data: MapTableRowData[]) => {
-    form.setValue('mapData', data);
+    form.setValue("mapData", data);
   };
 
   const handleEntitiesDataChange = (data: EntitiesTableRowData[]) => {
-    form.setValue('entitiesData', data);
+    form.setValue("entitiesData", data);
   };
 
   const handleAlertsDataChange = (data: TableRowData[]) => {
-    form.setValue('alertsData', data);
+    form.setValue("alertsData", data);
   };
 
   return (
@@ -253,6 +254,11 @@ export default function Create({ closeDialog }: CreateProps) {
 
         <div className="mb-8">
           <h2 className="mb-3 underline">Map</h2>
+          <UploadCSV/>
+        </div>
+
+        <div className="mb-8">
+          <h2 className="mb-3 underline">Upload your database</h2>
           <UploadFile />
           <FormField
             control={form.control}
@@ -282,7 +288,6 @@ export default function Create({ closeDialog }: CreateProps) {
               </FormItem>
             )}
           />
-          
         </div>
 
         <div className="mb-8">
@@ -369,7 +374,6 @@ export default function Create({ closeDialog }: CreateProps) {
             onClick={handleButtonClick}
             className="flex px-7 ml-auto rounded border-white-600 cursor-pointer transition-all border duration-300 hover:border-gray-700 hover:shadow-md border-2 p-2"
           >
-
             <span>Create Environment</span>
           </button>
         </div>
