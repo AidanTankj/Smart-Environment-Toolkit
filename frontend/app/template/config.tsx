@@ -1,13 +1,17 @@
-// ConfigContext.tsx
 "use client";
 import React, { createContext, useState, useEffect, useContext } from 'react';
 
 interface EnvironmentConfig {
   backgroundImage: string;
   logo: string;
-  backgroundColor: string;
-  textColor: string;
+  title: string;
+  highlightColor: string;
+  zoneNames: string[]; 
+  deviceMarkers: string[];
+  emergencies: string[];
+
 }
+
 
 
 interface ConfigContextType {
@@ -25,13 +29,16 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Sample data for the default configuration
+        // Sample configuration
         const defaultData = {
-          backgroundImage: "/images/default-bg.jpg",
+          backgroundImage: "/airport-map.png",
           logo: "/logos/default-logo.png",
-          backgroundColor: "#FA3BB5",
-          textColor: "#333",
-        };
+          title: "",
+          highlightColor: "" ,
+          zoneNames: [],
+          deviceMarkers: [],
+          emergencies: [],
+        }
 
         setConfig(defaultData);
       } catch (error) {
@@ -40,7 +47,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
       }
     };
     fetchData();
-  }, []); // Remove selectedConfig dependency
+  }, []); 
 
   const value: ConfigContextType = {
     config,
