@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 
 const menuItems = [
   { label: "Home", number: 1, href: "/" },
-  { label: "Dashboard", number: 2, href: "./flight-info" },
+  { label: "Dashboard", number: 2, href: "./dashboard" },
   { label: "Map", number: 3, href: "./map" },
   { label: "Report accident", number: 4, href: "./report-accident" },
 ];
@@ -115,7 +115,7 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
               </DialogHeader>
               <div className="mt-8 [font-family: 'Gilroy-Regular', Helvetica] text-[#050024] text-[21px] space-y-4">
                 <p>
-                  We may collect information about you in a variety of ways. <br />
+                  We may collect information about you in a variety of ways . <br />
                   The information we may collect on the Site includes:
                 </p>
                 {/* Privacy policy content */}
