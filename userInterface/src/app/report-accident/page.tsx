@@ -22,12 +22,19 @@ const activePage = 4;
 export default function MapPage() {
 
     const [issueDate, setIncidentDate] = useState("");
-    const [issueType, setIssueType] = useState("");
+    const [issueType, setIssueType] = useState<number | null>(null);
     const [issueDesc, setIssueDesc] = useState("");
-    const [emergencyTypes, setEmergencyTypes] = useState([]);
+
+    interface EmergencyType {
+            id: number;
+            label: string;
+        }
+    const [emergencyTypes, setEmergencyTypes] = useState<EmergencyType[]>([]);
+
     const { colorBlindMode } = useColorBlindMode();
 
-
+    
+    
     const handleSetCurrentDate = () => {
         const now = new Date();
         const formattedDate = now.toLocaleString("en-GB", {
@@ -62,10 +69,12 @@ export default function MapPage() {
                 },
                 body: JSON.stringify({
                     issueDate: formattedDate,
-                    issueType,
+                    issueType:  Number(issueType), // ✅ No more type error
                     issueDesc,
                     zoneN: 1,
                 }),
+                
+                
             });
 
             const data = await response.json();
@@ -86,8 +95,8 @@ export default function MapPage() {
             try {
                 const response = await fetch("/api/emergency-types");
                 if (!response.ok) throw new Error("Failed to fetch emergency types");
-
-                const data = await response.json();
+        
+                const data: EmergencyType[] = await response.json(); // ✅ Explicitly define type
                 console.log("Fetched emergency types:", data); // ✅ Debugging log
                 setEmergencyTypes(data);
             } catch (err) {
@@ -143,14 +152,15 @@ export default function MapPage() {
                         </div>
                         <div className="mt-1">
                             <label className="text-lg text-[#050024]">Type of accident</label>
-                            <Select onValueChange={(value) => setIssueType(value)}>
+                            <Select onValueChange={(value) => setIssueType(parseInt(value, 10))}>  
+
                                 <SelectTrigger className="w-72 h-[60px] bg-[#f3f3f3] rounded-[14px]">
                                     <SelectValue placeholder="choose from drop list" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {emergencyTypes.map(({ id, label }) => (
-                                        <SelectItem key={id} value={label}>
-                                            {label}
+                                        <SelectItem key={id} value={id.toString()}> 
+                                        {label}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
