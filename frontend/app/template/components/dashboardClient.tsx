@@ -1,20 +1,10 @@
-"use client"; // This makes it a Client Component
+"use client";
 
 import { useState } from "react";
-import {HeaderFadeDashboard} from "@/components/ui/header-fade";
-/* const Home = dynamic(() => import("@/app/dashboard/home/home"), { ssr: false });
-const Maps = dynamic(() => import("@/app/dashboard/maps"), { ssr: false });
-const Staff = dynamic(() => import("@/app/dashboard/staff"), { ssr: false }); 
-
- */
-/* import Home from "@/app/dashboard/home/home";
-import Maps from "@/app/dashboard/maps";
-import Staff from "@/app/dashboard/staff"; */
-import { StaffData, columns } from "@/app/airport/dashboard/staff/columns";
-import { DataTable } from "@/app/airport/dashboard/staff/data-table";
+import {HeaderFadeDashboard} from "@/components/ui/adaptiveElements/header-fade";
 import Sidebar from "@/components/ui/sidebar1";
 import React from "react";
-import dynamic from "next/dynamic";
+import { useConfig } from "../config";
 
 interface DashboardClientProps {
   pages: { [key: string]: React.ReactNode };
@@ -23,9 +13,19 @@ interface DashboardClientProps {
 export default function DashboardClient({ pages }: DashboardClientProps) {
   const [selectedSection, setSelectedSection] = useState("home");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { config} = useConfig();
+
+  if (!config) {
+      return <div>Loading config...</div>;
+    }
+
 
   return (
-    <div className="flex min-h-screen bg-cover bg-no-repeat w-full bg-[url('/bg2.jpg')] bg-[size:35%]">
+    <div className="flex min-h-screen bg-cover bg-no-repeat w-full bg-[size:35%]"
+      style={{
+        backgroundImage: `url(${config.backgroundImage})`,
+    }}
+    >
       {/* Sidebar */}
       <Sidebar
         selectedSection={selectedSection}
