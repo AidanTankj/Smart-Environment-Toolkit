@@ -595,7 +595,7 @@ export function ProfileForm4() {
   function onSubmit(values: z.infer<typeof formSchema4>) {
     //Submit button function
 
-    router.push("/dashboard");
+    router.push("/environments");
   }
 
   return (
