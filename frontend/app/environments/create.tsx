@@ -86,7 +86,7 @@ const formSchema = z.object({
         id: z.number(),
         alertName: z.string().optional(),
         message: z.string().optional(),
-        colorWheel: z.string().optional(),
+        ledColor: z.string().optional(),
         sound: z.boolean().optional(),
         receiver: z.string().optional(),
         // Add other alert properties as needed
@@ -123,7 +123,7 @@ interface TableRowData {
   id: number;
   alertName: string;
   message: string;
-  colorWheel: string;
+  ledColor: string;
   sound: boolean;
   receiver: string;
 }
@@ -188,7 +188,7 @@ export default function Create({ closeDialog }: CreateProps) {
           emergencyTypes: data.alertsData.map((row) => ({
             label: row.alertName,
             message: row.message,
-            colour: row.colorWheel || "255 0 0",
+            colour: row.ledColor || "255 0 0",
             lightOn: row.sound ?? false,
             soundOn: row.sound ?? false,
             receiver: row.receiver,
