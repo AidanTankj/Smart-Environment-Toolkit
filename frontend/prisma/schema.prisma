@@ -127,6 +127,9 @@ model envSettings {
   labelPico                Boolean             @default(false)
   qrCodeUrl                String              @default("http://localhost:3000")
   emergencySettings        EmergencySettings[]
+
+  //  Relations
+  EnvData EnvData[]
 }
 
 model EmergencySettings {
@@ -149,6 +152,19 @@ model announcements {
   id      Int      @id(map: "announcement_pkey") @default(autoincrement())
   title   String?
   content String?
+}
+
+model EnvData {
+  id       Int     @id @default(autoincrement())
+  envId    Int     // Environment ID
+  name     String
+  surname  String
+  role     Role
+  picoId   Int?    @unique
+  zoneN    String  @default("1")
+
+  //  Relations
+  envSettings envSettings @relation(fields: [envId], references: [id])
 }
 
 enum Role {
