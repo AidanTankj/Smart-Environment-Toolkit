@@ -7,7 +7,7 @@ interface EnvironmentConfig {
   sidebarLogo: string;
   title: string;
   highlightColor: string;
-  zoneNames: string[]; 
+  zoneLabels: { [key: string]: string };
   deviceMarkers: string[];
   emergencies: string[];
   checkinTabs: { value: string; label: string; content: string }[];
@@ -38,7 +38,14 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
           sidebarLogo: "/globe.svg",
           title: "",
           highlightColor: "#AA00F2" ,
-          zoneNames: [],
+          zoneLabels: {
+            "1": "Checkmate",
+            "2": "Security man",
+            "3": "Gate 69",
+            "4": "Waiting Area",
+            "5": "Pleasure zone",
+            "6": "Gate 4(2)0",
+          },
           deviceMarkers: [],
           emergencies: [],
           checkinTabs: [
