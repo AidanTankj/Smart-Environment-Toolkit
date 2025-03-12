@@ -152,16 +152,28 @@ model envSettings {
   updatedAt DateTime? @default(now()) @updatedAt
 
   emergencySettings EmergencySettings[]
+  announcements     announcements[]
 }
 
 model EmergencySettings {
   id       Int     @id @default(autoincrement())
   label    String
   message  String
+  colour    String  @default("255 0 0")
   lightOn  Boolean @default(false)
   soundOn  Boolean @default(false)
   receiver String
 
   envSettingsId Int? // This is the foreign key
   envSettings   envSettings? @relation(fields: [envSettingsId], references: [id], onDelete: Cascade)
+}
+
+model announcements {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @default(now())
+  title     String
+  content   String
+    // Environament id as foreign key
+  envId Int? // This is the foreign key
+  envSettings   envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 }
