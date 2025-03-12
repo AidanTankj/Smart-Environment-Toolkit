@@ -118,12 +118,16 @@ model FlightInfo {
 
 model Issues {
   issueId   Int      @id @default(autoincrement())
-  issueType String
+  // Connect issuetype to emergencysettings id
+  issueType Int // References EmergencySettings id
   issueDesc String
   zoneN     String   @default("1")
   alert     Boolean  @default(false)
   issueDate DateTime @default(now())
   createdAt DateTime @default(now())
+
+  // Relation to EmergencySettings
+  emergencySettings EmergencySettings @relation(fields: [issueType], references: [id], onDelete: Cascade)
 }
 
 model Movements {
@@ -159,21 +163,23 @@ model EmergencySettings {
   id       Int     @id @default(autoincrement())
   label    String
   message  String
-  colour    String  @default("255 0 0")
+  colour   String  @default("255 0 0")
   lightOn  Boolean @default(false)
   soundOn  Boolean @default(false)
   receiver String
 
+  issues        Issues[] // This is the relation to all the issues
   envSettingsId Int? // This is the foreign key
   envSettings   envSettings? @relation(fields: [envSettingsId], references: [id], onDelete: Cascade)
 }
 
 model announcements {
-  id        Int      @id @default(autoincrement())
-  date      DateTime @default(now())
-  title     String
-  content   String
-    // Environament id as foreign key
-  envId Int? // This is the foreign key
-  envSettings   envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
+  id      Int      @id @default(autoincrement())
+  date    DateTime @default(now())
+  title   String
+  content String
+
+  // Environament id as foreign key
+  envId       Int? // This is the foreign key
+  envSettings envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 }
