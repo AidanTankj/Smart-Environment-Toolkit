@@ -4,6 +4,7 @@ import React, { createContext, useState, useEffect, useContext } from 'react';
 interface EnvironmentConfig {
   backgroundImage: string;
   logo: string;
+  sidebarLogo: string;
   title: string;
   highlightColor: string;
   zoneNames: string[]; 
@@ -32,9 +33,10 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
         // Sample configuration
         const defaultData = {
           backgroundImage: "/airport-map.png",
-          logo: "/logos/default-logo.png",
+          logo: "/next.svg",
+          sidebarLogo: "/globe.svg",
           title: "",
-          highlightColor: "" ,
+          highlightColor: "#AA00F2" ,
           zoneNames: [],
           deviceMarkers: [],
           emergencies: [],
