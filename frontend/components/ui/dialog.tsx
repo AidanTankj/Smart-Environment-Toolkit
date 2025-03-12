@@ -10,7 +10,7 @@ import { Input } from "./input";
 import { Button } from "./button";
 import { useState } from "react";
 import { AddStaffForm, AddIssueForm } from "./form";
-import { uploadFile } from "@/app/airport/dashboard/settings/fileupload";
+import { uploadFile } from "@/app/environments/fileupload";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -208,14 +208,14 @@ export function UploadFile() {
   const handleClose = () => {
     setOpen(false);
   };
-
+ 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button className="flex rounded border p-2 my-3">
-                    <CloudUpload className="mr-2"/>
-                    <span> Upload Image </span>
-                  </button>
+          <CloudUpload className="mr-2"/>
+          <span> Upload Image </span>
+        </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
