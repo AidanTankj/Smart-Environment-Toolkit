@@ -2,18 +2,6 @@ generator client {
   provider = "prisma-client-js"
 }
 
-enum Role {
-  visitor
-  passenger
-  staff
-  luggage
-}
-
-enum StaffRole {
-  normal
-  super
-}
-
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
@@ -26,49 +14,44 @@ model Staffs {
   name      String
   surname   String
   password  String    @unique
-  iv        String // Store the IV (Initialization Vector) used for encryption
+  iv        String
   role      StaffRole @default(normal)
   createdAt DateTime  @default(now())
   updatedAt DateTime? @default(now()) @updatedAt
   zoneN     String?   @default("1")
-
-  // Make picoId optional
-  picoId Int?   @unique
-  pico   Picos? @relation(fields: [picoId], references: [picoId])
+  picoId    Int?      @unique
+  pico      Picos?    @relation(fields: [picoId], references: [picoId])
 }
 
 model Picos {
-  picoId Int  @id @default(autoincrement())
-  role   Role @default(visitor)
-
-  Staffs     Staffs?
-  Passengers Passengers?
+  picoId     Int         @id @default(autoincrement())
+  role       Role        @default(visitor)
   Luggages   Luggages?
-  Visitors   Visitors?
   Movements  Movements[]
+  Passengers Passengers?
+  Staffs     Staffs?
+  Visitors   Visitors?
 }
 
 model Passengers {
-  passport  String    @id @default("")
-  createdAt DateTime  @default(now())
-  updatedAt DateTime? @default(now()) @updatedAt
-  zoneN     String    @default("1")
-
-  picoId   Int        @unique
-  pico     Picos?     @relation(fields: [picoId], references: [picoId])
-  luggages Luggages[]
+  passport  String     @id @default("")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime?  @default(now()) @updatedAt
+  zoneN     String     @default("1")
+  picoId    Int        @unique
+  luggages  Luggages[]
+  pico      Picos      @relation(fields: [picoId], references: [picoId])
 }
 
 model Luggages {
   luggageId   Int        @id @default(autoincrement())
-  passengerId String // Scalar field to store the foreign key
-  passenger   Passengers @relation(fields: [passengerId], references: [passport]) // Relation field
+  passengerId String
   createdAt   DateTime   @default(now())
   updatedAt   DateTime?  @default(now()) @updatedAt
   zoneN       String     @default("1")
-
-  picoId Int    @unique
-  pico   Picos? @relation(fields: [picoId], references: [picoId])
+  picoId      Int        @unique
+  passenger   Passengers @relation(fields: [passengerId], references: [passport])
+  pico        Picos      @relation(fields: [picoId], references: [picoId])
 }
 
 model Temperatures {
@@ -76,8 +59,6 @@ model Temperatures {
   temp          Float
   createdAt     DateTime @default(now())
   zoneN         String   @default("1")
-
-  // TODO: do we need the id of the pico?
 }
 
 model Visitors {
@@ -85,15 +66,11 @@ model Visitors {
   createdAt DateTime  @default(now())
   updatedAt DateTime? @default(now()) @updatedAt
   zoneN     String    @default("1")
-
-  // Make picoId optional
-  picoId Int?   @unique
-  pico   Picos? @relation(fields: [picoId], references: [picoId])
+  picoId    Int?      @unique
+  pico      Picos?    @relation(fields: [picoId], references: [picoId])
 }
 
 model FlightInfo {
-  // passport, flight number, 
-  // keeping it simple for now
   flighId             Int       @id @default(autoincrement())
   flightN             String    @default(cuid())
   name                String
@@ -118,62 +95,86 @@ model FlightInfo {
 
 model Issues {
   issueId   Int      @id @default(autoincrement())
-  issueType String
+  issueType Int
   issueDesc String
   zoneN     String   @default("1")
   alert     Boolean  @default(false)
   issueDate DateTime @default(now())
   createdAt DateTime @default(now())
+
+  // Relation to EmergencySettings
+  emergencySettings EmergencySettings @relation(fields: [issueType], references: [id], onDelete: Cascade)
 }
 
 model Movements {
   movementId Int      @id @default(autoincrement())
-  role       Role
   zoneN      String   @default("1")
   createdAt  DateTime @default(now())
-
-  // picoId that relates to a Pico doesnt need to be unique
-  picoId Int?
-  pico   Picos? @relation(fields: [picoId], references: [picoId])
+  picoId     Int?
+  pico       Picos?   @relation(fields: [picoId], references: [picoId])
 }
 
 model envSettings {
-  id                       Int      @id @default(autoincrement())
+  id                       Int                 @id @default(autoincrement())
   name                     String
   zoneNames                String[]
   mapImageUrl              String
-  labelPico                Boolean  @default(false)
   entityTypes              String[]
-  qrCodeUrl                String   @default("http://localhost:3000")
-  isVoiceRecognitionActive Boolean  @default(true)
-  isActive                 Boolean  @default(true)
+  isVoiceRecognitionActive Boolean             @default(true)
+  isActive                 Boolean             @default(true)
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime?           @default(now()) @updatedAt
+  labelPico                Boolean             @default(false)
+  qrCodeUrl                String              @default("http://localhost:3000")
+  emergencySettings        EmergencySettings[]
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime? @default(now()) @updatedAt
-
-  emergencySettings EmergencySettings[]
-  announcements     announcements[]
+  //  Relations
+  EnvData EnvData[]
 }
 
 model EmergencySettings {
-  id       Int     @id @default(autoincrement())
-  label    String
-  message  String
-  colour    String  @default("255 0 0")
-  lightOn  Boolean @default(false)
-  soundOn  Boolean @default(false)
-  receiver String
-
-  envSettingsId Int? // This is the foreign key
+  id            Int          @id @default(autoincrement())
+  label         String
+  message       String
+  lightOn       Boolean      @default(false)
+  soundOn       Boolean      @default(false)
+  receiver      String
+  envSettingsId Int?
+  colour        String       @default("255 0 0")
   envSettings   envSettings? @relation(fields: [envSettingsId], references: [id], onDelete: Cascade)
+
+  issues Issues[] // This is the relation to all the issues
 }
 
 model announcements {
-  id        Int      @id @default(autoincrement())
-  date      DateTime @default(now())
-  title     String
-  content   String
-    // Environament id as foreign key
-  envId Int? // This is the foreign key
-  envSettings   envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
+  date    DateTime @default(now()) @db.Timestamptz(6)
+  envId   Int?
+  id      Int      @id(map: "announcement_pkey") @default(autoincrement())
+  title   String?
+  content String?
+}
+
+model EnvData {
+  id      Int    @id @default(autoincrement())
+  envId   Int // Environment ID
+  name    String
+  surname String
+  role    Role
+  picoId  Int?   @unique
+  zoneN   String @default("1")
+
+  //  Relations
+  envSettings envSettings @relation(fields: [envId], references: [id])
+}
+
+enum Role {
+  visitor
+  passenger
+  staff
+  luggage
+}
+
+enum StaffRole {
+  normal
+  super
 }
