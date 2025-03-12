@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import {HeaderFadeDashboard} from "@/components/ui/adaptiveElements/header-fade";
-import Sidebar from "@/components/ui/sidebar1";
+import Sidebar from "@/components/ui/adaptiveElements/sidebar1";
 import React from "react";
-import { useConfig } from "../config";
+import { useConfig } from "../../../lib/config";
 
 interface DashboardClientProps {
   pages: { [key: string]: React.ReactNode };

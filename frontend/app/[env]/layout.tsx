@@ -1,7 +1,7 @@
 // layout.tsx (or app.tsx)
 "use client";
 import React from 'react';
-import { ConfigProvider } from './config'; // Import ConfigProvider
+import { ConfigProvider } from '../../lib/config'; // Import ConfigProvider
 
 export default function RootLayout({
   children,

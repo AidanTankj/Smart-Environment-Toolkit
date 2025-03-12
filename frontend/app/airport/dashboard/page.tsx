@@ -10,7 +10,6 @@ import Checkin from "./checkin/checkin";
 import Issues from "./issues/issues";
 import Graphs from "./graphs/graphs";
 import Security from "./security/security"
-import Sidebar from "@/components/ui/sidebar1";
 import React from "react";
 import DashboardClient from "@/app/airport/components/dashboardClient";
 
