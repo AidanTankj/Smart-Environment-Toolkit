@@ -9,6 +9,7 @@ import { UploadFile } from "@/components/ui/dialog";
 import { EntitiesTable, MapTable } from "./settingstables";
 import AlertsTable from "./settingstables";
 import { Switch } from "@/components/ui/switch";
+import UploadCSV from "./UploadCSV";
 import {
   Form,
   FormControl,
@@ -253,6 +254,11 @@ export default function Create({ closeDialog }: CreateProps) {
 
         <div className="mb-8">
           <h2 className="mb-3 underline">Map</h2>
+          <UploadCSV/>
+        </div>
+
+        <div className="mb-8">
+          <h2 className="mb-3 underline">Upload your database</h2>
           <UploadFile />
           <FormField
             control={form.control}
