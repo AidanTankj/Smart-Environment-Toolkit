@@ -13,6 +13,8 @@ import { Squash as Hamburger } from "hamburger-react";
 import { routes } from "@/app/airport/components/routes";  
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useConfig } from "@/lib/config";
+
 
 interface NavMobileProps {
   setSelectedSection: (section: string) => void;
@@ -23,6 +25,11 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
   const [isOpen, setOpen] = useState(false);
   const ref = useRef(null);
   const router = useRouter(); // Use useRouter
+  const { config} = useConfig();
+
+  if (!config) {
+      return <div>Loading config...</div>;
+  }
 
   useClickAway(ref, () => setOpen(false));
 
@@ -191,6 +198,13 @@ export function HeaderFade({
 
 export function HeaderFadeDashboard({ isSidebarOpen, selectedSection, setSelectedSection  }: { isSidebarOpen: boolean; selectedSection: string; setSelectedSection: (section: string) => void }) {
   const [isScrolled, setIsScrolled] = useState(false);
+  const { config} = useConfig();
+
+  if (!config) {
+      return <div>Loading config...</div>;
+  }
+
+  
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 50) {
@@ -224,10 +238,10 @@ export function HeaderFadeDashboard({ isSidebarOpen, selectedSection, setSelecte
         } max-lg:w-full `}
       >
         <div className="flex items-center">
-          <Image src={logo} alt="Logo" width={250} height={42} />
+          <Image src={config.logo} alt="Logo" width={250} height={42} />
         </div>
         <div className="flex space-x-8"> 
-          <CustomAlertDialog />
+          <CustomAlertDialog color={config.highlightColor} />
         </div>
         <NavMobile selectedSection={selectedSection} setSelectedSection={setSelectedSection}/>
       </div>
