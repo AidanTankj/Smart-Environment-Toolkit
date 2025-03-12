@@ -14,6 +14,7 @@ import dayjs from "dayjs";
 const activePage = 2;
 
 export default function FlightInfoPage(){
+  
 
     const [user] = useState(() => {
       if (typeof window !== "undefined") {
