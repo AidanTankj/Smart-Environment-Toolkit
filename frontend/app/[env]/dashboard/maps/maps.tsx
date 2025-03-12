@@ -15,6 +15,7 @@ import {
   TimeScale,
 } from "chart.js";
 import "chartjs-adapter-date-fns";
+import { useConfig } from "@/lib/config";
 
 ChartJS.register(
   LineElement,
@@ -45,16 +46,13 @@ export default function mapspage() {
   });
 
   const zones = ["1", "2", "3", "4", "5", "6"];
+  const [selectedSection, setSelectedSection] = useState("home");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { config} = useConfig();
 
-  // Define labels for each zone
-  const zoneLabels: { [key: string]: string } = {
-    "1": "Check-in Desk",
-    "2": "Security Check",
-    "3": "Gate 1",
-    "4": "Waiting Area",
-    "5": "Leisure Zone",
-    "6": "Gate 2",
-  };
+  if (!config) {
+      return <div>Loading config...</div>;
+    }
 
   useEffect(() => {
     async function fetchData() {
@@ -183,7 +181,12 @@ export default function mapspage() {
               <div key={zone} className="relative flex flex-col items-center">
                 {/* Title for each zone */}
                 <div className="absolute top-2 text-center bg-black text-white px-2 py-1 text-xs rounded-md shadow-lg">
-                  {zoneLabels[zone] || `Zone ${zone}`}
+                  {config.zoneLabels && config.zoneLabels[zone] && (
+                    <p key={zone}>
+                      {config.zoneLabels[zone]}
+                    </p>
+                  )}
+                 
                 </div>
                 {/* RoomMap Component */}
                 <RoomMap selectedTime={selectedTime} zoneN={zone} />

@@ -1,10 +1,17 @@
+"use client"
 import Image from "next/image";
 import { ProfileForm, ProfileForm2, ProfileForm3 } from "@/components/ui/form";
-import logo from "@/components/Aiport Logo2.svg";
-import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useConfig } from "@/lib/config";
+
 
 export default function checkin() {
+  const { config } = useConfig();
+
+  if (!config || !config.checkinTabs) {
+    return <div>Loading...</div>; // Handle loading state
+  }
+
   return (
       <main className="w-full flex flex-col max-lg:gap-5 mr-10 max-lg:mr-0 gap-8 row-start-2 items-center py-7">
         <div>
@@ -13,30 +20,22 @@ export default function checkin() {
           </h1>
         </div>
         <div className="w-[90%] sm:w-70 max-w-md gap-6">
-          <Tabs defaultValue="passenger">
+        <Tabs defaultValue={config.checkinTabs[0].value}>
             <TabsList>
-              <TabsTrigger value="passenger">Passenger</TabsTrigger>
-              <TabsTrigger value="staff">Staff</TabsTrigger>
-              <TabsTrigger value="luggage">Luggage</TabsTrigger>
+              {config.checkinTabs.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  {tab.label}
+                </TabsTrigger>
+              ))}
             </TabsList>
 
-            <TabsContent value="passenger" className="text-black bg-white bg-opacity-95 p-10 max-lg:p-7 rounded-lg max-lg:mt-3 ">
-              <h2 className="text-2xl font-bold">Passenger</h2>
-              <p>Pico registration for passengers.</p>
-              <ProfileForm />
-            </TabsContent>
-
-            <TabsContent value="staff" className="text-black bg-white bg-opacity-95 p-10 max-lg:p-7 rounded-lg max-lg:mt-3 ">
-              <h2 className="text-2xl font-bold">Staff</h2>
-              <p>Pico registration for staff members.</p>
-              <ProfileForm2 />
-            </TabsContent>
-
-            <TabsContent value="luggage" className="text-black bg-white bg-opacity-95 p-10 max-lg:p-7 rounded-lg max-lg:mt-3 ">
-              <h2 className="text-2xl font-bold">Luggage</h2>
-              <p>Pico registration for luggage.</p>
-              <ProfileForm3 />
-            </TabsContent>
+            {config.checkinTabs.map((checkinTabs) => (
+              <TabsContent key={checkinTabs.value} value={checkinTabs.value} className="text-black bg-white bg-opacity-95 p-10 max-lg:p-7 rounded-lg max-lg:mt-3 ">
+                <h2 className="text-2xl font-bold">{checkinTabs.label}</h2>
+                <p>{checkinTabs.content}</p>
+                <ProfileForm />
+              </TabsContent>
+            ))}
           </Tabs>
 
         </div>
