@@ -7,12 +7,11 @@ interface EnvironmentConfig {
   highlightColor: string;
   zoneLabels: { [key: string]: string };
   deviceMarkers: string[];
-  emergencies: string[];
   checkinTabs: { value: string; label: string; content: string }[];
-  statisticHeader: string[];
   mapImageUrl: string;
   logoImageUrl: string;
   sidebarLogoImageUrl: string;
+  issueTypes: { value: string; label: string; emoji: string }[];
 }
 
 interface ConfigContextType {
@@ -24,6 +23,36 @@ interface ConfigProviderProps {
   env: string;
   children: React.ReactNode;
 }
+
+export const DEFAULT_CONFIG: EnvironmentConfig = {
+  backgroundImage: "/images/default-bg.jpg",
+  title: "Example Application Title",
+  highlightColor: "#007bff",
+  zoneLabels: {
+    "1": "Example Zone 1",
+    "2": "Example Zone 2",
+    "3": "Example Zone 3",
+    "4": "Example Zone 4",
+    "5": "Example Zone 5",
+    "6": "Example Zone 6",
+  },
+  deviceMarkers: ["Marker A", "Marker B", "Marker C"],
+  checkinTabs: [
+    { value: "exampletab1", label: "Example 1", content: "Example tab 1" },
+    { value: "exampletab2", label: "Example 2", content: "Example tab 2" },
+    { value: "exampletab3", label: "Example 3", content: "Example tab 3" },
+  ],
+  mapImageUrl: "/images/default-map.jpg",
+  logoImageUrl: "/logos/default-logo.png",
+  sidebarLogoImageUrl: "/logos/sidebar-logo.png",
+  issueTypes: [
+    { value: "ExampleEmergency1", label: "ExampleFire", emoji: "🔥" },
+    { value: "ExampleEmergency2", label: "ExampleSecurity", emoji: "🚔" },
+    { value: "ExampleEmergency3", label: "ExampleHazard", emoji: "⚠️" },
+    { value: "ExampleEmergency4", label: "ExampleWeather", emoji: "⛅️" },
+    { value: "ExampleEmergency5", label: "ExamplePower", emoji: "⚡️" },
+  ],
+};
 
 export const ConfigProvider: React.FC<ConfigProviderProps> = ({
   children,
@@ -90,7 +119,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({
         setConfig(data || defaultData);
       } catch (error) {
         console.error("Error fetching environment config:", error);
-        setConfig(null);
+        setConfig(DEFAULT_CONFIG);
       }
     };
     fetchData();
