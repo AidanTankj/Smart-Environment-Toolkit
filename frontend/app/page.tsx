@@ -156,7 +156,7 @@ const EnvironmentsPage: React.FC = () => {
                       })
                     }
                   >
-                    <PopoverTrigger>
+                    <PopoverTrigger asChild>
                       <div 
                         onClick={(e) => {
                         e.stopPropagation();
@@ -232,7 +232,7 @@ const EnvironmentsPage: React.FC = () => {
 
 
             <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger>
+              <DialogTrigger asChild>
                 <div onClick={handleOpen} className="group relative p-20 max-h-10 bg-black border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center hover:bg-opacity-50 overflow-hidden hover:translate-y-[-5px]">
                   <Button
                     className="group-hover:text-gray-100 p-4 text-2xl text-gray-300 bg-black transition-colors duration-200"
