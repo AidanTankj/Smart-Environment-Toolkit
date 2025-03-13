@@ -77,6 +77,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({
         }
 
         const data = await response.json();
+        console.log("Environment config:", data);
 
         if (!data) {
           console.error("No environment config found");
