@@ -83,30 +83,33 @@ const formSchema = z.object({
       },
       { message: "All entities data rows must be filled." },
     ),
-
   alertsData: z
     .array(
       z.object({
         id: z.number(),
-        alertName: z.string().optional(),
-        message: z.string().optional(),
-        ledColor: z.string().optional(),
-        sound: z.boolean().optional(),
-        receiver: z.string().optional(),
-        // Add other alert properties as needed
+        alertName: z.string().min(1, "Alert Name is required"),
+        message: z.string().min(1, "Message is required"),
+        ledColor: z
+          .string()
+          .min(1, "LED Color is required")
+          .default("Red") // ✅ Provide default value if empty
+          .transform((val) => (val.trim() === "" ? "Red" : val)), // ✅ Ensure non-empty value
+        sound: z.boolean(),
+        receiver: z.string().min(1, "Receiver is required"),
       }),
     )
     .refine(
-      (data) => {
-        if (!data || data.length === 0) {
-          return false;
-        }
-        return data.every((row) => {
-          return Object.values(row).every(
-            (value) => value !== undefined && value !== null && value !== "",
-          );
-        });
-      },
+      (data) =>
+        data.length > 0 &&
+        data.every((row) =>
+          Object.entries(row).every(
+            ([key, value]) =>
+              key === "sound" ||
+              (typeof value === "string"
+                ? value.trim() !== ""
+                : value !== undefined),
+          ),
+        ),
       { message: "All alerts data rows must be filled." },
     ),
 });
@@ -191,6 +194,10 @@ export default function Create({ closeDialog }: CreateProps) {
   const handleButtonClick = async () => {
     await form.trigger(); // Manually trigger validation
 
+    //log all values from form
+    console.log(form.getValues());
+    console.log("Alerts Data: ", form.getValues("alertsData"));
+
     if (Object.keys(form.formState.errors).length > 0) {
       // Check for errors
       toast("Please fill in all blanks", {
@@ -214,7 +221,9 @@ export default function Create({ closeDialog }: CreateProps) {
         body: JSON.stringify({
           name: data.name,
           zoneNames: data.mapData.map((row) => Object.values(row).join(",")),
-          mapImageUrl: "https://example.com/map.jpg",
+          mapImageUrl: data.mapImage || "https://example.com/map.jpg",
+          logoImageUrl: data.logoImage || "https://example.com/logo.jpg",
+          backgroundImage: data.backgroundImage || "https://example.com/bg.jpg",
           labelPico: data.picoLinked,
           entityTypes: data.entitiesData.map((row) =>
             Object.values(row).join(","),
@@ -222,7 +231,8 @@ export default function Create({ closeDialog }: CreateProps) {
           emergencyTypes: data.alertsData.map((row) => ({
             label: row.alertName,
             message: row.message,
-            colour: row.ledColor || "255 0 0",
+            colour:
+              row.ledColor && row.ledColor.trim() !== "" ? row.ledColor : "Red", // ✅ Default to "Red" if empty
             lightOn: row.sound ?? false,
             soundOn: row.sound ?? false,
             receiver: row.receiver,
@@ -259,7 +269,7 @@ export default function Create({ closeDialog }: CreateProps) {
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSubmit)} 
+        onSubmit={form.handleSubmit(onSubmit)}
         className="mx-auto border p-6 text-black"
       >
         <FormField
@@ -452,6 +462,7 @@ export default function Create({ closeDialog }: CreateProps) {
           <button
             ref={submitButtonRef}
             type="submit"
+            onClick={handleButtonClick}
             className="mt-4 px-5 py-2 bg-blue-500 text-white rounded"
             disabled={uploading}
           >
