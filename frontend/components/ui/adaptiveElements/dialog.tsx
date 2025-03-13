@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { CloudUpload, X } from "lucide-react";
+import { CloudUpload, Plus, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Input } from "../input";
@@ -11,6 +11,8 @@ import { useState } from "react";
 import { AddStaffForm, AddIssueForm } from "./form";
 import { uploadFile } from "@/app/environments/fileupload";
 import { AudioPlayer } from "../audio-player";
+import { Label } from "../label";
+import { AnnouncementsDropdown } from "./announcements";
 
 
 const Dialog = DialogPrimitive.Root;
@@ -287,6 +289,77 @@ export const AudioViewer: React.FC<AudioViewerProps> = ({ audioFile }) => {
   );
 };
 
+
+
+
+export function Announcements() {
+  const [name, setName] = useState("");
+  const [surname, setSurname] = useState("");
+  const [username, setUsername] = useState("");
+  const [open, setOpen] = useState(false); // Manage Dialog state
+  const [selectedEntity, setSelectedEntity] = useState("");
+
+  const handleEntitySelection = (entity: string) => {
+    setSelectedEntity(entity);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const announcementText = formData.get('announcementText') as string;
+
+    if (!announcementText.trim() || !selectedEntity) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    console.log('Announcement:', announcementText, 'For:', selectedEntity);
+    closeDialog();
+  };
+
+  const closeDialog = () => {
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          onClick={() => setOpen(true)}
+          variant="outline"
+          className="ml-auto px-10"
+        >
+          <Plus />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Make an announcement</DialogTitle>
+            <DialogDescription className="">
+              Send an announcement to the specified users
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit}>
+            <Label htmlFor="nameInput" className="text-md !mt-10 w-full">
+              Announcement:
+            </Label>
+          <Input
+            type="text"
+            id="nameInput"  
+            name="announcementText" // Add name attribute
+            placeholder="Enter your announcement"
+            className="p-2 border-black border-t-0 border-r-0 border-l-0 rounded w-[60%] rounded-none mb-4"
+          />
+          <div className="flex">
+            <span className="mt-1 mr-10">For Who: </span>
+            <AnnouncementsDropdown onEntitySelect={handleEntitySelection} />
+          </div>
+          <Button className="w-full mt-5" type="submit">Announce</Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 
 export {
