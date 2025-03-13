@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import RoomMap from "@/app/airport/map/devicemarkers";
+import RoomMap from "./devicemarkers"
 import Image from "next/image";
 import ZoneStatistics from "@/app/airport/dashboard/maps/mapData";
 import { useConfig } from "@/lib/config";
