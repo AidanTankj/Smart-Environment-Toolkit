@@ -268,6 +268,7 @@ export default function Create({ closeDialog }: CreateProps) {
 
   const handleColorSelection = (color: string) => {
     setSelectedColor(color);
+    form.setValue("highlightColor", color);
   };
 
   const handleMapDataChange = (data: MapTableRowData[]) => {
@@ -371,10 +372,7 @@ export default function Create({ closeDialog }: CreateProps) {
           name="highlightColor"
           render={({ field }) => (
             <div className="mb-8">
-              <h2 className="underline">Pico Information</h2>
-              <span className="mr-4" style={{ color: selectedColor }}>
-                Environment color
-              </span>
+              <h2 className="underline" style={{ color: selectedColor }}>Environment Color</h2>
               <FormControl>
                 <ColorPicker onColorChange={handleColorSelection} />
               </FormControl>
