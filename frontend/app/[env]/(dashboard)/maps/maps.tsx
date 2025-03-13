@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import RoomMap from "@/app/airport/map/devicemarkers";
 import Image from "next/image";
 import ZoneStatistics from "@/app/airport/dashboard/maps/mapData";
+import { useConfig } from "@/lib/config";
 
 import {
   Chart as ChartJS,
@@ -15,7 +16,6 @@ import {
   TimeScale,
 } from "chart.js";
 import "chartjs-adapter-date-fns";
-import { useConfig } from "@/lib/config";
 
 ChartJS.register(
   LineElement,
@@ -27,7 +27,7 @@ ChartJS.register(
   TimeScale,
 );
 
-export default function mapspage() {
+export default function Mapspage() {
   const [fetchedData, setFetchedData] = useState<any | null>(null); // Temporary storage before updating the main state
   const [values, setValues] = useState<any[]>([]); // Store combined data for rendering
   const [selectedTime, setSelectedTime] = useState(new Date()); // Default to current time
@@ -48,11 +48,11 @@ export default function mapspage() {
   const zones = ["1", "2", "3", "4", "5", "6"];
   const [selectedSection, setSelectedSection] = useState("home");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { config} = useConfig();
+  const { config } = useConfig();
 
   if (!config) {
-      return <div>Loading config...</div>;
-    }
+    return <div>Loading config...</div>;
+  }
 
   useEffect(() => {
     async function fetchData() {
@@ -157,6 +157,7 @@ export default function mapspage() {
     }
   }, [fetchedData]); // ✅ Runs whenever fetchedData updates
 
+
   return (
     <div className="flex flex-col overflow-hidden w-full space-y-6 justify-center items-center py-10">
       <div className="w-screen justify-center items-center overflow-auto">
@@ -166,8 +167,8 @@ export default function mapspage() {
         >
           {/* Map */}
           <Image
-            src="/airport-map.png"
-            alt="Landscape Image"
+            src={config?.mapImageUrl ? config.mapImageUrl : "/airport-map.png"}
+            alt="Background Image for map"
             width={3400}
             height={1396}
             className="object-cover w-full h-full border-2 border-blue-500"
@@ -182,11 +183,8 @@ export default function mapspage() {
                 {/* Title for each zone */}
                 <div className="absolute top-2 text-center bg-black text-white px-2 py-1 text-xs rounded-md shadow-lg">
                   {config.zoneLabels && config.zoneLabels[zone] && (
-                    <p key={zone}>
-                      {config.zoneLabels[zone]}
-                    </p>
+                    <p key={zone}>{config.zoneLabels[zone]}</p>
                   )}
-                 
                 </div>
                 {/* RoomMap Component */}
                 <RoomMap selectedTime={selectedTime} zoneN={zone} />
