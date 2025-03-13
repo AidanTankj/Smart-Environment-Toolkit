@@ -155,7 +155,6 @@ export default function Mapspage() {
     }
   }, [fetchedData]); // ✅ Runs whenever fetchedData updates
 
-
   return (
     <div className="flex flex-col overflow-hidden w-full space-y-6 justify-center items-center py-10">
       <div className="w-screen justify-center items-center overflow-auto">
@@ -180,8 +179,11 @@ export default function Mapspage() {
               <div key={zone} className="relative flex flex-col items-center">
                 {/* Title for each zone */}
                 <div className="absolute top-2 text-center bg-black text-white px-2 py-1 text-xs rounded-md shadow-lg">
-                  {config.zoneLabels && config.zoneLabels[zone] && (
-                    <p key={zone}>{config.zoneLabels[zone]}</p>
+                  {config.zoneNames && Array.isArray(config.zoneNames) && (
+                    <p key={zone}>
+                      {config.zoneNames[0].split(",")[parseInt(zone) - 1] ||
+                        `Zone ${zone}`}
+                    </p>
                   )}
                 </div>
                 {/* RoomMap Component */}

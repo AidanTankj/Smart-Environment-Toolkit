@@ -152,6 +152,7 @@ export default function Create({ closeDialog }: CreateProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
+      highlightColor: "#000000",
       picoLinked: false,
       securityEnabled: false,
       qrUrl: "",
@@ -214,6 +215,8 @@ export default function Create({ closeDialog }: CreateProps) {
   };
 
   const onSubmit = async (data: FormValues) => {
+    setUploading(true);
+    console.log("Submitting form data:", data);
     try {
       const response = await fetch("api/environment/new", {
         method: "POST",
@@ -250,20 +253,22 @@ export default function Create({ closeDialog }: CreateProps) {
         console.log("Environment created successfully");
         toast.success("Environment created successfully!"); // ✅ Show success toast
         closeDialog(); // ✅ Close the dialog/modal
+        form.reset(); // ✅ Reset the form
       } else {
         console.error("Failed to create environment");
       }
     } catch (error) {
       console.error("Error creating environment:", error);
+    } finally {
+      setUploading(false);
     }
   };
 
-  const [selectedColor, setSelectedColor] = useState('#000000');
+  const [selectedColor, setSelectedColor] = useState("#000000");
 
   const handleColorSelection = (color: string) => {
     setSelectedColor(color);
   };
-
 
   const handleMapDataChange = (data: MapTableRowData[]) => {
     form.setValue("mapData", data);
@@ -367,7 +372,9 @@ export default function Create({ closeDialog }: CreateProps) {
           render={({ field }) => (
             <div className="mb-8">
               <h2 className="underline">Pico Information</h2>
-              <span className="mr-4" style={{color:selectedColor}}>Environment color</span>
+              <span className="mr-4" style={{ color: selectedColor }}>
+                Environment color
+              </span>
               <FormControl>
                 <ColorPicker onColorChange={handleColorSelection} />
               </FormControl>
@@ -487,6 +494,7 @@ export default function Create({ closeDialog }: CreateProps) {
           <button
             ref={submitButtonRef}
             type="submit"
+            onClick={handleButtonClick}
             className="mt-4 px-5 py-2 bg-blue-500 text-white rounded"
             disabled={uploading}
           >
