@@ -19,6 +19,7 @@ interface NavMobileProps {
   selectedSection: string;
 }
 
+
 export const NavMobile: React.FC<NavMobileProps> = ({
   setSelectedSection,
   selectedSection,
@@ -130,71 +131,6 @@ export const NavMobile: React.FC<NavMobileProps> = ({
     </div>
   );
 };
-
-export function HeaderFade({
-  isSidebarOpen,
-  noSidebar,
-}: {
-  isSidebarOpen: boolean;
-  noSidebar: string;
-}) {
-  const [isScrolled, setIsScrolled] = React.useState(false);
-  React.useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 0);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  return (
-    <header
-      className="fixed top-0 z-50 transition-all duration-300 
-      "
-    >
-      <div
-        className={`fixed transition-all duration-300 h-24 ${isScrolled
-            ? "bg-gray-400 bg-opacity-10 backdrop-blur-md"
-            : "bg-transparent"
-          } ${isSidebarOpen ? "w-[calc(100%-16rem)]" : noSidebar}`}
-      ></div>
-
-      <div
-        className={`fixed top-0 flex justify-between items-center px-8 py-2 transition-all duration-300 ${isSidebarOpen ? "w-[calc(100%-16rem)]" : noSidebar
-          }`}
-      >
-        {/* Left: Logo */}
-        <div className="flex items-center">
-          <Image
-            src={config?.logo || logo}
-            alt="Logo"
-            width={250}
-            height={42}
-          />
-        </div>
-
-        {/*   <Sheet>
-          <SheetTrigger className="mt-4 px-4 py-2 bg-gray-500 bg-opacity-40 text-white rounded-md hover:bg-gray-600 hover:bg-opacity-60">
-            Staff Login
-          </SheetTrigger>
-          <SheetContent>
-            <SheetHeader>
-              <SheetTitle>Staff Login</SheetTitle>
-              <SheetDescription>
-                Please enter your login details.
-              </SheetDescription>
-              <ProfileForm4 />
-            </SheetHeader>
-          </SheetContent>
-        </Sheet> */}
-      </div>
-    </header>
-  );
-}
 
 export function HeaderFadeDashboard({
   isSidebarOpen,
