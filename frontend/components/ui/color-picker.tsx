@@ -3,32 +3,17 @@ import React, { useState } from 'react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './dropdown-menu';
 import { Button } from './button';
 
-/* export default function ColorPicker() {
-  const [color, setColor] = useState('#FFFFFF'); // Default color
+interface ColorSelectorDropdownProps {
+  onColorSelect: (color: string) => void;
+}
 
-  const handleColorChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setColor(event.target.value);
-  };
-
-  return (
-    <div>
-      <label htmlFor="colorInput"></label>
-      <input
-        type="color"
-        id="colorInput"
-        value={color}
-        onChange={handleColorChange}
-      />
-    </div>
-  );
-} */
-
-export const ColorSelectorDropdown = () => {
+export const ColorSelectorDropdown: React.FC<ColorSelectorDropdownProps> = ({ onColorSelect }) => {
   const colors = ["Blue", "Green", "Red", "Yellow", "White", "Pink"];
   const [selectedColor, setSelectedColor] = useState<string>(colors[0]);
 
   const handleColorChange = (color: string) => {
     setSelectedColor(color);
+    onColorSelect(color);
   };
 
   return (

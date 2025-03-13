@@ -15,7 +15,7 @@ import {
 
 import { useEffect, useState } from "react";
 
-import { AddIssue } from "@/components/ui/dialog";
+import { AddIssue } from "@/components/ui/adaptiveElements/dialog";
 
 export default function Issues() {
   const fetchIssues = async () => {

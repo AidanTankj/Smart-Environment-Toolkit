@@ -5,7 +5,6 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CloudUpload, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Label } from "@radix-ui/react-label";
 import { Input } from "./input";
 import { Button } from "./button";
 import { useState } from "react";

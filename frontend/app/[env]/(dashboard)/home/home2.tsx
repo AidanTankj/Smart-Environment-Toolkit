@@ -1,13 +1,41 @@
 "use client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useConfig } from "@/lib/config";
+import { DEFAULT_CONFIG, useConfig } from "@/lib/config";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export default function HomeOverview() {
   const { config } = useConfig();
 
   console.log("Config coming from home2", config);
 
-  if (!config) return <div>Loading...</div>;
+  const [loadingTimeout, setLoadingTimeout] = useState(false);
+
+  useEffect(() => {
+    if (!config || !config.name) {
+      const timeoutId = setTimeout(() => {
+        setLoadingTimeout(true);
+      }, 7000);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [config]); // Dependency on config
+
+  useEffect(() => {
+    if (loadingTimeout && (!config || !config.name)) {
+      toast.warning('Default configuration loaded.');
+    }
+  }, [loadingTimeout, config]);
+
+  const name =
+    config && config.name && !loadingTimeout
+      ? config.name
+      : DEFAULT_CONFIG.name;
+
+  if (!config || (!config.name && !loadingTimeout)) {
+    return <div className="rounded border bg-white text-black p-4 h-14">Loading...</div>;
+  }
+  
 
   return (
     <div className="w-4/5 grid grid-cols-2 gap-6 p-8 my-auto pt-5 max-lg:grid-cols-1 max-lg:w-[100%] max-lg:mt-4 max-lg:p-4">
@@ -15,7 +43,7 @@ export default function HomeOverview() {
       <div>
         <div>Welcome to </div>
         <h1 className="text-2xl font-semibold">
-          {config.name || "Environment Name"}
+          {name || "Environment Name"}
         </h1>
       </div>
 
