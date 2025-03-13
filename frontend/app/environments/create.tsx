@@ -412,6 +412,8 @@ export default function Create({ closeDialog }: CreateProps) {
                 <Label>
                   {type.charAt(0).toUpperCase() + type.slice(1)} Image
                 </Label>
+
+                {/* Ensure FormControl wraps only the Input */}
                 <FormControl>
                   <Input
                     type="file"
@@ -424,14 +426,19 @@ export default function Create({ closeDialog }: CreateProps) {
                       )
                     }
                   />
-                  {field.value && (
+                </FormControl>
+
+                {/* Render the Image separately to avoid breaking FormControl */}
+                {field.value && (
+                  <div className="mt-2">
                     <Image
                       src={field.value}
                       alt={`${type} preview`}
-                      className="w-20 h-20 mt-2 rounded"
+                      className="w-20 h-20 rounded"
                     />
-                  )}
-                </FormControl>
+                  </div>
+                )}
+
                 <FormMessage />
               </FormItem>
             )}
@@ -439,7 +446,7 @@ export default function Create({ closeDialog }: CreateProps) {
         ))}
 
         <div className="mt-10 flex">
-          <button asChild
+          <button
             ref={submitButtonRef}
             type="submit"
             className="mt-4 px-5 py-2 bg-blue-500 text-white rounded"
