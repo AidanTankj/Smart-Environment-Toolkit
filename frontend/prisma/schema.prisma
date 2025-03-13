@@ -119,6 +119,8 @@ model envSettings {
   name                     String
   zoneNames                String[]
   mapImageUrl              String
+  logoImageUrl             String @default("https://static.vecteezy.com/system/resources/thumbnails/023/654/784/small_2x/golden-logo-template-free-png.png")
+  backgroundImage          String          @default("https://www.w3schools.com/w3images/forestbridge.jpg")
   entityTypes              String[]
   isVoiceRecognitionActive Boolean             @default(true)
   isActive                 Boolean             @default(true)
@@ -155,13 +157,13 @@ model announcements {
 }
 
 model EnvData {
-  id       Int     @id @default(autoincrement())
-  envId    Int     // Environment ID
-  name     String
-  surname  String
-  role     Role
-  picoId   Int?    @unique
-  zoneN    String  @default("1")
+  id      Int    @id @default(autoincrement())
+  envId   Int // Environment ID
+  name    String
+  surname String
+  role    String
+  picoId  Int?   @unique
+  zoneN   String @default("1")
 
   //  Relations
   envSettings envSettings @relation(fields: [envId], references: [id])
