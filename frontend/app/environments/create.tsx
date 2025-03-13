@@ -246,6 +246,8 @@ export default function Create({ closeDialog }: CreateProps) {
 
       if (response.ok) {
         console.log("Environment created successfully");
+        toast.success("Environment created successfully!"); // ✅ Show success toast
+        closeDialog(); // ✅ Close the dialog/modal
       } else {
         console.error("Failed to create environment");
       }
@@ -462,7 +464,6 @@ export default function Create({ closeDialog }: CreateProps) {
           <button
             ref={submitButtonRef}
             type="submit"
-            onClick={handleButtonClick}
             className="mt-4 px-5 py-2 bg-blue-500 text-white rounded"
             disabled={uploading}
           >
