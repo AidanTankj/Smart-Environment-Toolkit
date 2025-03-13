@@ -772,32 +772,31 @@ export function AddIssueForm({
 
   const { config } = useConfig(); // Get config
   const [loadingTimeout, setLoadingTimeout] = useState(false);
-  const [defaultConfigLoaded, setDefaultConfigLoaded] = useState(false);
-
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setLoadingTimeout(true);
-    }, 7000); // 7000 milliseconds = 7 seconds
-
-    return () => clearTimeout(timeoutId); // Cleanup timeout on unmount
-  }, []);
-
-  useEffect(() => {
-    if (loadingTimeout && (!config || !config.checkinTabs)) {
-      setDefaultConfigLoaded(true);
-      toast.warning('Default configuration loaded.');
+  
+    useEffect(() => {
+      if (!config || !config.issueTypes) {
+        const timeoutId = setTimeout(() => {
+          setLoadingTimeout(true);
+        }, 7000);
+  
+        return () => clearTimeout(timeoutId);
+      }
+    }, [config]); // Dependency on config
+  
+    useEffect(() => {
+      if (loadingTimeout && (!config || !config.issueTypes)) {
+        toast.warning('Default configuration loaded.');
+      }
+    }, [loadingTimeout, config]);
+  
+    const issueTypes =
+      config && config.issueTypes && !loadingTimeout
+        ? config.issueTypes
+        : DEFAULT_CONFIG.issueTypes;
+  
+    if (!config || (!config.issueTypes && !loadingTimeout)) {
+      return <div className="rounded border bg-white text-black p-4 h-14">Loading...</div>;
     }
-  }, [loadingTimeout, config]);
-
-  const issueTypes =
-    config && config.issueTypes && !loadingTimeout
-      ? config.issueTypes
-      : DEFAULT_CONFIG.issueTypes;
-    
-  if (!config || (!config.issueTypes && !loadingTimeout)) {
-    return <div className="rounded border bg-white text-black p-4 h-14">Loading...</div>;
-  }
 
   async function onSubmit(values: z.infer<typeof formSchemaIssue>) {
     console.log("Submitting Issue:", values);

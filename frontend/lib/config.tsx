@@ -2,6 +2,7 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
 
 interface EnvironmentConfig {
+  name: string;
   backgroundImage: string;
   title: string;
   highlightColor: string;
@@ -25,6 +26,7 @@ interface ConfigProviderProps {
 }
 
 export const DEFAULT_CONFIG: EnvironmentConfig = {
+  name: "Environment name",
   backgroundImage: "/images/default-bg.jpg",
   title: "Example Application Title",
   highlightColor: "#007bff",
