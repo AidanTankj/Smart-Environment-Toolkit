@@ -30,17 +30,18 @@ interface EditableTableProps {
 const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = ({ onDataChange }) => {
   const [tableData, setTableData] = useState<TableRowData[]>([
     // Sample
-    { id: 1, alertName: '', message: '', ledColor: 'Red', sound: false, receiver: ''},
+    { id: 1, alertName: '', message: '', ledColor: '', sound: false, receiver: ''},
   ]);
 
   const [nextId, setNextId] = useState(2); // Start with ID 2
 
-  const handleAddRow = () => {
-    setTableData((prevData) => [
-      ...prevData,
-      { id: nextId, alertName: '', message: '', ledColor: '', sound: false, receiver: '' }, // Add new row with default values
-    ]);
-    setNextId((prevId) => prevId + 1); // Increment nextId
+  const [selectedColor, setSelectedColor] = useState<string>("Red");
+
+  const handleColorSelection = (
+    id: number,
+    color: string
+  ) => {
+    handleInputChange(id, 'ledColor', color);
   };
 
   const handleInputChange = (
@@ -66,6 +67,15 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
       )
     );
   };
+
+  const handleAddRow = () => {
+    setTableData((prevData) => [
+      ...prevData,
+      { id: nextId, alertName: '', message: '', ledColor: '', sound: false, receiver: '' }, // Add new row with default values
+    ]);
+    setNextId((prevId) => prevId + 1); // Increment nextId
+  };
+
 
   useEffect(() => {
     onDataChange(tableData); // Send data to parent whenever tableData changes
@@ -100,10 +110,9 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
                     onChange={(e) => handleInputChange(row.id, 'message', e.target.value)}
                 />
                 </TableCell>
-                <TableCell>
-                <ColorSelectorDropdown />
-
-                </TableCell>
+                  <ColorSelectorDropdown
+                    onColorSelect={(color) => handleColorSelection(row.id, color)}
+                  />
                 <TableCell>
                 <Checkbox className="ml-3"
                     checked={row.sound}
