@@ -11,6 +11,8 @@ interface EnvironmentConfig {
   deviceMarkers: string[];
   emergencies: string[];
   checkinTabs: { value: string; label: string; content: string }[];
+  statisticHeader: string[];
+  mapImageUrl: string;
 }
 
 interface ConfigContextType {
