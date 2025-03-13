@@ -13,6 +13,7 @@ interface EnvironmentConfig {
   logoImageUrl: string;
   sidebarLogoImageUrl: string;
   issueTypes: { value: string; label: string; emoji: string }[];
+  entityTypes: string[];
 }
 
 interface ConfigContextType {
@@ -54,6 +55,8 @@ export const DEFAULT_CONFIG: EnvironmentConfig = {
     { value: "ExampleEmergency4", label: "ExampleWeather", emoji: "⛅️" },
     { value: "ExampleEmergency5", label: "ExamplePower", emoji: "⚡️" },
   ],
+  entityTypes:[ "1,entitiy,1", "2,ett,1" ],
+  
 };
 
 export const ConfigProvider: React.FC<ConfigProviderProps> = ({
