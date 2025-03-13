@@ -1,14 +1,11 @@
 import React from "react";
 import Image from "next/image";
 import logo from "@/components/logo.png";
-import {useConfig} from "@/lib/config";
 import { Home, ClipboardCheck, MapPin, Users, AlertTriangle } from 'lucide-react'; // Import icons
 import { routes } from "@/app/airport/components/routes";  
 
 
 export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSelectedSection }: { isOpen: boolean; toggleSidebar: () => void; selectedSection: string; setSelectedSection: (section: string) => void }) {
-
-  const {config} = useConfig();
     return (
         <div
             className={`max-lg:hidden fixed h-[95%] rounded-2xl mx-2 my-4 bg-[#141414] text-white transition-all duration-300 ${isOpen ? "w-64" : "w-30"
@@ -18,7 +15,7 @@ export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSel
                 <ul className="space-y-1">
                     <li className="pb-2 border-b border-gray-700">
                         <div className="flex items-center justify-center py-3">
-                            <Image src={config?.logoImageUrl? config.logoImageUrl : logo} alt="Logo" width={50} height={42} />
+                            <Image src={logo} alt="Logo" width={50} height={42} />
                         </div>
                     </li>
 

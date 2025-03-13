@@ -4,19 +4,7 @@ import logo from "@/components/Aiport Logo6.svg";
 import Link from "next/link";
 import Image from "next/image";
 import { CustomAlertDialog, EmergencyAlertDialog } from "./alert-dialog";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { ProfileForm4 } from "./form";
 import React from "react";
-
-import { useConfig } from "@/lib/config";
-
 import { useClickAway } from "react-use";
 import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -157,8 +145,6 @@ export function HeaderFade({
     };
   }, []);
 
-  const { config } = useConfig();
-
   return (
     <header
       className="fixed top-0 z-50 transition-all duration-300 
@@ -178,11 +164,11 @@ export function HeaderFade({
         {/* Left: Logo */}
         <div className="flex items-center">
           <Image
-            src={config?.logoImageUrl || logo}
+            src={logo}
             alt="logo"
             width={250}
             height={42}
-            unoptimized={!!config?.logoImageUrl} // Disable optimization for external URLs
+             // Disable optimization for external URLs
           />
         </div>
 
@@ -248,7 +234,7 @@ export function HeaderFadeDashboard({
           <Image src={logo} alt="Logo" width={250} height={42} />
         </div>
         <div className="flex space-x-8">
-          <CustomAlertDialog />
+          <CustomAlertDialog color="yellow"/>
         </div>
         <NavMobile
           selectedSection={selectedSection}
