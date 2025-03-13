@@ -106,12 +106,14 @@ model Issues {
 }
 
 model Movements {
-  movementId Int      @id @default(autoincrement())
-  zoneN      String   @default("1")
-  createdAt  DateTime @default(now())
-  picoId     Int?
+  movementId  Int         @id @default(autoincrement())
+  zoneN       String      @default("1")
+  createdAt   DateTime    @default(now())
+  picoId      Int?
+  envId       Int?
   // Updated relation to EnvData   
-  envData    EnvData? @relation(fields: [picoId], references: [picoId], onDelete: Cascade)
+  envData     EnvData?    @relation(fields: [picoId], references: [picoId], onDelete: Cascade)
+  envSettings envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 }
 
 model envSettings {
@@ -131,7 +133,8 @@ model envSettings {
   emergencySettings        EmergencySettings[]
 
   //  Relations
-  EnvData EnvData[]
+  EnvData   EnvData[]
+  Movements Movements[]
 }
 
 model EmergencySettings {
