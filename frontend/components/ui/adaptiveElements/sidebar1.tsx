@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { routes } from "@/app/airport/components/routes";
 import { useConfig } from "@/lib/config";
+import logo from "@/components/Aiport Logo6.svg";
 
 export default function Sidebar({
   isOpen,
