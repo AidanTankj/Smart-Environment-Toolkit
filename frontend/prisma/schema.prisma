@@ -106,13 +106,13 @@ model Issues {
 }
 
 model Movements {
-  movementId  Int         @id @default(autoincrement())
-  zoneN       String      @default("1")
-  createdAt   DateTime    @default(now())
+  movementId  Int          @id @default(autoincrement())
+  zoneN       String       @default("1")
+  createdAt   DateTime     @default(now())
   picoId      Int?
-  envId       Int?
+  envId       Int?         @default(1)
   // Updated relation to EnvData   
-  envData     EnvData?    @relation(fields: [picoId], references: [picoId], onDelete: Cascade)
+  envData     EnvData?     @relation(fields: [picoId], references: [picoId], onDelete: Cascade)
   envSettings envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 }
 
