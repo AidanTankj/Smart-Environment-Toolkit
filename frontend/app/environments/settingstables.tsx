@@ -22,11 +22,6 @@ interface TableRowData  {
   receiver: string;
 }
 
-interface EditableTableProps {
-    initialData: TableRowData[];
-    initialDataEntities: EntitiesTableRowData[];
-  }
-
 const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = ({ onDataChange }) => {
   const [tableData, setTableData] = useState<TableRowData[]>([
     // Sample
@@ -34,6 +29,7 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
   ]);
 
   const [nextId, setNextId] = useState(2); // Start with ID 2
+
   const handleColorSelection = (
     id: number,
     color: string
