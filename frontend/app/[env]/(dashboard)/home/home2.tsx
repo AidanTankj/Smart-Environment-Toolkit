@@ -1,4 +1,5 @@
 "use client";
+import { Announcements } from "@/components/ui/adaptiveElements/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_CONFIG, useConfig } from "@/lib/config";
 import { useEffect, useState } from "react";
@@ -55,7 +56,11 @@ export default function HomeOverview() {
           <CardContent>
             {/* Add your announcements content here */}
             <p>This is where announcements will be displayed.</p>
+            <div className="flex">
+             <Announcements />
+            </div>
           </CardContent>
+          
         </Card>
 
         <Card>

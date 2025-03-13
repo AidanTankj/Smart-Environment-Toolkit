@@ -103,9 +103,11 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
                     onChange={(e) => handleInputChange(row.id, 'message', e.target.value)}
                 />
                 </TableCell>
+                <TableCell>
                   <ColorSelectorDropdown
                     onColorSelect={(color) => handleColorSelection(row.id, color)}
                   />
+                </TableCell>
                 <TableCell>
                 <Checkbox className="ml-3"
                     checked={row.sound}
