@@ -1,23 +1,26 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ConfigProvider } from "../../lib/config";
 
 export default function RootLayout({
   children,
-  params, // Get params from Next.js
+  params: paramsPromise, // Params are now a Promise
 }: {
   children: React.ReactNode;
-  params: { env: string }; // Extract the environment from the URL
+  params: Promise<{ env: string }>; // Extract the environment from the URL
 }) {
-  console.log("Params received in layout:", params);
+  const [env, setEnv] = useState<string | null>(null);
 
-  return (
-    <html lang="en">
-      <body>
-        <ConfigProvider env={decodeURIComponent(params.env)}>
-          {children}
-        </ConfigProvider>
-      </body>
-    </html>
-  );
+  useEffect(() => {
+    async function fetchParams() {
+      const resolvedParams = await paramsPromise;
+      setEnv(decodeURIComponent(resolvedParams.env)); // Unwrap params
+    }
+
+    fetchParams();
+  }, [paramsPromise]);
+
+  if (!env) return <div>Loading...</div>; // Prevent rendering before params load
+
+  return <ConfigProvider env={env}>{children}</ConfigProvider>;
 }
