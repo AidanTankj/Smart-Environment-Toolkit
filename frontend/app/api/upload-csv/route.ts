@@ -5,10 +5,7 @@ import { parse } from "csv-parse/sync";
 import sanitize from "sanitize-filename"; // Prevent SQL injection via filenames
 
 export async function POST(req: Request) {
-    
-
     try {
-        
         const supabase: SupabaseClient = createClient(
             process.env.SUPABASE_URL as string,
             process.env.SUPABASE_KEY as string
@@ -20,16 +17,7 @@ export async function POST(req: Request) {
         if (!file) {
             return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
         }
-        
-        
-        
 
-        // Extract table name from filename
-        let tableName = sanitize(file.name.split(".")[0].replace(/\s+/g, "_").toLowerCase());
-        if (!tableName.match(/^[a-zA-Z0-9_]+$/)) {
-            return NextResponse.json({ error: "Invalid filename for table creation" }, { status: 400 });
-        }
-        
         let records;
         let columnNames;
 
@@ -60,43 +48,36 @@ export async function POST(req: Request) {
             }
 
             columnNames = Object.keys(records[0] as Record<string, any>);
-
         } else {
             return NextResponse.json({ error: "Unsupported file format. Please upload a CSV or Excel file." }, { status: 400 });
         }
 
-        // Call Supabase function to create table
-        const { error: createTableError } = await supabase.rpc("create_table_from_csv", {
-            table_name: tableName,
-            columns: columnNames,
-        });
+        // ✅ Ensure every record has `envId = 1`
+        const formattedRecords = records.map((record: { [x: string]: any; }) => ({
+            envId: 1, // Force envId = 1
+            name: record["name"] || "", 
+            surname: record["surname"] || "",
+            role: record["role"] || "",
+            picoId: record["picoId"] ? Number(record["picoId"]) : null,  // Convert to integer
+            zoneN: record["zoneN"] || "", // Match correct field names
+        }));
         
-        if (createTableError) {
-            console.error("Table creation failed:", createTableError);
-            return NextResponse.json({ error: createTableError.message }, { status: 500 });
-        }
 
-        if (createTableError) {
-            return NextResponse.json({ error: "Table creation failed" }, { status: 500 });
-        }
+        console.log("Formatted Records:", JSON.stringify(formattedRecords, null, 2)); // Debugging output
 
-        const { error: insertError } = await supabase.from(tableName).insert(records);
+        // ✅ Insert records into `EnvData` table instead of creating a new table
+        const { error: insertError } = await supabase.from("EnvData").insert(formattedRecords);
 
         if (insertError) {
             console.error("Insert error:", insertError.message);
-            console.error("Insert data preview:", JSON.stringify(records, null, 2));
+            console.error("Insert data preview:", JSON.stringify(formattedRecords, null, 2));
             return NextResponse.json({ error: insertError.message }, { status: 500 });
         }
 
-
-        if (insertError) {
-            return NextResponse.json({ error: "Data insertion failed" }, { status: 500 });
-        }
-
-        return NextResponse.json({ message: `Table '${tableName}' created and data inserted successfully` }, { status: 200 });
-        
+        return NextResponse.json({ message: `Data inserted into 'EnvData' successfully` }, { status: 200 });
 
     } catch (error) {
+        console.error("Server Error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

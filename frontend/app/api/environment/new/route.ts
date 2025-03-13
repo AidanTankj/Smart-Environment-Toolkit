@@ -14,6 +14,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       name,
       zoneNames,
       mapImageUrl,
+      logoImageUrl,
+      backgroundImage,
       labelPico,
       entityTypes,
       emergencyTypes,
@@ -28,6 +30,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       !name ||
       !zoneNames ||
       !mapImageUrl ||
+      !logoImageUrl ||
+      !backgroundImage ||
       labelPico == undefined ||
       !entityTypes ||
       !emergencyTypes ||
@@ -52,6 +56,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         name,
         zoneNames,
         mapImageUrl,
+        logoImageUrl,
+        backgroundImage,
         labelPico: true,
         entityTypes,
         qrCodeUrl,
@@ -69,7 +75,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       const emergencySettingsData = emergencyTypes.map((emergency) => ({
         label: emergency.label || "Emergency",
         message: emergency.message || "Emergency",
-        colour: emergency.colour || "255 0 0", // Default red color
+        colour: emergency.colour || "Red", // Default red color
         lightOn: emergency.lightOn ?? false,
         soundOn: emergency.soundOn ?? false,
         receiver: emergency.receiver || "All", // Default to all receivers

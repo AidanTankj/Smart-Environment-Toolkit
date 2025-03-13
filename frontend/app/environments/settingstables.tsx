@@ -30,7 +30,7 @@ interface EditableTableProps {
 const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = ({ onDataChange }) => {
   const [tableData, setTableData] = useState<TableRowData[]>([
     // Sample
-    { id: 1, alertName: '', message: '', ledColor: '', sound: false, receiver: ''},
+    { id: 1, alertName: '', message: '', ledColor: 'Red', sound: false, receiver: ''},
   ]);
 
   const [nextId, setNextId] = useState(2); // Start with ID 2
