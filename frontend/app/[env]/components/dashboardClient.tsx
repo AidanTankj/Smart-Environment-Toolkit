@@ -23,7 +23,7 @@ export default function DashboardClient({ pages }: DashboardClientProps) {
   return (
     <div className="flex min-h-screen bg-cover bg-no-repeat w-full bg-[size:35%]"
       style={{
-        backgroundImage: `url(${config.backgroundImage})`,
+        backgroundImage: `url(${config?.backgroundImage})`,
     }}
     >
       {/* Sidebar */}
