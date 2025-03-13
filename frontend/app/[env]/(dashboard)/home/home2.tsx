@@ -1,22 +1,35 @@
 "use client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useConfig } from "@/lib/config";
 
 export default function HomeOverview() {
+  const { config } = useConfig();
+
+  console.log("Config coming from home2", config);
+
+  if (!config) return <div>Loading...</div>;
+
   return (
     <div className="w-4/5 grid grid-cols-2 gap-6 p-8 my-auto pt-5 max-lg:grid-cols-1 max-lg:w-[100%] max-lg:mt-4 max-lg:p-4">
-      
-
-      <Card className="col-span-1">
-        <CardHeader>
-          <CardTitle>Announcements</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {/* Add your announcements content here */}
-          <p>This is where announcements will be displayed.</p>
-        </CardContent>
-      </Card>
+      {/* Name of the environment here*/}
+      <div>
+        <div>Welcome to </div>
+        <h1 className="text-2xl font-semibold">
+          {config.name || "Environment Name"}
+        </h1>
+      </div>
 
       <div className="col-span-1 flex flex-col gap-6">
+        <Card className="col-span-1">
+          <CardHeader>
+            <CardTitle>Announcements</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {/* Add your announcements content here */}
+            <p>This is where announcements will be displayed.</p>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Passengers</CardTitle>

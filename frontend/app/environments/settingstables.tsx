@@ -10,14 +10,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
-import ColorPicker from '@/components/ui/color-picker';
+import { ColorSelectorDropdown } from '@/components/ui/color-picker';
 
 
 interface TableRowData  {
   id: number;
   alertName: string;
   message: string;
-  colorWheel: string;
+  ledColor: string;
   sound: boolean;
   receiver: string;
 }
@@ -30,7 +30,7 @@ interface EditableTableProps {
 const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = ({ onDataChange }) => {
   const [tableData, setTableData] = useState<TableRowData[]>([
     // Sample
-    { id: 1, alertName: '', message: '', colorWheel: '', sound: false, receiver: ''},
+    { id: 1, alertName: '', message: '', ledColor: '', sound: false, receiver: ''},
   ]);
 
   const [nextId, setNextId] = useState(2); // Start with ID 2
@@ -38,7 +38,7 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
   const handleAddRow = () => {
     setTableData((prevData) => [
       ...prevData,
-      { id: nextId, alertName: '', message: '', colorWheel: '', sound: false, receiver: '' }, // Add new row with default values
+      { id: nextId, alertName: '', message: '', ledColor: '', sound: false, receiver: '' }, // Add new row with default values
     ]);
     setNextId((prevId) => prevId + 1); // Increment nextId
   };
@@ -78,7 +78,7 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
             <TableRow>
             <TableHead>Alert name</TableHead>
             <TableHead>Message</TableHead>
-            <TableHead>Color wheel</TableHead>
+            <TableHead>LED Color</TableHead>
             <TableHead>Sound</TableHead>
             <TableHead>Receiver</TableHead>
             </TableRow>
@@ -101,7 +101,7 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
                 />
                 </TableCell>
                 <TableCell>
-                <ColorPicker />
+                <ColorSelectorDropdown />
 
                 </TableCell>
                 <TableCell>

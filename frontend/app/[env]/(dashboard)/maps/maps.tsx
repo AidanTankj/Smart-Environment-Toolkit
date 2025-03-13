@@ -1,12 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
-import RoomMap from "@/app/airport/map/deviceMarkerPerHour";
+import RoomMap from "@/app/airport/map/devicemarkers";
 import Image from "next/image";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import ZoneStatistics from "@/app/airport/dashboard/maps/mapData";
+import { useConfig } from "@/lib/config";
 
-import TimeSlider from "@/components/ui/time-slider";
-
-import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   LineElement,
@@ -29,10 +27,9 @@ ChartJS.register(
   TimeScale,
 );
 
-export default function mapspage() {
+export default function Mapspage() {
   const [fetchedData, setFetchedData] = useState<any | null>(null); // Temporary storage before updating the main state
   const [values, setValues] = useState<any[]>([]); // Store combined data for rendering
-  const [chartData, setChartData] = useState(null); // Store combined data for rendering]
   const [selectedTime, setSelectedTime] = useState(new Date()); // Default to current time
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,58 +46,13 @@ export default function mapspage() {
   });
 
   const zones = ["1", "2", "3", "4", "5", "6"];
+  const { config } = useConfig();
 
-  const zoneColors: { [key: string]: string } = {
-    "1": "rgb(255, 99, 132)", // Red
-    "2": "rgb(54, 162, 235)", // Blue
-    "3": "rgb(255, 206, 86)", // Yellow
-    "4": "rgb(75, 192, 192)", // Teal
-    "5": "rgb(153, 102, 255)", // Purple
-    "6": "rgb(255, 159, 64)", // Orange
-  };
+  if (!config) {
+    return <div>Loading config...</div>;
+  }
 
   useEffect(() => {
-    async function fetchTempHistory() {
-      try {
-        const baseUrl =
-          process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-        const response = await fetch(`${baseUrl}/api/history/last-day-temps`, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-        });
-        console.log("Response:", response);
-        const data = await response.json();
-        console.log("Temperature history data:", data);
-        const temperatures = data?.values || [];
-        // Group data by zones
-        const zones = [...new Set(temperatures.map((t) => t.zoneN))]; // Unique zone numbers
-
-        // Format data for Chart.js
-        const datasets = zones.map((zone) => {
-          return {
-            label: `Zone ${zone}`,
-            data: temperatures
-              .filter((t) => t.zoneN === zone)
-              .map((t) => ({
-                x: new Date(t.createdAt).toISOString(),
-                y: t.temp,
-              })),
-            borderColor: zoneColors[zone] || "rgb(0, 0, 0)", // Default to black if missing
-            backgroundColor: zoneColors[zone] || "rgb(0, 0, 0)",
-            fill: false,
-          };
-        });
-
-        // Set data for the chart
-        setChartData({
-          datasets,
-        });
-      } catch (error) {
-        console.error("Error fetching temperature history:", error);
-      }
-    }
-
     async function fetchData() {
       try {
         const baseUrl =
@@ -159,7 +111,7 @@ export default function mapspage() {
           luggage: Array.isArray(luggage?.allLuggagesLocations)
             ? luggage.allLuggagesLocations
             : [],
-          temperature: Array.isArray(temperature?.values) // ✅ Fix: Access `values`
+          temperature: Array.isArray(temperature?.values)
             ? temperature.values
             : [],
         });
@@ -172,10 +124,10 @@ export default function mapspage() {
       }
     }
 
-    fetchData(); // Fetch the data when the component mounts
-    fetchTempHistory(); // Fetch temperature
+    fetchData();
   }, []); // Runs only on mount
 
+  // ✅ NEW: Update component when fetchedData changes
   useEffect(() => {
     if (fetchedData) {
       console.log("🚀 Updating State with MAP:", fetchedData);
@@ -201,7 +153,8 @@ export default function mapspage() {
       console.log("✅ Final Quadrant Data:", quadrantData);
       setValues(quadrantData);
     }
-  }, [fetchedData]);
+  }, [fetchedData]); // ✅ Runs whenever fetchedData updates
+
 
   return (
     <div className="flex flex-col overflow-hidden w-full space-y-6 justify-center items-center py-10">
@@ -212,8 +165,8 @@ export default function mapspage() {
         >
           {/* Map */}
           <Image
-            src="/airport-map.png"
-            alt="Landscape Image"
+            src={config?.mapImageUrl ? config.mapImageUrl : "/airport-map.png"}
+            alt="Background Image for map"
             width={3400}
             height={1396}
             className="object-cover w-full h-full border-2 border-blue-500"
@@ -224,62 +177,23 @@ export default function mapspage() {
           {/* RoomMap Components for Each Zone */}
           <div className="absolute inset-0 grid grid-cols-3 grid-rows-2 w-full h-full border-2 border-green-500">
             {zones.map((zone) => (
-              <RoomMap key={zone} selectedTime={selectedTime} zoneN={zone} />
+              <div key={zone} className="relative flex flex-col items-center">
+                {/* Title for each zone */}
+                <div className="absolute top-2 text-center bg-black text-white px-2 py-1 text-xs rounded-md shadow-lg">
+                  {config.zoneLabels && config.zoneLabels[zone] && (
+                    <p key={zone}>{config.zoneLabels[zone]}</p>
+                  )}
+                </div>
+                {/* RoomMap Component */}
+                <RoomMap selectedTime={selectedTime} zoneN={zone} />
+              </div>
             ))}
           </div>
         </div>
       </div>
 
-      <TimeSlider
-        selectedTime={selectedTime}
-        setSelectedTime={setSelectedTime}
-      />
-
       <div className="!mt-20 w-full md:w-[90%] lg:w-[80%] max-w-full">
-        <Card>
-          <CardHeader>
-            <CardTitle>Zone Statistics</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <h2 className="text-lg font-semibold text-center mb-4">
-              Temperature Trends by Zone
-            </h2>
-            {loading ? (
-              <p>Loading...</p>
-            ) : chartData ? (
-              <Line
-                data={chartData}
-                options={{
-                  responsive: true,
-                  scales: {
-                    x: {
-                      type: "time",
-                      time: {
-                        unit: "minute",
-                        tooltipFormat: "yyyy-MM-dd HH:mm",
-                        displayFormats: {
-                          minute: "HH:mm",
-                        },
-                      },
-                      title: {
-                        display: true,
-                        text: "Timestamp",
-                      },
-                    },
-                    y: {
-                      title: {
-                        display: true,
-                        text: "Temperature (°C)",
-                      },
-                    },
-                  },
-                }}
-              />
-            ) : (
-              <p>No data available.</p>
-            )}
-          </CardContent>
-        </Card>
+        <ZoneStatistics />
       </div>
     </div>
   );
