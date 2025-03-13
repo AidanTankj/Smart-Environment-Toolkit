@@ -7,7 +7,7 @@ import mqtt from 'mqtt';
 import { text } from 'body-parser';
 
 // MQTT broker details
-const brokerUrl = 'mqtt://172.20.10.5'; // Use your laptop's local IP 
+const brokerUrl = 'mqtt://10.16.16.59'; // Use your laptop's local IP 
 const temperatureTopic = 'temperature/#';
 const locationTopic = 'location/#';
 
@@ -169,12 +169,14 @@ function sendToPico(picoId: number, message: string) {
 }
 
 const fs = require('fs');
+const { setTimeout } = require('timers');
 
-let audioChunks: Record<number, Buffer> = {}; // Explicitly typed object
-
-let expectedPackets = 145;  // Expected number of packets
+let audioChunks: Record<number, Buffer> = {}; // Stores received audio chunks
+let expectedPackets: number | null = null; // Number of expected packets (set when END packet is received)
 let receivedPackets = 0;
 let audioProcessing = false;
+let missingPackets: Set<number> = new Set(); // Tracks missing packet IDs
+let retransmissionTimeout: NodeJS.Timeout | null = null;
 
 const { Pool } = require('pg');
 
@@ -186,6 +188,46 @@ const pool = new Pool({
   port: 5432,
 });
 
+// Function to request missing packets from the Pico
+const requestMissingPackets = (picoId: number) => {
+  if (missingPackets.size > 0) {
+      const missingPacketList = [...missingPackets].join(",");
+      console.log(`🚨 Requesting missing packets from Pico ${picoId}: ${missingPacketList}`);
+
+      client.publish(`server/${picoId}`, JSON.stringify({ missingPackets: missingPacketList }), (err) => {
+          if (err) console.error(`❌ Failed to request missing packets:`, err);
+      });
+
+      // Reset timeout to check again in 2 seconds
+      retransmissionTimeout = setTimeout(() => {
+          checkForMissingPackets(picoId);
+      }, 2000);
+  }
+};
+
+// Function to check if all packets have arrived, otherwise request retransmission
+const checkForMissingPackets = (picoId: number) => {
+  if (expectedPackets !== null) {
+      missingPackets = new Set([...Array(expectedPackets).keys()].filter(id => !(id in audioChunks)));
+
+      if (missingPackets.size > 0) {
+          requestMissingPackets(picoId);
+      } else {
+          console.log("✅ All packets received! Sending ACK...");
+          sendAckToPico(picoId);
+          reconstructAudioFile();
+          uploadAudioToSupabase();
+      }
+  }
+};
+
+// Function to send ACK to Pico
+const sendAckToPico = (picoId: number) => {
+  client.publish(`ack/${picoId}`, "ACK", (err) => {
+      if (err) console.error(`❌ Failed to send ACK to Pico ${picoId}:`, err);
+      else console.log(`✅ ACK sent to Pico ${picoId}`);
+  });
+};
 
 const supabase = createClient(
   "https://bbwpilnshzkzfndzjazh.supabase.co",
@@ -196,7 +238,7 @@ const supabase = createClient(
 
 async function uploadAudioToSupabase() {
   const filePath = "received_audio.raw"; // Path to the audio file
-  const fileName = `audio_${Date.now()}.raw`; // Generate a unique name
+  const fileName = `audio_${Date.now()}.wav`; // Generate a unique name
   const fileStream = fs.createReadStream(filePath); // Stream the file
 
   const { data, error } = await supabase.storage
@@ -229,81 +271,128 @@ async function uploadAudioToSupabase() {
 const reconstructAudioFile = () => {
   console.log("✅ Starting audio reconstruction...");
 
-  // Check if we actually have 145 packets
-  if (Object.keys(audioChunks).length !== expectedPackets) {
-    console.error(`❌ Incomplete file: Only ${Object.keys(audioChunks).length}/${expectedPackets} packets received!`);
-    return;
-  }
-  console.log("✅ Starting audio reconstruction...");
+    if (expectedPackets === null || Object.keys(audioChunks).length !== expectedPackets) {
+        console.error(`❌ Incomplete file: ${Object.keys(audioChunks).length}/${expectedPackets} packets received.`);
+        return;
+    }
 
-  if (Object.keys(audioChunks).length !== expectedPackets) {
-    console.error(`❌ Incomplete file: Only ${Object.keys(audioChunks).length}/${expectedPackets} packets received!`);
-    return;
-  }
+    // Sort packets in correct order
+    let orderedChunks = [...Array(expectedPackets).keys()].map(id => audioChunks[id]);
 
-  let orderedChunks = Object.keys(audioChunks)
-    .map(id => parseInt(id))
-    .sort((a, b) => a - b)
-    .map(id => audioChunks[id]);
+    // Merge into a single buffer
+    let finalAudioBuffer = Buffer.concat(orderedChunks);
+    console.log(`✅ Final Audio Size: ${finalAudioBuffer.length} bytes`);
 
-  let finalAudioBuffer = Buffer.concat(orderedChunks);
+    // Save file
+    fs.writeFileSync("received_audio.raw", finalAudioBuffer);
+    console.log("🎵 Audio file saved as received_audio.raw");
+    console.log("received_audio.raw", finalAudioBuffer);
 
-  console.log(`✅ Final Audio Size: ${finalAudioBuffer.length} bytes`);
+    fs.writeFileSync("received_audio.raw", finalAudioBuffer);
+    console.log("🎵 Audio file saved as received_audio.raw");
+    console.log("received_audio.raw", finalAudioBuffer);
+    uploadAudioToSupabase();
 
-  // Add WAV header
-  const wavHeader = Buffer.from([
-    0x52, 0x49, 0x46, 0x46, // "RIFF"
-    ...new Uint32Array([finalAudioBuffer.length + 36]), // File size
-    0x57, 0x41, 0x56, 0x45, // "WAVE"
-    0x66, 0x6d, 0x74, 0x20, // "fmt "
-    0x10, 0x00, 0x00, 0x00, // Subchunk1Size (16 for PCM)
-    0x01, 0x00, // Audio Format (1 = PCM)
-    0x01, 0x00, // Num Channels (1 = Mono)
-    0x40, 0x1f, 0x00, 0x00, // Sample Rate (8000 Hz)
-    0x80, 0x3e, 0x00, 0x00, // Byte Rate
-    0x02, 0x00, // Block Align
-    0x10, 0x00, // Bits Per Sample (16)
-    0x64, 0x61, 0x74, 0x61, // "data"
-    ...new Uint32Array([finalAudioBuffer.length]) // Data chunk size
-  ]);
 
-  const wavBuffer = Buffer.concat([wavHeader, finalAudioBuffer]);
+    // Reset for next recording
+    receivedPackets = 0;
+    expectedPackets = null;
+    audioChunks = {};
+    audioProcessing = false;
 
-  fs.writeFileSync("received_audio.wav", wavBuffer);
-  console.log("🎵 Audio file saved as received_audio.wav");
+  //   if (Object.keys(audioChunks).length === 0) {
+  //     console.error("❌ No packets received. Cannot reconstruct.");
+  //     return;
+  // }
+
+  // // Sort packets in correct order before merging
+  // let orderedChunks = Object.keys(audioChunks)
+  //     .map(id => parseInt(id))
+  //     .sort((a, b) => a - b)
+  //     .map(id => audioChunks[id]);
+
+  // // Merge into a single buffer
+  // let finalAudioBuffer = Buffer.concat(orderedChunks);
+  // console.log(`✅ Final Audio Size: ${finalAudioBuffer.length} bytes`);
+
+  // // Save file (without WAV header)
+  // fs.writeFileSync("received_audio.raw", finalAudioBuffer);
+  // console.log("🎵 Audio file saved as received_audio.raw");
+  // console.log("received_audio.raw", finalAudioBuffer);
+  // uploadAudioToSupabase();
+
+  // // Reset for next recording
+  // receivedPackets = 0;
+  // expectedPackets = null;
+  // audioChunks = {};
+  // audioProcessing = false;
 };
 
 
 
-const processAudioPacket = (message: string) => {
+const processAudioPacket = (message: string, picoId: number) => {
   try {
     const data = JSON.parse(message);
 
     if (typeof data.packetID === "number" && typeof data.data === "string") {
-      // If this is the first packet of a new audio, reset everything
-      if (receivedPackets === 0) {
-        audioChunks = {};
-        audioProcessing = false; // ✅ Reset flag at the start of a new recording
-      }
+        if (data.data === "END") {
+            console.log(`🛑 END packet received. Total packets expected: ${data.packetID - 1}`);
 
-      audioChunks[data.packetID] = Buffer.from(data.data, 'base64');
-      receivedPackets++;
+            // fs.writeFileSync("received_audio.raw", finalAudioBuffer);
+  // console.log("🎵 Audio file saved as received_audio.raw");
+  // console.log("received_audio.raw", finalAudioBuffer);
+     uploadAudioToSupabase();
 
-      console.log(`Received Packet ${data.packetID}/${expectedPackets}`);
+  
+            expectedPackets = data.packetID - 1; // Set expected packet count
+            checkForMissingPackets(picoId); // Start missing packet check
+            return;
+        }
 
-      // ✅ Ensure this runs only ONCE when all packets arrive
-      if (receivedPackets >= expectedPackets && !audioProcessing) {
-        audioProcessing = true; // ✅ Prevent further executions
-        console.log("✅ All packets received. Reconstructing audio...");
-        reconstructAudioFile();
-        uploadAudioToSupabase();
-      }
+        // Store packet only if not already received
+        if (!audioChunks[data.packetID]) {
+            audioChunks[data.packetID] = Buffer.from(data.data, 'base64');
+            receivedPackets++;
+            missingPackets.delete(data.packetID); // Mark as received
+        }
+
+        console.log(`📦 Received Packet ${data.packetID}, Total: ${receivedPackets}/${expectedPackets ?? "???"}`);
+
+        // Reset the timeout on every new packet received
+        if (retransmissionTimeout) clearTimeout(retransmissionTimeout);
+        retransmissionTimeout = setTimeout(() => {
+            checkForMissingPackets(picoId);
+        }, 2000);
     } else {
-      console.error("❌ Invalid packet format:", data);
+        console.error("❌ Invalid packet format:", data);
     }
-  } catch (err) {
+} catch (err) {
     console.error("❌ JSON Parse Error:", err);
-  }
+}
+
+
+// try {
+//   const data = JSON.parse(message);
+
+//   if (typeof data.packetID === "number" && typeof data.data === "string") {
+//       if (data.data === "END") {
+//           console.log(`🛑 END packet received. Packing received packets...`);
+//           reconstructAudioFile();
+//           return;
+//       }
+
+//       // Store received packet
+//       audioChunks[data.packetID] = Buffer.from(data.data, 'base64');
+//       console.log(``);
+//       receivedPackets++;
+
+//       console.log(`📦 Received Packet ${data.packetID}, Total: ${receivedPackets}`);
+//   } else {
+//       console.error("❌ Invalid packet format:", data);
+//   }
+// } catch (err) {
+//   console.error("❌ JSON Parse Error:", err);
+// }
 };
 
 
@@ -353,12 +442,12 @@ client.on('message', async (topic, message) => {
 
     console.log(`Temperature from ${topic}: ${data.value}`);
 
-  } 
-  
+  }
+
   else if (topic.startsWith('location/')) {
     const data = JSON.parse(message.toString());
     console.log(`Received data from ${topic}:`, data);
-    const location = parseFloat(data.value); 
+    const location = parseFloat(data.value);
 
     if (picoId != null) {
       const newpicoId2 = +picoId; // Convert picoId to a number
@@ -386,123 +475,149 @@ client.on('message', async (topic, message) => {
     sendToPico(1, 'All good!');
   }
   else if (topic.startsWith('voice/')) {
+    const picoId = topic.split('/')[1]; // Extract Pico ID from topic
     const rawMessage = message.toString();
-    console.log("Raw received message:", rawMessage); // Debugging output
+    console.log("Raw received message:", rawMessage);
 
     try {
-      processAudioPacket(rawMessage); // Decode and store packet
+        processAudioPacket(rawMessage, parseInt(picoId));
     } catch (err) {
-      console.error("Error processing audio packet:", err);
+        console.error("Error processing audio packet:", err);
     }
+    // const rawMessage = message.toString();
+    // console.log("Raw received message:", rawMessage);
 
-  }
+    // try {
+    //     processAudioPacket(rawMessage);
+    // } catch (err) {
+    //     console.error("Error processing audio packet:", err);
+    // }
+}
 });
 
 checkAndAssignRole(25, 9);
 
 async function checkAndAssignRole(picoId: number, zoneN: number): Promise<{ role: string | null }> {
   try {
-      // Step 1: Check if the picoId exists in EnvData
-      const { data: existingRecord, error: envError } = await supabase
-          .from("EnvData")
-          .select("id, role")
-          .eq("picoId", picoId)
-          .single();
+    // Step 1: Check if the picoId exists in EnvData
+    const { data: existingRecord, error: envError } = await supabase
+      .from("EnvData")
+      .select("id, role")
+      .eq("picoId", picoId)
+      .single();
 
-      if (envError && envError.code !== "PGRST116") {
-          throw new Error(`Error fetching EnvData: ${envError.message}`);
+    if (envError && envError.code !== "PGRST116") {
+      throw new Error(`Error fetching EnvData: ${envError.message}`);
+    }
+
+    // Step 2: If the picoId exists, update zoneN and log movement
+    if (existingRecord) {
+      console.log(`✅ PicoId ${picoId} found in EnvData. Updating zoneN.`);
+
+      await supabase
+        .from("EnvData")
+        .update({ zoneN })
+        .eq("id", existingRecord.id);
+
+      // Ensure the movement is recorded
+      const { error: movementError } = await supabase
+        .from("Movements")
+        .insert([{ picoId, zoneN }]);
+
+      if (movementError) {
+        throw new Error(`Error inserting into Movements: ${movementError.message}`);
       }
 
-      // Step 2: If the picoId exists, update zoneN and log movement
-      if (existingRecord) {
-          console.log(`✅ PicoId ${picoId} found in EnvData. Updating zoneN.`);
+      console.log(`✅ Movement recorded for PicoId ${picoId} in zone ${zoneN}`);
 
-          await supabase
-              .from("EnvData")
-              .update({ zoneN })
-              .eq("id", existingRecord.id);
+      return { role: existingRecord.role };
+    }
 
-          await supabase
-              .from("Movements")
-              .insert([{ picoId, zoneN }]);
-
-          return { role: existingRecord.role };
-      }
-
-      // Step 3: If picoId is NOT in EnvData, create a new entity
-      return await createNewEntityForPico(picoId, zoneN);
+    // Step 3: If picoId is NOT in EnvData, create a new entity
+    return await createNewEntityForPico(picoId, zoneN);
 
   } catch (err) {
-      console.error("❌ Error in checkAndAssignRole:", err);
-      return { role: null };
+    console.error("❌ Error in checkAndAssignRole:", err);
+    return { role: null };
   }
 }
 
 async function createNewEntityForPico(picoId: number, zoneN: number): Promise<{ role: string | null }> {
   try {
-      console.log(`🔍 Searching for active environment...`);
+    console.log(`🔍 Searching for active environment...`);
 
-      // Step 1: Find the active environment
-      const { data: activeEnv, error: activeEnvError } = await supabase
-          .from("envSettings")
-          .select("id, entityTypes")
-          .eq("isActive", true)
-          .single();
+    // Step 1: Find the active environment
+    const { data: activeEnv, error: activeEnvError } = await supabase
+      .from("envSettings")
+      .select("id, entityTypes")
+      .eq("isActive", true)
+      .single();
 
-      if (activeEnvError) {
-          throw new Error(`Error fetching active environment: ${activeEnvError.message}`);
-      }
+    if (activeEnvError) {
+      throw new Error(`Error fetching active environment: ${activeEnvError.message}`);
+    }
 
-      if (!activeEnv) {
-          console.warn("⚠ No active environment found.");
-          return { role: null };
-      }
+    if (!activeEnv) {
+      console.warn("⚠ No active environment found.");
+      return { role: null };
+    }
 
-      const envId = activeEnv.id;
-      const entityTypes = activeEnv.entityTypes;
+    const envId = activeEnv.id;
+    const entityTypes = activeEnv.entityTypes;
 
-      console.log(`✅ Active environment found: ${envId}. Entity types: ${JSON.stringify(entityTypes)}`);
+    console.log(`✅ Active environment found: ${envId}. Entity types: ${JSON.stringify(entityTypes)}`);
 
-      // Step 2: Select the first non-"Staff" entity type
-      const selectedRole = entityTypes.find((role: string) => role !== "Staff");
+    // Step 2: Select the first non-"Staff" entity type
+    const selectedRole = entityTypes.find((role: string) => role !== "Staff");
 
-      if (!selectedRole) {
-          console.warn("⚠ No suitable entity type found in environment settings.");
-          return { role: null };
-      }
+    if (!selectedRole) {
+      console.warn("⚠ No suitable entity type found in environment settings.");
+      return { role: null };
+    }
 
-      console.log(`👤 Assigning new entity as: ${selectedRole}`);
+    console.log(`👤 Assigning new entity as: ${selectedRole}`);
 
-      // Step 3: Generate a new ID
-      const { data: maxIdData, error: maxIdError } = await supabase
-          .from("EnvData")
-          .select("id")
-          .order("id", { ascending: false })
-          .limit(1);
+    // Step 3: Generate a new ID
+    const { data: maxIdData, error: maxIdError } = await supabase
+      .from("EnvData")
+      .select("id")
+      .order("id", { ascending: false })
+      .limit(1);
 
-      const newId = maxIdData?.[0]?.id ? maxIdData[0].id + 1 : 1;
+    const newId = maxIdData?.[0]?.id ? maxIdData[0].id + 1 : 1;
 
-      // Step 4: Insert new entity into EnvData
-      const { error: insertError } = await supabase
-          .from("EnvData")
-          .insert([{ id: newId, envId, name: "Spare", surname: "Spare", role: selectedRole, picoId, zoneN }]);
+    // Step 4: Insert new entity into EnvData
+    const { error: insertError } = await supabase
+      .from("EnvData")
+      .insert([{ id: newId, envId, name: "Spare", surname: "Spare", role: selectedRole, picoId, zoneN }]);
 
-      if (insertError) {
-          throw new Error(`Error inserting new entity: ${insertError.message}`);
-      }
+    if (insertError) {
+      throw new Error(`Error inserting new entity: ${insertError.message}`);
+    }
 
-      console.log(`✅ New ${selectedRole} created with ID: ${newId}`);
+    console.log(`✅ New ${selectedRole} created with ID: ${newId}`);
 
-      // Step 5: Log movement
-      await supabase
-          .from("Movements")
-          .insert([{ picoId, zoneN }]);
+    // Step 5: Log movement
+    // await supabase
+    //   .from("Movements")
+    //   .insert([{ picoId, zoneN }]);
 
-      return { role: selectedRole };
+    // Ensure the movement is recorded
+    const { error: movementError } = await supabase
+      .from("Movements")
+      .insert([{ picoId, zoneN }]);
+
+    if (movementError) {
+      throw new Error(`Error inserting into Movements: ${movementError.message}`);
+    }
+
+    console.log(`✅ Movement recorded for PicoId ${picoId} in zone ${zoneN}`);
+
+    return { role: selectedRole };
 
   } catch (err) {
-      console.error("❌ Error in createNewEntityForPico:", err);
-      return { role: null };
+    console.error("❌ Error in createNewEntityForPico:", err);
+    return { role: null };
   }
 }
 
