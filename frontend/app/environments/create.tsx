@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { UploadFile } from "@/components/ui/dialog";
 import { EntitiesTable, MapTable } from "./settingstables";
+import Image from "next/image";
 import AlertsTable from "./settingstables";
 import { Switch } from "@/components/ui/switch";
 import UploadCSV from "./UploadCSV";
@@ -32,6 +33,9 @@ const formSchema = z.object({
   picoLinked: z.boolean().default(false),
   securityEnabled: z.boolean().default(false),
   qrUrl: z.string().url({ message: "Invalid URL format" }).optional(),
+  logoImage: z.string().optional(),
+  backgroundImage: z.string().optional(),
+  mapImage: z.string().optional(),
   mapData: z
     .array(
       z.object({
@@ -146,13 +150,43 @@ export default function Create({ closeDialog }: CreateProps) {
       picoLinked: false,
       securityEnabled: false,
       qrUrl: "",
+      logoImage: "",
+      backgroundImage: "",
+      mapImage: "",
       mapData: [],
       entitiesData: [],
       alertsData: [],
     },
   });
 
+  const [uploading, setUploading] = useState(false);
   const submitButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Image Upload Function
+  const handleImageUpload = async (
+    file: File,
+    type: "logo" | "background" | "map",
+  ) => {
+    setUploading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("type", type);
+
+    const response = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+    setUploading(false);
+
+    if (response.ok) {
+      form.setValue(`${type}Image`, data.url);
+      toast(`${type} Image uploaded successfully!`);
+    } else {
+      toast("Error uploading image", { description: data.error });
+    }
+  };
 
   const handleButtonClick = async () => {
     await form.trigger(); // Manually trigger validation
@@ -254,7 +288,7 @@ export default function Create({ closeDialog }: CreateProps) {
 
         <div className="mb-8">
           <h2 className="mb-3 underline">Map</h2>
-          <UploadCSV/>
+          <UploadCSV />
         </div>
 
         <div className="mb-8">
@@ -367,14 +401,51 @@ export default function Create({ closeDialog }: CreateProps) {
           )}
         />
 
+        {/* Upload Image Fields */}
+        {["logo", "background", "map"].map((type) => (
+          <FormField
+            key={type}
+            control={form.control}
+            name={`${type}Image` as keyof FormValues}
+            render={({ field }) => (
+              <FormItem>
+                <Label>
+                  {type.charAt(0).toUpperCase() + type.slice(1)} Image
+                </Label>
+                <FormControl>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) =>
+                      e.target.files &&
+                      handleImageUpload(
+                        e.target.files[0],
+                        type as "logo" | "background" | "map",
+                      )
+                    }
+                  />
+                  {field.value && (
+                    <Image
+                      src={field.value}
+                      alt={`${type} preview`}
+                      className="w-20 h-20 mt-2 rounded"
+                    />
+                  )}
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ))}
+
         <div className="mt-10 flex">
-          <button
+          <button asChild
             ref={submitButtonRef}
-            type="button"
-            onClick={handleButtonClick}
-            className="flex px-7 ml-auto rounded border-white-600 cursor-pointer transition-all border duration-300 hover:border-gray-700 hover:shadow-md border-2 p-2"
+            type="submit"
+            className="mt-4 px-5 py-2 bg-blue-500 text-white rounded"
+            disabled={uploading}
           >
-            <span>Create Environment</span>
+            {uploading ? "Uploading..." : "Create Environment"}
           </button>
         </div>
       </form>
