@@ -20,7 +20,13 @@ export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSel
                 <ul className="space-y-1">
                     <li className="pb-2 border-b border-gray-700">
                         <div className="flex items-center justify-center py-3">
-                            <Image src={config.sidebarLogo} alt="Logo" width={50} height={42} />
+                          <Image
+                            src={config?.logoImageUrl || logo}
+                            alt="logo"
+                            width={50}
+                            height={42}
+                            unoptimized={!!config?.logoImageUrl} // Disable optimization for external URLs
+                          />
                         </div>
                     </li>
 
