@@ -157,7 +157,7 @@ export function HeaderFade({
     };
   }, []);
 
-  const {config} = useConfig();
+  const { config } = useConfig();
 
   return (
     <header
@@ -177,7 +177,13 @@ export function HeaderFade({
       >
         {/* Left: Logo */}
         <div className="flex items-center">
-          <Image src={config?.logo || logo} alt="Logo" width={250} height={42} />
+          <Image
+            src={config?.logoImageUrl || logo}
+            alt="logo"
+            width={250}
+            height={42}
+            unoptimized={!!config?.logoImageUrl} // Disable optimization for external URLs
+          />
         </div>
 
         {/*   <Sheet>
@@ -223,7 +229,6 @@ export function HeaderFadeDashboard({
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
-
 
   return (
     <header className="w-full fixed top-0 z-50 transition-all duration-300 ">
