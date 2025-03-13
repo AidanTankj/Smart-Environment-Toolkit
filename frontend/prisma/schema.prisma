@@ -27,7 +27,6 @@ model Picos {
   picoId     Int         @id @default(autoincrement())
   role       Role        @default(visitor)
   Luggages   Luggages?
-  Movements  Movements[]
   Passengers Passengers?
   Staffs     Staffs?
   Visitors   Visitors?
@@ -111,7 +110,8 @@ model Movements {
   zoneN      String   @default("1")
   createdAt  DateTime @default(now())
   picoId     Int?
-  pico       Picos?   @relation(fields: [picoId], references: [picoId])
+  // Updated relation to EnvData   
+  envData    EnvData? @relation(fields: [picoId], references: [picoId], onDelete: Cascade)
 }
 
 model envSettings {
@@ -119,8 +119,8 @@ model envSettings {
   name                     String
   zoneNames                String[]
   mapImageUrl              String
-  logoImageUrl             String @default("https://static.vecteezy.com/system/resources/thumbnails/023/654/784/small_2x/golden-logo-template-free-png.png")
-  backgroundImage          String          @default("https://www.w3schools.com/w3images/forestbridge.jpg")
+  logoImageUrl             String              @default("https://static.vecteezy.com/system/resources/thumbnails/023/654/784/small_2x/golden-logo-template-free-png.png")
+  backgroundImage          String              @default("https://www.w3schools.com/w3images/forestbridge.jpg")
   entityTypes              String[]
   isVoiceRecognitionActive Boolean             @default(true)
   isActive                 Boolean             @default(true)
@@ -167,6 +167,7 @@ model EnvData {
 
   //  Relations
   envSettings envSettings @relation(fields: [envId], references: [id])
+  movements   Movements[] // Added relation to Movements
 }
 
 enum Role {
