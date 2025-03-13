@@ -3,8 +3,6 @@ import React, { createContext, useState, useEffect, useContext } from "react";
 
 interface EnvironmentConfig {
   backgroundImage: string;
-  logo: string;
-  sidebarLogo: string;
   title: string;
   highlightColor: string;
   zoneLabels: { [key: string]: string };
@@ -14,6 +12,7 @@ interface EnvironmentConfig {
   statisticHeader: string[];
   mapImageUrl: string;
   logoImageUrl: string;
+  sidebarLogoImageUrl: string;
 }
 
 interface ConfigContextType {
