@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
+import ColorPicker from "@/components/ui/color-wheel";
 
 const formSchema = z.object({
   name: z
@@ -29,6 +30,7 @@ const formSchema = z.object({
     .max(30, {
       message: "Name must be between 1 and 30 characters",
     }),
+  highlightColor: z.string(),
   picoLinked: z.boolean().default(false),
   securityEnabled: z.boolean().default(false),
   qrUrl: z.string().url({ message: "Invalid URL format" }).optional(),
@@ -210,6 +212,13 @@ export default function Create({ closeDialog }: CreateProps) {
     }
   };
 
+  const [selectedColor, setSelectedColor] = useState('#000000');
+
+  const handleColorSelection = (color: string) => {
+    setSelectedColor(color);
+  };
+
+
   const handleMapDataChange = (data: MapTableRowData[]) => {
     form.setValue("mapData", data);
   };
@@ -305,6 +314,20 @@ export default function Create({ closeDialog }: CreateProps) {
             )}
           />
         </div>
+
+        <FormField
+          control={form.control}
+          name="highlightColor"
+          render={({ field }) => (
+            <div className="mb-8">
+              <h2 className="underline">Pico Information</h2>
+              <span className="mr-4" style={{color:selectedColor}}>Environment color</span>
+              <FormControl>
+                <ColorPicker onColorChange={handleColorSelection} />
+              </FormControl>
+            </div>
+          )}
+        />
 
         <FormField
           control={form.control}
