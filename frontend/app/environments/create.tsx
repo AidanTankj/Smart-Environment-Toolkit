@@ -259,7 +259,7 @@ export default function Create({ closeDialog }: CreateProps) {
   return (
     <Form {...form}>
       <form
-        onSubmit={(e) => e.preventDefault()}
+        onSubmit={form.handleSubmit(onSubmit)} 
         className="mx-auto border p-6 text-black"
       >
         <FormField
@@ -434,7 +434,10 @@ export default function Create({ closeDialog }: CreateProps) {
                     <Image
                       src={field.value}
                       alt={`${type} preview`}
+                      width={80}
+                      height={80}
                       className="w-20 h-20 rounded"
+                      unoptimized
                     />
                   </div>
                 )}
