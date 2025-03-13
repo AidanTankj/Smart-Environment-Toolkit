@@ -9,7 +9,7 @@ interface ColorSelectorDropdownProps {
 
 export const ColorSelectorDropdown: React.FC<ColorSelectorDropdownProps> = ({ onColorSelect }) => {
   const colors = ["Blue", "Green", "Red", "Yellow", "White", "Pink"];
-  const [selectedColor, setSelectedColor] = useState<string>(colors[0]);
+  const [selectedColor, setSelectedColor] = useState<string>(colors[2]);
 
   const handleColorChange = (color: string) => {
     setSelectedColor(color);

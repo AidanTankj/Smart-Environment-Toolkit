@@ -34,9 +34,6 @@ const AlertsTable: React.FC<{ onDataChange: (data: TableRowData[]) => void }> = 
   ]);
 
   const [nextId, setNextId] = useState(2); // Start with ID 2
-
-  const [selectedColor, setSelectedColor] = useState<string>("Red");
-
   const handleColorSelection = (
     id: number,
     color: string
