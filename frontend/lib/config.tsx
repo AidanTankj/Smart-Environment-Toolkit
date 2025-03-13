@@ -13,6 +13,7 @@ interface EnvironmentConfig {
   checkinTabs: { value: string; label: string; content: string }[];
   statisticHeader: string[];
   mapImageUrl: string;
+  logoImageUrl: string;
 }
 
 interface ConfigContextType {
@@ -104,6 +105,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({
     <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>
   );
 };
+
 export const useConfig = () => {
   const context = useContext(ConfigContext);
   if (!context) {
