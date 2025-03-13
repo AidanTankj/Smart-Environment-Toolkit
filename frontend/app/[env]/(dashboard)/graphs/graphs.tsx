@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 import TimeSlider from "@/components/ui/time-slider";
+import { useConfig } from "@/lib/config";
 
 import { Line } from "react-chartjs-2";
 import {
@@ -47,6 +48,11 @@ export default function mapspage() {
       temp: 0,
     }),
   });
+  const { config } = useConfig();
+
+  if (!config) {
+    return <div>Loading config...</div>;
+  }
 
   const zones = ["1", "2", "3", "4", "5", "6"];
 
@@ -212,7 +218,7 @@ export default function mapspage() {
         >
           {/* Map */}
           <Image
-            src="/airport-map.png"
+            src={config?.mapImageUrl ? config.mapImageUrl : "/airport-map.png"}
             alt="Landscape Image"
             width={3400}
             height={1396}

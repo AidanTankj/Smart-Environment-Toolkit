@@ -46,8 +46,6 @@ export default function Mapspage() {
   });
 
   const zones = ["1", "2", "3", "4", "5", "6"];
-  const [selectedSection, setSelectedSection] = useState("home");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { config } = useConfig();
 
   if (!config) {
