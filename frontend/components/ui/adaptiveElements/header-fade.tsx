@@ -13,6 +13,7 @@ import { routes } from "@/app/airport/components/routes";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useConfig } from "@/lib/config";
+import { EnvironmentSelector } from "./environment-selector";
 
 interface NavMobileProps {
   setSelectedSection: (section: string) => void;
@@ -185,6 +186,19 @@ export function HeaderFadeDashboard({
             height={60}
             unoptimized={!!config?.logoImageUrl} // Disable optimization for external URLs
           />
+        </div>
+        <div className="ml-auto mr-2 flex mt-4 p-2 text-white text-sm rounded-lg">
+          <p className="" style={{
+    textShadow: `
+      -1px -1px 0 gray,
+      1px -1px 0 gray,
+      -1px 1px 0 gray,
+      1px 1px 0 gray
+    `,
+  }}>Current Environment: </p>
+        </div>
+        <div className=" mt-4 mr-5">
+          <EnvironmentSelector />
         </div>
         <div className="flex space-x-8">
           <CustomAlertDialog color={config.highlightColor} />

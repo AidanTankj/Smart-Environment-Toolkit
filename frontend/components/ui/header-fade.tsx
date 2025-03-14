@@ -12,6 +12,7 @@ import { Squash as Hamburger } from "hamburger-react";
 import { routes } from "@/app/airport/components/routes";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { EnvironmentSelector } from "./environment-selector";
 
 interface NavMobileProps {
   setSelectedSection: (section: string) => void;
@@ -232,6 +233,12 @@ export function HeaderFadeDashboard({
       >
         <div className="flex items-center">
           <Image src={logo} alt="Logo" width={250} height={42} />
+        </div>
+        <div className="ml-auto mr-2 flex mt-4 p-2 text-white text-sm rounded-lg">
+          <span>Current Environment: </span>
+        </div>
+        <div className=" mt-4 mr-5">
+          <EnvironmentSelector />
         </div>
         <div className="flex space-x-8">
           <CustomAlertDialog color="yellow"/>
