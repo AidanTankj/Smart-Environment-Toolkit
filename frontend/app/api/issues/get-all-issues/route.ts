@@ -7,10 +7,25 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
   }
 
+  // Get `id` from the query parameters
+  const { searchParams } = new URL(req.url);
+  const envId = searchParams.get("id");
+
+  if (!envId) {
+    return NextResponse.json(
+      { error: "ID parameter is required" },
+      { status: 400 },
+    );
+  }
+
   try {
     // Get all issues from db
     console.log("Getting all issues");
-    const issues = await prisma.announcements.findMany();
+    const issues = await prisma.issues.findMany({
+      where: {
+        envId: Number(envId),
+      },
+    });
 
     return NextResponse.json(
       {
