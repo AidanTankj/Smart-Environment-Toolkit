@@ -22,6 +22,8 @@ export async function GET(req: NextRequest) {
     // Fetch the environment settings from Prisma
     const environment = await prisma.envSettings.findUnique({
       where: { id: idAsNumber },
+      // Turn on the environment by setting `isActive` to true
+      data: { isActive: true },
     });
 
     if (!environment) {
