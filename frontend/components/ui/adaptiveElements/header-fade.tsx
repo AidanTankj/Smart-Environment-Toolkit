@@ -179,13 +179,7 @@ export function HeaderFadeDashboard({
           } max-lg:w-full `}
       >
         <div className="flex items-center">
-          <Image
-            src={config?.logoImageUrl || logo}
-            alt="logo"
-            width={60}
-            height={60}
-            unoptimized={!!config?.logoImageUrl} // Disable optimization for external URLs
-          />
+
         </div>
         <div className="ml-auto mr-2 flex mt-4 p-2 text-white text-sm rounded-lg">
           <p className="" style={{
