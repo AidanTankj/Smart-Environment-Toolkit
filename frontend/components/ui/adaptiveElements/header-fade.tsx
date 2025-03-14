@@ -177,7 +177,8 @@ export function HeaderFadeDashboard({
   const router = useRouter(); // If using Next.js app router
 
   const handleClick = () => {
-    router.back(); // Or router.push('/previous-page') with Next.js
+    // Got to root
+    router.push("/");
   };
   
   // ✅ Unconditionally call the timeout effect
