@@ -125,7 +125,7 @@ const EnvironmentsPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[url(/cheetowebp.webp)] bg-cover pb-10">
+    <div className="bg-[url(/cheetowebp.webp)] bg-cover min-h-screen pt-7 pb-16">
       s
       <div className="border-50 bg-white border-black rounded-3xl my-7 w-[70%] mx-auto overflow-hidden ">
 
