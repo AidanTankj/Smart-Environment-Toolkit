@@ -801,7 +801,7 @@ export function AddIssueForm({
   async function onSubmit(values: z.infer<typeof formSchemaIssue>) {
     console.log("Submitting Issue:", values);
 
-    const response = await fetch("/api/issues/new-issue", {
+    const response = await fetch(`/api/issues/new-issue?id=${config.id}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
