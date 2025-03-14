@@ -120,18 +120,18 @@ export default function Announcements() {
 
   return (
     <main className="overflow-hidden flex flex-col items-center w-full mt-10">
-      <section className="w-3/4 flex flex-col gap-4">
+      <section className="max-lg:w-[calc(95%)] w-3/4 flex flex-col gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <div className="flex">
+            <div className="flex max-lg:flex-col">
               <CardTitle>
-                <p className="flex text-3xl font-bold pl-1 max-lg:text-2xl max-lg:py-1">
+                <p className="flex text-3xl text-black font-bold pl-1 max-lg:text-2xl max-lg:py-1">
                 Announcements
                 </p>
               </CardTitle>
               <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
               <DialogTrigger asChild>
-                <Button className="ml-auto bg-green-600 text-white px-4 py-2 rounded-md">
+                <Button className="md:ml-auto bg-green-600 text-white px-4 py-2 rounded-md">
                   + New Announcement
                 </Button>
               </DialogTrigger>

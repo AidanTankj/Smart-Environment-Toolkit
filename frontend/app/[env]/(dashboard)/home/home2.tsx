@@ -115,8 +115,11 @@ export default function HomeOverview() {
   return (
     <div className="w-4/5 grid grid-cols-2 gap-6 p-8 my-auto pt-5 max-lg:grid-cols-1 max-lg:w-[100%] max-lg:mt-4 max-lg:p-4">
       <div className="mr-9">
+        <div className="flex flex-col">
+
+        
         <div
-          className="mt-40 max-lg:mt-7 text-6xl font-semibold" // Tailwind classes for size and weight
+          className="mt-40 max-lg:mt-1 text-xl " // Tailwind classes for size and weight
           style={{
             color: "#fff",
             fontFamily: "'Work Sans', sans-serif",
@@ -129,13 +132,19 @@ export default function HomeOverview() {
           Welcome to{" "}
         </div>
         <h1
-          className="p-2 overflow-hidden text-[clamp(50px,56px,60px)]"
+          className="mt-1 max-lg:mt-1 text-6xl font-semibold left-align" // Tailwind classes for size and weight
           style={{
-            textAlign: "right", // Explicitly set left alignment
+            color: "#fff",
+            fontFamily: "'Work Sans', sans-serif",
+            fontWeight: 900,
+            textShadow:
+              "0 0 2px black, 0 0 2px black, 0 0 2px black, 0 0 2px black", // Black shadow/outline
+            WebkitTextStroke: "1px black", //
           }}
         >
           {name || "Environment Name"}
         </h1>
+        </div>
       </div>
 
       <div className="col-span-1 flex flex-col gap-6">

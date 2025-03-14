@@ -45,10 +45,10 @@ const FileViewer = () => {
             name: "Audio 1",
             picoid: "1",
             url: "https://bbwpilnshzkzfndzjazh.supabase.co/storage/v1/object/public/voice//Noise00.wav", // Replace with a real audio URL for testing
-            timestamp: "2025-03-14T12:00:00Z",
+            timestamp: "2025-03-14T11:22:34Z",
             trigger: "Knife"
         },
-        {
+/*         {
             id: "2",
             name: "Audio 2",
             picoid: "2",
@@ -63,7 +63,7 @@ const FileViewer = () => {
             url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
             timestamp: "2025-03-14T09:15:00Z",
             trigger: "Just take it",
-        },
+        }, */
         // ... more mock files
     ];
 

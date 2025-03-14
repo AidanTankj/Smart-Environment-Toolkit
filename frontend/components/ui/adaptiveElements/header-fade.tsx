@@ -14,6 +14,7 @@ import { LogOut, SquareArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_CONFIG, useConfig } from "@/lib/config";
 import { EnvironmentSelector } from "./environment-selector";
+import { toast } from "sonner";
 
 interface NavMobileProps {
   setSelectedSection: (section: string) => void;
@@ -29,9 +30,35 @@ export const NavMobile: React.FC<NavMobileProps> = ({
   const ref = useRef(null);
   const router = useRouter(); // Use useRouter
   const { config } = useConfig();
+  const [loadingTimeout, setLoadingTimeout] = useState<boolean>(false);
 
-  if (!config) {
-    return <div>Loading config...</div>;
+  useEffect(() => {
+    if (!config || !config.name) {
+      const timeoutId = setTimeout(() => {
+        setLoadingTimeout(true);
+      }, 7000);
+
+      return () => clearTimeout(timeoutId);
+    }
+  }, [config]);
+
+  useEffect(() => {
+    if (loadingTimeout && (!config || !config.name)) {
+      toast.warning("Default configuration loaded.");
+    }
+  }, [loadingTimeout, config]);
+
+  const name =
+    config && config.name && !loadingTimeout
+      ? config.name
+      : DEFAULT_CONFIG.name;
+
+  if (!config || (!config.name && !loadingTimeout)) {
+    return (
+      <div className="rounded border bg-white text-black p-4 h-14">
+        Loading...
+      </div>
+    );
   }
 
   useClickAway(ref, () => setOpen(false));
@@ -42,6 +69,8 @@ export const NavMobile: React.FC<NavMobileProps> = ({
     router.push("/");
   };
 
+
+  
   return (
     <div ref={ref} className="lg:hidden mt-5">
       <Hamburger toggled={isOpen} size={20} toggle={setOpen} color="white" />
@@ -69,8 +98,8 @@ export const NavMobile: React.FC<NavMobileProps> = ({
               className="fixed left-[5%] right-0 top-[13%] p-5 z-50"
             >
               <p className="relative text-[clamp(1.2rem,8vw,3rem)] text-white left-[-1%] mb-7">
-                <span className="text-yellow-400 font-bold">Newcastle</span>{" "}
-                Airport<sup>®</sup>
+                <span className="text-yellow-400 font-bold">{name} </span>
+                <sup>®</sup>
               </p>
 
               <ul className="grid gap-2.5">
@@ -199,16 +228,16 @@ export function HeaderFadeDashboard({
         </div>
         <div>
         <button
-      onClick={handleClick}
-      className="flex items-center justify-center p-2 rounded-full ml-[calc(11rem)] mt-5 bg-gray-200 hover:bg-gray-300 transition-colors duration-200" // Added styling
-      aria-label="Go back" // Add accessibility
-    >
-      <SquareArrowLeft className="w-6 h-6 text-gray-700" /> {/* Adjusted icon size and color */}
-    </button>
+          onClick={handleClick}
+          className="flex items-center justify-center p-2 rounded-full ml-[calc(11rem)] max-lg:ml-0 mt-5 bg-gray-200 hover:bg-gray-300 transition-colors duration-200" // Added styling
+          aria-label="Go back" // Add accessibility
+        >
+          <SquareArrowLeft className="w-6 h-6 text-gray-700" /> {/* Adjusted icon size and color */}
+        </button>
         </div>
         
         <div className="ml-auto mr-2 flex mt-4 p-2 text-white text-sm rounded-lg">
-          <p className="" style={{
+          <p className="max-lg:hidden" style={{
           textShadow: `
             -1px -1px 0 gray,
             1px -1px 0 gray,

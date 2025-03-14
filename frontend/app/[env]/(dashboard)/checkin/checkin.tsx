@@ -121,10 +121,10 @@ export default function CheckIn() {
             onValueChange={setSelectedRole}
             value={selectedRole || (roles.length > 0 ? roles[0] : "")} // ✅ Ensure default selection
           >
-            <SelectTrigger className="w-72 h-[60px] bg-[#f3f3f3] rounded-[14px]">
+            <SelectTrigger className="w-[calc(95%)] h-[60px] bg-[#f3f3f3] rounded-[14px]">
               <SelectValue placeholder="Select a role" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="">
             {roles && roles.length > 0 ? (
       roles
         .filter((role) => typeof role === "string" && role.trim() !== "")
