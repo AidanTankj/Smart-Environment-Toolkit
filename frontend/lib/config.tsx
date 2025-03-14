@@ -55,8 +55,7 @@ export const DEFAULT_CONFIG: EnvironmentConfig = {
     { value: "ExampleEmergency4", label: "ExampleWeather", emoji: "⛅️" },
     { value: "ExampleEmergency5", label: "ExamplePower", emoji: "⚡️" },
   ],
-  entityTypes:[ "1,entitiy,1", "2,ett,1" ],
-  
+  entityTypes: ["1,entitiy,1", "2,ett,1"],
 };
 
 export const ConfigProvider: React.FC<ConfigProviderProps> = ({
@@ -64,46 +63,49 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({
   env,
 }) => {
   const [config, setConfig] = useState<EnvironmentConfig | null>(null);
+  const [isLoading, setIsLoading] = useState(true); // ✅ Track loading state
+
+  // Sample configuration
+  const defaultData = {
+    backgroundImage: "/airport-map.png",
+    logo: "/next.svg",
+    sidebarLogo: "/globe.svg",
+    title: "",
+    highlightColor: "#AA00F2",
+    zoneLabels: {
+      "1": "Checkmate",
+      "2": "Security man",
+      "3": "Gate 69",
+      "4": "Waiting Area",
+      "5": "Pleasure zone",
+      "6": "Gate 4(2)0",
+    },
+    deviceMarkers: [],
+    emergencies: [],
+    checkinTabs: [
+      {
+        value: "pototo",
+        label: "pototo",
+        content: "Pico registration for passengers.",
+      },
+      {
+        value: "tomata",
+        label: "tomata",
+        content: "Pico registration for staff members.",
+      },
+      {
+        value: "kumber",
+        label: "Lugkumbergage",
+        content: "Pico registration for luggage.",
+      },
+    ],
+  };
 
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        // Sample configuration
-        const defaultData = {
-          backgroundImage: "/airport-map.png",
-          logo: "/next.svg",
-          sidebarLogo: "/globe.svg",
-          title: "",
-          highlightColor: "#AA00F2",
-          zoneLabels: {
-            "1": "Checkmate",
-            "2": "Security man",
-            "3": "Gate 69",
-            "4": "Waiting Area",
-            "5": "Pleasure zone",
-            "6": "Gate 4(2)0",
-          },
-          deviceMarkers: [],
-          emergencies: [],
-          checkinTabs: [
-            {
-              value: "pototo",
-              label: "pototo",
-              content: "Pico registration for passengers.",
-            },
-            {
-              value: "tomata",
-              label: "tomata",
-              content: "Pico registration for staff members.",
-            },
-            {
-              value: "kumber",
-              label: "Lugkumbergage",
-              content: "Pico registration for luggage.",
-            },
-          ],
-        };
+      setIsLoading(true); // ✅ Set loading state at the start
 
+      try {
         // Turn off all environments before taking off others
         // This is a PUT request to the API
         const res = await fetch("/api/environment/turnoff", {
@@ -111,12 +113,11 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({
         });
 
         if (!res.ok) {
-          console.error("Failed to turn off all environments");
-          return;
+          console.error("❌ Failed to turn off all environments");
+          throw new Error("Environment reset failed");
         }
 
         // Turn on the selected environment
-
         const response = await fetch(`/api/environment/get?id=${env}`);
 
         if (!response.ok) {
@@ -138,6 +139,8 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({
       } catch (error) {
         console.error("Error fetching environment config:", error);
         setConfig(DEFAULT_CONFIG);
+      } finally {
+        setIsLoading(false); // ✅ Set loading state at the end
       }
     };
     fetchData();
