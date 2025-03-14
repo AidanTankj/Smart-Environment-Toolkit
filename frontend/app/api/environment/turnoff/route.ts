@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma"; // Adjust import path if necessary
+import { prisma } from "@/lib/prisma"; // Ensure the correct Prisma import path
 
-// New API to set all 'isActive' to false
 export async function PUT() {
   try {
-    // Update all `isActive` values to false
+    // Update all environments to be inactive
     const updatedEnvironments = await prisma.envSettings.updateMany({
       data: { isActive: false },
     });
@@ -12,7 +11,7 @@ export async function PUT() {
     return NextResponse.json(
       {
         message: "Successfully updated all environments to inactive",
-        updatedCount: updatedEnvironments.count, // Show how many were updated
+        updatedCount: updatedEnvironments.count, // Returns how many records were updated
       },
       { status: 200 },
     );
