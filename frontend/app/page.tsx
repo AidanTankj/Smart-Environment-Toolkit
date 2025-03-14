@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, MoreVertical } from "lucide-react";
 import '@/components/ui/css/fontface.css'
-import '@/components/ui/css/hoverfade.css'; 
 import {
   Popover,
   PopoverContent,

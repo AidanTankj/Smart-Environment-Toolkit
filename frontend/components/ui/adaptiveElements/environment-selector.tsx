@@ -10,7 +10,6 @@ import {
 import Link from "next/link";
 import { toast } from "sonner";
 import { DEFAULT_CONFIG, useConfig } from "@/lib/config";
-import '../css/hoverfade.css'; 
 
 interface EnvironmentOption {
   id: number;
