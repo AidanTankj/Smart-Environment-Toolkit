@@ -298,13 +298,7 @@ export default function Create({ closeDialog }: CreateProps) {
         />
 
         <div className="mb-8">
-          <h2 className="mb-3 underline">Map</h2>
-          <UploadCSV />
-        </div>
-
-        <div className="mb-8">
           <h2 className="mb-3 underline">Upload your database</h2>
-          <UploadFile />
           <FormField
             control={form.control}
             name="mapData"
