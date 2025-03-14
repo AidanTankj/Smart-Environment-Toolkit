@@ -20,7 +20,7 @@ export default function Home() {
 
                 <div className="w-1/2 relative max-lg:hidden"> {/* Hide on large screens and up */}
                     <Image
-                        src="/splashartpng.png"
+                        src="/cheetowebp.webp"
                         alt="Image"
                         width={500}
                         height={300}
