@@ -12,6 +12,17 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const body = await req.json();
     const { issueDate, issueType, issueDescription, issueZoneN } = body;
 
+    // Get `id` from the query parameters
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "ID parameter is required" },
+        { status: 400 },
+      );
+    }
+
     console.log("Request body:", body);
 
     // Validate input
@@ -33,6 +44,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         issueType,
         issueDesc: issueDescription,
         zoneN: issueZoneN,
+        envId: parseInt(id, 10),
       },
     });
 
