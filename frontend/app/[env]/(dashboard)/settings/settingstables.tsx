@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from "react";
 import {
-    Table,
-    TableHeader,
-    TableBody,
-    TableHead,
-    TableRow,
-    TableCell,
-  } from '@/components/ui/table';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Button } from '@/components/ui/button';
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 
-
-interface TableRowData  {
+interface TableRowData {
   id: number;
   alert: string;
   pico: string;
@@ -20,196 +19,151 @@ interface TableRowData  {
   sound: boolean;
 }
 
-interface EditableTableProps {
-    initialData: TableRowData[];
-    initialDataEntities: EntitiesTableRowData[];
-  }
+interface EntitiesTableProps {
+  data: EntitiesTableRowData[];
+  onDataChange: (data: EntitiesTableRowData[]) => void;
+}
 
-const AlertsTable: React.FC = () => {
-  const [tableData, setTableData] = useState<TableRowData[]>([
-    // Sample
-    { id: 1, alert: 'fire', pico: '1', light: 'Red', sound: true},
-    { id: 2, alert: 'flood', pico: '2', light: 'Green', sound: false},
-    
-  ]);
+interface AlertsTableProps {
+  data: TableRowData[];
+  onDataChange: (data: TableRowData[]) => void;
+}
+
+const AlertsTable: React.FC<AlertsTableProps> = ({ data, onDataChange }) => {
+  const [tableData, setTableData] = useState<TableRowData[]>(data);
+
+  useEffect(() => {
+    setTableData(data);
+  }, [data]);
+
+  useEffect(() => {
+    onDataChange(tableData); // ✅ Update form when table updates
+  }, [tableData, onDataChange]);
 
   const handleInputChange = (
     id: number,
     field: keyof TableRowData,
-    value: string | boolean
+    value: string | boolean,
   ) => {
-    setTableData((prevData) =>
-      prevData.map((row) =>
-        row.id === id ? { ...row, [field]: value } : row
-      )
+    const updatedData = tableData.map((row) =>
+      row.id === id ? { ...row, [field]: value } : row,
     );
-  };
-
-  const handleCheckboxChange = (
-    id: number,
-    field: keyof TableRowData,
-    checked: boolean
-  ) => {
-    setTableData((prevData) =>
-      prevData.map((row) =>
-        row.id === id ? { ...row, [field]: checked } : row
-      )
-    );
-  };
-
-  const handleSave = async () => {
-    try {
-      // Send datat to backend
-      const response = await fetch('/api/saveData', {
-      });
-  
-      if (response.ok) {
-        console.log('Data saved');
-      } else {
-        console.error('Failed to save data');
-      }
-    } catch (error) {
-      console.error('Error saving data:', error);
-    }
+    setTableData(updatedData);
+    onDataChange(updatedData);
   };
 
   return (
     <div className="bg-white rounded text-black p-6 flex flex-col">
-        <Table>
-        <TableHeader className="p-4">
-            <TableRow>
+      <Table>
+        <TableHeader>
+          <TableRow>
             <TableHead>Alert</TableHead>
             <TableHead>Pico</TableHead>
             <TableHead>Light</TableHead>
             <TableHead>Sound</TableHead>
-            <TableHead></TableHead>
-            </TableRow>
+          </TableRow>
         </TableHeader>
         <TableBody>
-            {tableData.map((row) => (
+          {tableData.map((row) => (
             <TableRow key={row.id}>
-                <TableCell>
+              <TableCell>
                 <Input
-                    type="text"
-                    value={row.alert}
-                    onChange={(e) => handleInputChange(row.id, 'alert', e.target.value)}
+                  type="text"
+                  value={row.alert}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "alert", e.target.value)
+                  }
                 />
-                </TableCell>
-                <TableCell>
-                <Input
-                    type="text"
-                    value={row.pico}
-                    onChange={(e) => handleInputChange(row.id, 'pico', e.target.value)}
+              </TableCell>
+              <TableCell>
+                <Checkbox
+                  checked={row.sound}
+                  onCheckedChange={(checked) =>
+                    handleInputChange(row.id, "sound", !!checked)
+                  }
                 />
-                </TableCell>
-                <TableCell>
-                <Input
-                    type="text"
-                    value={row.light}
-                    onChange={(e) => handleInputChange(row.id, 'light', e.target.value)}
-                />
-
-                </TableCell>
-                <TableCell>
-                <Checkbox className="ml-3"
-                    checked={row.sound}
-                    onCheckedChange={(checked) => handleCheckboxChange(row.id, 'sound', !!checked)}
-                />
-                </TableCell>
+              </TableCell>
             </TableRow>
-            ))}
+          ))}
         </TableBody>
-        </Table>
-        <div className="flex">
-          <Button className="mt-2 mr-auto">Add</Button>
-          <Button className="mt-2 ml-auto" onClick={handleSave}>Save Changes</Button>
-        </div>
+      </Table>
     </div>
   );
 };
 
-interface EntitiesTableRowData  {
+interface EntitiesTableRowData {
   id: number;
   types: string;
   permission: number;
 }
 
-export const EntitiesTable: React.FC = () => {
-  const [tableData, setTableData] = useState<EntitiesTableRowData[]>([
-    // Sample
-    { id: 1, types: 'Visitor', permission: 1},
-    { id: 2, types: 'Staff', permission: 2},
-    
-  ]);
+export const EntitiesTable: React.FC<EntitiesTableProps> = ({
+  data,
+  onDataChange,
+}) => {
+  const [tableData, setTableData] = useState<EntitiesTableRowData[]>(data);
+
+  useEffect(() => {
+    setTableData(data);
+  }, [data]);
+
+  useEffect(() => {
+    onDataChange(tableData); // ✅ Update form when table updates
+  }, [tableData, onDataChange]);
 
   const handleInputChange = (
     id: number,
     field: keyof EntitiesTableRowData,
-    value: string | boolean
+    value: string | number,
   ) => {
-    setTableData((prevData) =>
-      prevData.map((row) =>
-        row.id === id ? { ...row, [field]: value } : row
-      )
+    const updatedData = tableData.map((row) =>
+      row.id === id ? { ...row, [field]: value } : row,
     );
-  };
-
-  const handleSave = async () => {
-    try {
-      // Send datat to backend
-      const response = await fetch('/api/saveData', {
-      });
-  
-      if (response.ok) {
-        console.log('Data saved');
-      } else {
-        console.error('Failed to save data');
-      }
-    } catch (error) {
-      console.error('Error saving data:', error);
-    }
+    setTableData(updatedData);
+    onDataChange(updatedData);
   };
 
   return (
     <div className="bg-white rounded text-black p-6 flex flex-col">
-        <Table>
-        <TableHeader className="">
-            <TableRow>
+      <Table>
+        <TableHeader>
+          <TableRow>
             <TableHead>Types</TableHead>
             <TableHead>Permission</TableHead>
-            <TableHead></TableHead>
-            </TableRow>
+          </TableRow>
         </TableHeader>
         <TableBody>
-            {tableData.map((row) => (
+          {tableData.map((row) => (
             <TableRow key={row.id}>
-                <TableCell>
+              <TableCell>
                 <Input
-                    type="text"
-                    value={row.types}
-                    onChange={(e) => handleInputChange(row.id, 'types', e.target.value)}
+                  type="text"
+                  value={row.types}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "types", e.target.value)
+                  }
                 />
-                </TableCell>
-                <TableCell>
+              </TableCell>
+              <TableCell>
                 <Input
-                    type="number"
-                    value={row.permission}
-                    onChange={(e) => handleInputChange(row.id, 'permission', e.target.value)}
+                  type="number"
+                  value={row.permission}
+                  onChange={(e) =>
+                    handleInputChange(
+                      row.id,
+                      "permission",
+                      Number(e.target.value),
+                    )
+                  }
                 />
-                </TableCell>
+              </TableCell>
             </TableRow>
-            ))}
+          ))}
         </TableBody>
-        </Table>
-        <div className="flex">
-          <Button className="mt-2 mr-auto">Add</Button>
-          <Button className="mt-2 ml-auto" onClick={handleSave}>Save Changes</Button>
-        </div>
+      </Table>
     </div>
   );
 };
-
-
 
 interface MapTableRowData {
   id: number;
@@ -221,42 +175,32 @@ interface MapTableRowData {
   zone6: string;
 }
 
-export const MapTable: React.FC = () => {
-  const [tableData, setTableData] = useState<MapTableRowData[]>([
-    { id: 1, zone1: 'The loo', zone2: 'Johnson', zone3: 'The vesuvius', zone4: 'The Throne', zone5: 'The chamber', zone6: 'The shed' },
-  
-  ]);
+interface MapTableProps {
+  data: MapTableRowData[];
+  onDataChange: (data: MapTableRowData[]) => void;
+}
+
+export const MapTable: React.FC<MapTableProps> = ({ data, onDataChange }) => {
+  const [tableData, setTableData] = useState<MapTableRowData[]>(data);
+
+  useEffect(() => {
+    setTableData(data);
+  }, [data]);
+
+  useEffect(() => {
+    onDataChange(tableData); // ✅ Update form when table updates
+  }, [tableData, onDataChange]);
 
   const handleInputChange = (
     id: number,
     field: keyof MapTableRowData,
-    value: string | number | boolean
+    value: string,
   ) => {
-    setTableData((prevData) =>
-      prevData.map((row) =>
-        row.id === id ? { ...row, [field]: value } : row
-      )
+    const updatedData = tableData.map((row) =>
+      row.id === id ? { ...row, [field]: value } : row,
     );
-  };
-
-  const handleSave = async () => {
-    try {
-      const response = await fetch('/api/customData', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(tableData),
-      });
-
-      if (response.ok) {
-        console.log('Custom data saved');
-      } else {
-        console.error('Failed to save custom data');
-      }
-    } catch (error) {
-      console.error('Error saving custom data:', error);
-    }
+    setTableData(updatedData);
+    onDataChange(updatedData);
   };
 
   return (
@@ -267,40 +211,6 @@ export const MapTable: React.FC = () => {
             <TableHead>Zone 1</TableHead>
             <TableHead>Zone 2</TableHead>
             <TableHead>Zone 3</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {tableData.map((row) => (
-            <TableRow key={row.id}>
-              <TableCell>
-                <Input
-                  type="text"
-                  value={row.zone1}
-                  onChange={(e) => handleInputChange(row.id, 'zone1', e.target.value)}
-                />
-              </TableCell>
-              <TableCell>
-                <Input
-                  type="text"
-                  value={row.zone2}
-                  onChange={(e) => handleInputChange(row.id, 'zone2', e.target.value)}
-                />
-              </TableCell>
-              <TableCell>
-                <Input
-                  type="text"
-                  value={row.zone3}
-                  onChange={(e) => handleInputChange(row.id, 'zone3', e.target.value)}
-                />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-
-      <Table className="">
-        <TableHeader>
-          <TableRow>
             <TableHead>Zone 4</TableHead>
             <TableHead>Zone 5</TableHead>
             <TableHead>Zone 6</TableHead>
@@ -309,41 +219,29 @@ export const MapTable: React.FC = () => {
         <TableBody>
           {tableData.map((row) => (
             <TableRow key={row.id}>
-              <TableCell>
-              <Input
-                  type="text"
-                  value={row.zone4}
-                  onChange={(e) => handleInputChange(row.id, 'zone4', e.target.value)}
-                />
-              </TableCell>
-              <TableCell>
-                <Input
-                  type="text"
-                  value={row.zone5}
-                  onChange={(e) => handleInputChange(row.id, 'zone5', e.target.value)}
-                />
-              </TableCell>
-              <TableCell>
-                <Input
-                  type="text"
-                  value={row.zone6}
-                  onChange={(e) => handleInputChange(row.id, 'zone6', e.target.value)}
-                />
-              </TableCell>
+              {Object.keys(row)
+                .filter((key) => key !== "id")
+                .map((key) => (
+                  <TableCell key={key}>
+                    <Input
+                      type="text"
+                      value={row[key]}
+                      onChange={(e) =>
+                        handleInputChange(
+                          row.id,
+                          key as keyof MapTableRowData,
+                          e.target.value,
+                        )
+                      }
+                    />
+                  </TableCell>
+                ))}
             </TableRow>
           ))}
         </TableBody>
       </Table>
-
-      <Button className="self-end mt-2" onClick={handleSave}>Save Changes</Button>
     </div>
   );
 };
 
-
-
-
 export default AlertsTable;
-
-
-
