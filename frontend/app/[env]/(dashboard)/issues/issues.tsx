@@ -15,53 +15,116 @@ import {
 } from "@/components/ui/table";
 
 import { useEffect, useState } from "react";
-
-import { AddIssue } from "@/components/ui/adaptiveElements/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function Issues() {
   const { config } = useConfig();
+  const [issues, setIssues] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  
+  // Form states
+  const [issueDate, setIncidentDate] = useState("");
+  const [issueType, setIssueType] = useState<number | null>(null);
+  const [issueDesc, setIssueDesc] = useState("");
+  const [emergencyTypes, setEmergencyTypes] = useState<EmergencyType[]>([]);
+
+  interface EmergencyType {
+    id: number;
+    label: string;
+  }
+
+  // Fetch emergency labels for the active environment
+  useEffect(() => {
+    const fetchEmergencyTypes = async () => {
+      try {
+        const response = await fetch("/api/emergency");
+        if (!response.ok) throw new Error("Failed to fetch emergency types");
+
+        const data: EmergencyType[] = await response.json();
+        console.log("Fetched emergency types:", data);
+        setEmergencyTypes(data);
+      } catch (err) {
+        console.error("Error fetching emergency types:", err);
+      }
+    };
+
+    fetchEmergencyTypes();
+  }, []);
+
   const fetchIssues = async () => {
     try {
-      const res = await fetch(`/api/issues/get-all-issues?id=${config?.id}`);
-      console.log(res);
-      if (!res.ok) {
-        throw new Error("Failed to fetch issues");
-      }
+      const res = await fetch("/api/issues/get-all-issues");
+      if (!res.ok) throw new Error("Failed to fetch issues");
       const data = await res.json();
-      console.log("all issues", data);
-      // Order data.issues by issueDate in descending order
-      data.issues.sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
-
       setIssues(data.issues);
     } catch (error) {
-      console.error(error);
+      console.error("Error fetching issues:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  // Fetch the list of all the issues raised in the Airport
+  // Set current date when clicking "Now"
+  const handleSetCurrentDate = () => {
+    const now = new Date().toISOString().slice(0, 16); // Format: YYYY-MM-DDTHH:mm
+    setIncidentDate(now);
+  };
+
   useEffect(() => {
+    fetchIssues();
     const interval = setInterval(fetchIssues, 3000);
     return () => clearInterval(interval);
   }, []);
 
-  const [issues, setIssues] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Handle issue submission
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!issueDate || !issueType || !issueDesc) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/issues/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          issueDate,
+          issueType,
+          issueDesc,
+          zoneN: 1,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("Issue submitted successfully!");
+        setDialogOpen(false);
+        fetchIssues();
+      } else {
+        alert(`Error: ${data.error}`);
+      }
+    } catch (error) {
+      alert(`Error: ${error}`);
+    }
+  };
 
   return (
     <main className="overflow-hidden flex flex-col items-center w-full">
       <section className="w-3/4 flex flex-col gap-4">
-        <AddIssue onIssueAdded={fetchIssues} />
         <Card>
           <CardHeader className="pb-2">
-            <div className="flex">
+            <div className="flex justify-between">
               <CardTitle>
-                <p className="flex text-3xl font-bold pl-1 max-lg:text-2xl max-lg:py-1">
-                  Issues
-                </p>
+                <p className="text-3xl font-bold">Issues</p>
               </CardTitle>
-              <AddIssue onIssueAdded={fetchIssues} />
+              <Button onClick={() => setDialogOpen(true)}>Add Issue</Button>
             </div>
           </CardHeader>
           <CardContent>
@@ -69,12 +132,10 @@ export default function Issues() {
               <p>Loading...</p>
             ) : (
               <Table>
-                <TableCaption>
-                  A list of all the issues raised in the Airport
-                </TableCaption>
+                <TableCaption>A list of all the issues raised in the Airport</TableCaption>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[100px]">Issue ID</TableHead>
+                    <TableHead>Issue ID</TableHead>
                     <TableHead>Type</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead>Zone Number</TableHead>
@@ -86,27 +147,16 @@ export default function Issues() {
                   {issues.length > 0 ? (
                     issues.map((issue) => (
                       <TableRow key={issue.issueId}>
-                        <TableCell className="font-medium">
-                          {issue.issueId}
-                        </TableCell>
+                        <TableCell className="font-medium">{issue.issueId}</TableCell>
                         <TableCell>{issue.issueType}</TableCell>
                         <TableCell>{issue.issueDesc}</TableCell>
                         <TableCell>{issue.zoneN}</TableCell>
+                        <TableCell>{new Date(issue.issueDate).toLocaleString()}</TableCell>
                         <TableCell>
-                          {new Date(issue.issueDate).toLocaleString()}
-                        </TableCell>
-                        <TableCell className="m-0">
-                          {issue.alert === true ? (
-                            <Button className="max-lg:hidden px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-opacity-80">
-                              Active
-                            </Button>
+                          {issue.alert ? (
+                            <Button className="bg-gray-500 text-white">Active</Button>
                           ) : (
-                            <EmergencyAlertDialog
-                              issueId={issue.issueId}
-                              issueType={issue.issueType}
-                              issueZoneN={issue.zoneN}
-                              onSubmitAlert={fetchIssues}
-                            />
+                            <EmergencyAlertDialog issueId={issue.issueId} issueType={issue.issueType} issueZoneN={issue.zoneN} onSubmitAlert={fetchIssues} />
                           )}
                         </TableCell>
                       </TableRow>
@@ -124,6 +174,40 @@ export default function Issues() {
           </CardContent>
         </Card>
       </section>
+
+      {/* Add Issue Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Issue</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col gap-4">
+            <div>
+              <Label>Issue Type</Label>
+              <Select onValueChange={(value) => setIssueType(parseInt(value, 10))}>
+                <SelectTrigger className="w-72 h-[60px] bg-[#f3f3f3] rounded-[14px]">
+                  <SelectValue placeholder="Choose from dropdown" />
+                </SelectTrigger>
+                <SelectContent>
+                  {emergencyTypes.map(({ id, label }) => (
+                    <SelectItem key={id} value={id.toString()}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Date and Time</Label>
+              <Input type="datetime-local" value={issueDate} onChange={(e) => setIncidentDate(e.target.value)} />
+              <Button onClick={handleSetCurrentDate}>Now</Button>
+            </div>
+            <div>
+              <Label>Description</Label>
+              <Input value={issueDesc} onChange={(e) => setIssueDesc(e.target.value)} placeholder="Enter issue description" />
+            </div>
+          </div>
+          <Button onClick={handleSubmit}>Submit</Button>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

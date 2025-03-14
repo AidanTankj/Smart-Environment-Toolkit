@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 // Define the API handler
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -8,6 +8,26 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 
   try {
+    const supabase: SupabaseClient = createClient(
+      process.env.SUPABASE_URL as string,
+      process.env.SUPABASE_KEY as string
+    );
+
+    const { data: envData, error: envError } = await supabase
+      .from("envSettings")
+      .select("id")
+      .eq("isActive", true)
+      .single();
+
+    if (envError) {
+      console.error("Error fetching active environment:", envError);
+      return NextResponse.json({ error: "Error fetching active environment" }, { status: 500 });
+    }
+
+    if (!envData) {
+      return NextResponse.json({ error: "No active environment found" }, { status: 404 });
+    }
+
     // Get the request body
     const body = await req.json();
     const { issueDate, issueType, issueDescription, issueZoneN } = body;
@@ -38,13 +58,22 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     // Create a new issue
     console.log("Creating a new issue");
-    await prisma.issues.create({
+    // await prisma.issues.create({
+    //   data: {
+    //     issueDate: formattedDate,
+    //     issueType,
+    //     issueDesc: issueDescription,
+    //     zoneN: issueZoneN,
+    //     envId: parseInt(id, 10),
+    //   },
+    // });
+    const { error: insertError } = await supabase.from("Issues").insert({
       data: {
         issueDate: formattedDate,
         issueType,
         issueDesc: issueDescription,
         zoneN: issueZoneN,
-        envId: parseInt(id, 10),
+        envId: envData.id,
       },
     });
 
