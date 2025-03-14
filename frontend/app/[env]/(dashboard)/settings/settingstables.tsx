@@ -30,26 +30,24 @@ interface AlertsTableProps {
 }
 
 const AlertsTable: React.FC<AlertsTableProps> = ({ data, onDataChange }) => {
-  const [tableData, setTableData] = useState<TableRowData[]>(data);
+  const [tableData, setTableData] = useState<TableRowData[]>([]);
 
   useEffect(() => {
-    setTableData(data);
+    setTableData(data || []);
   }, [data]);
 
   useEffect(() => {
-    onDataChange(tableData); // ✅ Update form when table updates
-  }, [tableData, onDataChange]);
+    onDataChange(tableData);
+  }, [tableData]);
 
   const handleInputChange = (
     id: number,
     field: keyof TableRowData,
     value: string | boolean,
   ) => {
-    const updatedData = tableData.map((row) =>
-      row.id === id ? { ...row, [field]: value } : row,
+    setTableData((prevData) =>
+      prevData.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     );
-    setTableData(updatedData);
-    onDataChange(updatedData);
   };
 
   return (
@@ -72,6 +70,24 @@ const AlertsTable: React.FC<AlertsTableProps> = ({ data, onDataChange }) => {
                   value={row.alert}
                   onChange={(e) =>
                     handleInputChange(row.id, "alert", e.target.value)
+                  }
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.pico}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "pico", e.target.value)
+                  }
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.light}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "light", e.target.value)
                   }
                 />
               </TableCell>
@@ -101,26 +117,24 @@ export const EntitiesTable: React.FC<EntitiesTableProps> = ({
   data,
   onDataChange,
 }) => {
-  const [tableData, setTableData] = useState<EntitiesTableRowData[]>(data);
+  const [tableData, setTableData] = useState<EntitiesTableRowData[]>([]);
 
   useEffect(() => {
-    setTableData(data);
+    setTableData(data || []);
   }, [data]);
 
   useEffect(() => {
-    onDataChange(tableData); // ✅ Update form when table updates
-  }, [tableData, onDataChange]);
+    onDataChange(tableData);
+  }, [tableData]);
 
   const handleInputChange = (
     id: number,
     field: keyof EntitiesTableRowData,
     value: string | number,
   ) => {
-    const updatedData = tableData.map((row) =>
-      row.id === id ? { ...row, [field]: value } : row,
+    setTableData((prevData) =>
+      prevData.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     );
-    setTableData(updatedData);
-    onDataChange(updatedData);
   };
 
   return (
@@ -181,26 +195,24 @@ interface MapTableProps {
 }
 
 export const MapTable: React.FC<MapTableProps> = ({ data, onDataChange }) => {
-  const [tableData, setTableData] = useState<MapTableRowData[]>(data);
+  const [tableData, setTableData] = useState<MapTableRowData[]>([]);
 
   useEffect(() => {
-    setTableData(data);
+    setTableData(data || []);
   }, [data]);
 
   useEffect(() => {
-    onDataChange(tableData); // ✅ Update form when table updates
-  }, [tableData, onDataChange]);
+    onDataChange(tableData);
+  }, [tableData]);
 
   const handleInputChange = (
     id: number,
     field: keyof MapTableRowData,
     value: string,
   ) => {
-    const updatedData = tableData.map((row) =>
-      row.id === id ? { ...row, [field]: value } : row,
+    setTableData((prevData) =>
+      prevData.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     );
-    setTableData(updatedData);
-    onDataChange(updatedData);
   };
 
   return (
@@ -219,23 +231,60 @@ export const MapTable: React.FC<MapTableProps> = ({ data, onDataChange }) => {
         <TableBody>
           {tableData.map((row) => (
             <TableRow key={row.id}>
-              {Object.keys(row)
-                .filter((key) => key !== "id")
-                .map((key) => (
-                  <TableCell key={key}>
-                    <Input
-                      type="text"
-                      value={row[key]}
-                      onChange={(e) =>
-                        handleInputChange(
-                          row.id,
-                          key as keyof MapTableRowData,
-                          e.target.value,
-                        )
-                      }
-                    />
-                  </TableCell>
-                ))}
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone1}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "zone1", e.target.value)
+                  }
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone2}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "zone2", e.target.value)
+                  }
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone3}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "zone3", e.target.value)
+                  }
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone4}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "zone4", e.target.value)
+                  }
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone5}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "zone5", e.target.value)
+                  }
+                />
+              </TableCell>
+              <TableCell>
+                <Input
+                  type="text"
+                  value={row.zone6}
+                  onChange={(e) =>
+                    handleInputChange(row.id, "zone6", e.target.value)
+                  }
+                />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

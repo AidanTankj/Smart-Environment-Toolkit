@@ -255,42 +255,35 @@ export default function Create({ closeDialog }: CreateProps) {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleJSONUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+const handleJSONUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const jsonData: FormValues = JSON.parse(e.target?.result as string);
-        console.log("Loaded JSON Data:", jsonData);
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const jsonData: FormValues = JSON.parse(e.target?.result as string);
+      console.log("Loaded JSON Data:", jsonData);
 
-        // ✅ Set form values
-        Object.keys(jsonData).forEach((key) => {
-          form.setValue(
-            key as keyof FormValues,
-            jsonData[key as keyof FormValues],
-          );
-        });
+      // ✅ Set form values
+      Object.keys(jsonData).forEach((key) => {
+        form.setValue(key as keyof FormValues, jsonData[key as keyof FormValues]);
+      });
 
-        // ✅ Sync Tables by updating both State and Form Values
-        setMapData(jsonData.mapData ?? []);
-        setEntitiesData(jsonData.entitiesData ?? []);
-        setAlertsData(jsonData.alertsData ?? []);
+      // ✅ Update Tables
+      setMapData(jsonData.mapData ?? []);
+      setEntitiesData(jsonData.entitiesData ?? []);
+      setAlertsData(jsonData.alertsData ?? []);
 
-        form.setValue("mapData", jsonData.mapData ?? []);
-        form.setValue("entitiesData", jsonData.entitiesData ?? []);
-        form.setValue("alertsData", jsonData.alertsData ?? []);
-
-        toast.success("Form populated from JSON file!");
-      } catch (error) {
-        console.error("Invalid JSON file:", error);
-        toast.error("Invalid JSON file. Please check the format.");
-      }
-    };
-
-    reader.readAsText(file);
+      toast.success("Form populated from JSON file!");
+    } catch (error) {
+      console.error("Invalid JSON file:", error);
+      toast.error("Invalid JSON file. Please check the format.");
+    }
   };
+
+  reader.readAsText(file);
+};
 
   const handleColorSelection = (color: string) => {
     setSelectedColor(color);
