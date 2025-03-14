@@ -1,23 +1,47 @@
+"use client"; // This ensures it's a client component
+
 import { StaffData, columns } from "./columns";
 import { DataTable } from "./data-table";
+import { useConfig } from "@/lib/config";
+import { useEffect, useState } from "react";
 
-async function getData(): Promise<StaffData[]> {
+function useStaffData(): StaffData[] {
+  const { config } = useConfig();
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+  const [data, setData] = useState<StaffData[]>([]);
 
-  const response = await fetch(`${baseUrl}/api/get-info/all-staff-info`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    credentials: "include",
-  });
+  useEffect(() => {
+    if (!config?.id) return; // Prevents fetching when config is not ready
 
-  const data = await response.json();
-  return data.decryptedStaffs;
+    const fetchData = async () => {
+      try {
+        const response = await fetch(
+          `${baseUrl}/api/get-info/staff-envData?id=${config.id}`,
+        );
+        const result = await response.json();
+        console.log("Raw Staff Data:", result.staff);
+
+        // Transform data to match table format
+        setData(
+          (result.staff || []).map((staff) => ({
+            staffId: staff.id,
+            username: `${staff.name} ${staff.surname}`, // Merge name and surname
+          })),
+        );
+      } catch (error) {
+        console.error("Error fetching staff data:", error);
+      }
+    };
+
+    fetchData();
+  }, [config.id]);
+
+  console.log("Formatted Staff Data for Table:", data);
+  return data;
 }
 
-export default async function DemoPage() {
-  const data = await getData();
+export default function DemoPage() {
+  const data = useStaffData(); // Use the hook to get the data
 
   return (
     <div className="container mx-auto py-10 max-lg:mx-0">
