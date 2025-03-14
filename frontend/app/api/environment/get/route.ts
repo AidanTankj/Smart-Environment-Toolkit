@@ -20,11 +20,11 @@ export async function GET(req: NextRequest) {
     const idAsNumber = parseInt(id, 10);
 
     // Fetch the environment first
-    const env = await prisma.envSettings.findUnique({
+    const environment = await prisma.envSettings.findUnique({
       where: { id: idAsNumber },
     });
 
-    if (!env) {
+    if (!environment) {
       return NextResponse.json(
         { error: `No environment found for ID: ${id}` },
         { status: 404 },
@@ -32,24 +32,33 @@ export async function GET(req: NextRequest) {
     }
 
     // Update `isActive` to true
-    await prisma.envSettings.update({
+    let updatedEnvironment = await prisma.envSettings.update({
       where: { id: idAsNumber },
       data: { isActive: true },
     });
 
-    // Return the updated environment settings
-    const updatedEnvironment = await prisma.envSettings.findUnique({
+    if (!updatedEnvironment) {
+      return NextResponse.json(
+        { error: `Failed to update environment ID: ${id}` },
+        { status: 500 },
+      );
+    }
+
+    updatedEnvironment = await prisma.envSettings.findUnique({
       where: { id: idAsNumber },
       include: { emergencySettings: true },
     });
 
+    if (!updatedEnvironment) {
+      return NextResponse.json(
+        { error: `Failed to fetch updated environment ID: ${id}` },
+        { status: 500 },
+      );
+    }
 
-    return NextResponse.json(
-      {
-        updatedEnvironment,
-      },
-      { status: 200 },
-    );
+    console.log(`✅ Successfully updated environment ID ${id} to active`);
+
+    return NextResponse.json(updatedEnvironment, { status: 200 });
   } catch (error) {
     console.error(
       "❌ Error fetching and updating environment settings:",
