@@ -31,6 +31,7 @@ import {
 import Create from "./environments/create";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import UploadCSV from "./environments/UploadCSV";
 
 interface EnvironmentOption {
   id: number;
@@ -185,6 +186,24 @@ const EnvironmentsPage: React.FC = () => {
                       e.stopPropagation(); // Stop propagation here
                     }}
                   >
+
+<Dialog>
+                      <DialogTrigger asChild>
+                        <Button className="bg-white w-full justify-start text-red-500">
+                          UploadCSV
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="">
+                        <DialogHeader>
+                          <DialogTitle>Upload CSV</DialogTitle>
+                          <DialogDescription>
+                            Upload database entitites.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <UploadCSV />
+                      </DialogContent>
+                    </Dialog>
+                        
                     <Dialog>
                       <DialogTrigger asChild>
                         <Button className="bg-white w-full justify-start text-red-500">
@@ -237,6 +256,7 @@ const EnvironmentsPage: React.FC = () => {
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
+                    
                   </PopoverContent>
                 </Popover>
               </div>
