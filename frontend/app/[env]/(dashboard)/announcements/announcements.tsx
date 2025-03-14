@@ -1,8 +1,12 @@
 "use client";
-import { EmergencyAlertDialog } from "@/components/ui/alert-dialog";
-
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -10,12 +14,12 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow
 } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 
-import { useEffect, useState } from "react";
-
-import { AddIssue } from "@/components/ui/dialog";
 
 interface Announcement {
   id: number;
@@ -74,6 +78,33 @@ export default function Announcements() {
     }
   };
 
+  // ✅ Handle Creating New Announcement
+  const handleCreateAnnouncement = async () => {
+    if (!title || !content) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/announcements/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create announcement");
+      }
+
+      setTitle("");
+      setContent("");
+      setIsModalOpen(false);
+      fetchAnnouncements(); // Refresh announcements list
+    } catch (error) {
+      console.error("Error creating announcement:", error);
+    }
+  };
+
   // Fetch the list of all the issues raised in the Airport
   useEffect(() => {
     const interval = setInterval(fetchAnnouncements, 3000);
@@ -83,11 +114,13 @@ export default function Announcements() {
   //const [issues, setIssues] = useState([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
 
   return (
     <main className="overflow-hidden flex flex-col items-center w-full">
       <section className="w-3/4 flex flex-col gap-4">
-        <AddIssue onIssueAdded={fetchAnnouncements} />
         <Card>
           <CardHeader className="pb-2">
             <div className="flex">
@@ -96,7 +129,38 @@ export default function Announcements() {
                 Announcements
                 </p>
               </CardTitle>
-              <AddIssue onIssueAdded={fetchAnnouncements} />
+              <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+              <DialogTrigger asChild>
+                <Button className="ml-auto bg-green-600 text-white px-4 py-2 rounded-md">
+                  + New Announcement
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Create Announcement</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <Input
+                    type="text"
+                    placeholder="Title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="w-full p-2 border rounded-lg"
+                  />
+                  <Textarea
+                    placeholder="Announcement content..."
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    className="w-full p-2 border rounded-lg"
+                  />
+                </div>
+                <DialogFooter>
+                  <Button className="bg-blue-600 text-white px-4 py-2 rounded-md" onClick={handleCreateAnnouncement}>
+                    Post
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
             </div>
           </CardHeader>
           <CardContent>
