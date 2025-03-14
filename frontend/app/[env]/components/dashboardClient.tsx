@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {HeaderFadeDashboard} from "@/components/ui/adaptiveElements/header-fade";
 import Sidebar from "@/components/ui/adaptiveElements/sidebar1";
 import React from "react";
@@ -15,10 +15,40 @@ export default function DashboardClient({ pages }: DashboardClientProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { config} = useConfig();
 
-  if (!config) {
-      return <div>Loading config...</div>;
-    }
+  const [isLoading, setIsLoading] = useState(false);
+  const [configLoaded, setConfigLoaded] = useState(false);
 
+  useEffect(() => {
+    if (config) {
+      setConfigLoaded(true); // Config has loaded
+      setIsLoading(true); // Start showing loading
+      const timer = setTimeout(() => {
+        setIsLoading(false); // Stop showing loading after 2 seconds
+      }, 2000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [config]);
+
+  if (!config) {
+    return <div className="bg-black"></div>; // Still show loading if initial config load is happening
+  }
+
+  if (isLoading && configLoaded) {
+    return <div className=" w-full h-full justify-center items-center flex fixed"
+    style={{ backgroundImage: config.backgroundImage
+
+    }}> 
+      <img className="mx-auto "
+    src={config.logoImageUrl}
+    alt="Spinning Image"
+    style={{
+    animation: 'spin 2s linear infinite', // Apply the animation
+    width: 100,
+    height: 100,
+     }}
+     /></div>; // Show loading for 2 seconds after config is loaded
+  }
 
   return (
     <div className="flex min-h-screen bg-cover bg-no-repeat w-full bg-[size:35%]"
