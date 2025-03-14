@@ -89,7 +89,7 @@ export const EnvironmentSelector: React.FC = () => {
       
       <Select onValueChange={handleSelectChange}>
         <SelectTrigger className="bg-white">
-          <SelectValue placeholder={name} />
+          <SelectValue placeholder={config.name || "Change Environment"} />
         </SelectTrigger>
         <SelectContent>
           {environments.map((env, index) => (
