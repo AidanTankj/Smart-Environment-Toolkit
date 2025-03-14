@@ -104,6 +104,16 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({
           ],
         };
 
+        // Turn off all environments before taking off others
+        const response = await fetch(`/api/environment/turnoff`);
+
+        if (!response.ok) {
+          console.error("Failed to turn off all environments");
+          return;
+        }
+
+        // Turn on the selected environment
+
         const response = await fetch(`/api/environment/get?id=${env}`);
 
         if (!response.ok) {
