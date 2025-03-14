@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import '@/components/ui/css/fontshadow.css'
 import '@/components/ui/css/gambetta.css'
-import { useTemperature } from "./temperaturecontext";
+import { useTemperature } from "./TemperatureContext";
 
 interface Announcement {
   id: number;
@@ -121,7 +121,7 @@ export default function HomeOverview() {
             textShadow: '0 0 2px black, 0 0 2px black, 0 0 2px black, 0 0 2px black', // Black shadow/outline
             WebkitTextStroke: '1px black', //
           }} >Welcome to </div>
-        <h1 contenteditable className="p-2 overflow-hidden text-[clamp(50px,56px,60px)]" style={{
+        <h1 className="p-2 overflow-hidden text-[clamp(50px,56px,60px)]" style={{
         textAlign: 'right', // Explicitly set left alignment
       }}
       >{name || 'Environment Name'}</h1>

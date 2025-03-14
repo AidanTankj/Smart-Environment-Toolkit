@@ -1,5 +1,5 @@
 // layout.tsx or _app.tsx
-import { TemperatureProvider } from "./home/temperaturecontext";
+import { TemperatureProvider } from "./home/TemperatureContext";
 
 export default function RootLayout({
   children,
