@@ -9,10 +9,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // AudioPlayer.tsx (No changes needed here)
 import React, { useState, useRef } from 'react';
-import { AudioViewer } from '@/components/ui/dialog';
+import { AudioViewer, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 interface AudioPlayerProps {
     src: string;
@@ -20,17 +22,21 @@ interface AudioPlayerProps {
 }
 
 interface AudioFile {
+
     id: string;
     name: string;
     url: string;
     timestamp: string;
     picoid?: string;
+    trigger: string;
 }
 
 const FileViewer = () => {
     const [audioFiles, setAudioFiles] = useState<AudioFile[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [open, setOpen] = useState(false);
+    const [selectedAudio, setSelectedAudio] = useState<AudioFile | null>(null);
 
     // Mock Data (for testing)
     const mockAudioFiles: AudioFile[] = [
@@ -39,7 +45,8 @@ const FileViewer = () => {
             name: "Audio 1",
             picoid: "1",
             url: "https://bbwpilnshzkzfndzjazh.supabase.co/storage/v1/object/public/voice//Noise00.wav", // Replace with a real audio URL for testing
-            timestamp: "2024-10-27T10:00:00Z",
+            timestamp: "2024-10-27T12:00:00Z",
+            trigger: "Knife"
         },
         {
             id: "2",
@@ -47,6 +54,7 @@ const FileViewer = () => {
             picoid: "2",
             url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
             timestamp: "2024-10-27T11:30:00Z",
+            trigger: "Bomb",
         },
         {
             id: "3",
@@ -54,6 +62,7 @@ const FileViewer = () => {
             picoid: "3",
             url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
             timestamp: "2024-10-27T09:15:00Z",
+            trigger: "Just take it",
         },
         // ... more mock files
     ];
@@ -112,8 +121,11 @@ const FileViewer = () => {
                             <TableRow>
                                 <TableHead className="w-[100px]">Name</TableHead>
                                 <TableHead>Pico ID</TableHead>
+                                <TableHead>Trigger Word</TableHead>
                                 <TableHead>Timestamp</TableHead>
                                 <TableHead>Actions</TableHead>
+                                
+
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -121,10 +133,12 @@ const FileViewer = () => {
                                 <TableRow key={file.id}>
                                     <TableCell>{file.name}</TableCell>
                                     <TableCell>{file.picoid}</TableCell>
+                                    <TableCell>{file.trigger}</TableCell>
                                     <TableCell>{new Date(file.timestamp).toLocaleString()}</TableCell>
                                     <TableCell>
                                         <AudioViewer audioFile={file} />
                                     </TableCell>
+                                    
                                 </TableRow>
                             ))}
                         </TableBody>

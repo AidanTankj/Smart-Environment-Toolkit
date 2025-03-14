@@ -30,7 +30,7 @@ export const DEFAULT_CONFIG: EnvironmentConfig = {
   name: "Environment name",
   backgroundImage: "/images/default-bg.jpg",
   title: "Example Application Title",
-  highlightColor: "#007bff",
+  highlightColor: "#880808",
   zoneLabels: {
     "1": "Example Zone 1",
     "2": "Example Zone 2",

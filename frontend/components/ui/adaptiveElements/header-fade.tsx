@@ -12,7 +12,7 @@ import { Squash as Hamburger } from "hamburger-react";
 import { routes } from "@/app/airport/components/routes";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useConfig } from "@/lib/config";
+import { DEFAULT_CONFIG, useConfig } from "@/lib/config";
 import { EnvironmentSelector } from "./environment-selector";
 
 interface NavMobileProps {
@@ -144,10 +144,21 @@ export function HeaderFadeDashboard({
 }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const { config } = useConfig();
+  const [loadingTimeout, setLoadingTimeout] = useState(false);
 
-  if (!config) {
-    return <div>Loading config...</div>;
-  }
+  // ✅ Unconditionally call the timeout effect
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setLoadingTimeout(true);
+    }, 7000);
+
+    return () => clearTimeout(timeoutId);
+  }, []); // Removed dependency on `config`, it should always run.
+
+    const highlightColor =
+    config?.highlightColor && !loadingTimeout ? config.highlightColor : DEFAULT_CONFIG.highlightColor;
+
+
 
   useEffect(() => {
     const handleScroll = () => {
@@ -165,17 +176,17 @@ export function HeaderFadeDashboard({
   }, []);
 
   return (
-    <header className="w-full fixed top-0 z-50 transition-all duration-300 ">
+    <header className="w-full fixed top-0 z-20 transition-all duration-300 ">
       <div
-        className={`fixed transition-all left-[calc(7.2rem)] max-lg:left-0 duration-300 h-24 ${isScrolled
+        className={`fixed transition-all left-[calc(0rem)] max-lg:left-0 z-0 duration-300 h-24 ${isScrolled
             ? "bg-black bg-opacity-60 backdrop-blur-md"
             : "bg-transparent"
-          } ${isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
+          } ${isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-0rem)]"
           } max-lg:w-full `}
       ></div>
 
       <div
-        className={`fixed top-0 flex justify-between left-[calc(7.2rem)] max-lg:left-0 items-center px-8 py-2 transition-all duration-300 ${isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
+        className={`fixed top-0 flex justify-between left-[calc(0rem)] z-2 max-lg:left-0 items-center px-8 py-2 transition-all duration-300 ${isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-0rem)]"
           } max-lg:w-full `}
       >
         <div className="flex items-center">
@@ -195,7 +206,7 @@ export function HeaderFadeDashboard({
           <EnvironmentSelector />
         </div>
         <div className="flex space-x-8">
-          <CustomAlertDialog color={config.highlightColor} />
+          <CustomAlertDialog color={highlightColor} />
         </div>
         <NavMobile
           selectedSection={selectedSection}

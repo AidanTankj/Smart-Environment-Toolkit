@@ -23,7 +23,7 @@ export default function Sidebar({
 
   return (
     <div
-      className={`max-lg:hidden fixed h-[95%] rounded-2xl mx-2 my-4 bg-[#141414] text-white transition-all duration-300 ${isOpen ? "w-64" : "w-30"
+      className={`max-lg:hidden fixed h-[95%] rounded-2xl mx-2 my-4 z-40 bg-[#141414] text-white transition-all duration-300 ${isOpen ? "w-64" : "w-30"
         } shadow-lg`}
     >
       <nav className="mt-2">

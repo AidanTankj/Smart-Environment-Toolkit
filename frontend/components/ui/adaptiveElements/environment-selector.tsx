@@ -40,6 +40,20 @@ export const EnvironmentSelector: React.FC = () => {
     }
   }, [loadingTimeout, config]);
 
+  const name =
+    config?.name && !loadingTimeout ? config.name : DEFAULT_CONFIG.name;
+
+    const highlightColor =
+    config?.highlightColor && !loadingTimeout ? config.highlightColor : DEFAULT_CONFIG.highlightColor;
+
+  if (!config || (!config.name && !loadingTimeout)) {
+    return (
+      <div className="rounded border bg-white text-black p-4 h-14">
+        Loading...
+      </div>
+    );
+  }
+
   useEffect(() => {
     const fetchEnvironments = async () => {
       try {
@@ -51,6 +65,7 @@ export const EnvironmentSelector: React.FC = () => {
           const data = await response.json();
           console.log("all envs", data);
           setEnvironments(data);
+          console.log(config?.highlightColor)
         } else {
           console.error("Failed to fetch environments");
         }
@@ -62,17 +77,6 @@ export const EnvironmentSelector: React.FC = () => {
     fetchEnvironments();
   }, []); // ✅ Ensure this effect always runs on mount
 
-  // ✅ Ensure that hooks are called BEFORE any conditional rendering
-  const name =
-    config?.name && !loadingTimeout ? config.name : DEFAULT_CONFIG.name;
-
-  if (!config || (!config.name && !loadingTimeout)) {
-    return (
-      <div className="rounded border bg-white text-black p-4 h-14">
-        Loading...
-      </div>
-    );
-  }
 
   const handleSelectChange = (value: string) => {
     setSelectedValue(value);
@@ -80,7 +84,9 @@ export const EnvironmentSelector: React.FC = () => {
   };
 
   return (
+    
     <div>
+      
       <Select onValueChange={handleSelectChange}>
         <SelectTrigger className="bg-white">
           <SelectValue placeholder={name} />
@@ -89,9 +95,12 @@ export const EnvironmentSelector: React.FC = () => {
           {environments.map((env, index) => (
             <Link href={`/${env.id}`} key={env.id}>
               <div
-                key={env.id}
-                className="group py-1 relative bg-white border rounded hover:bg-yellow-400 cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-3px]" // Added hover effect
+                className="group py-1 relative bg-white border rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-3px] hover:bg-[var(--hover-color)]"
+                style={{
+                  "--hover-color": highlightColor || "#000000",
+                } as React.CSSProperties}
               >
+              
                 <span
                   className="text-md text-black transition-colors duration-200 group-hover:text-gray-100"
                   style={{ userSelect: "none" }}

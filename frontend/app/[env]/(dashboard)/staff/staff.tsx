@@ -44,7 +44,7 @@ export default function DemoPage() {
   const data = useStaffData(); // Use the hook to get the data
 
   return (
-    <div className="container mx-auto py-10 max-lg:mx-0">
+    <div className="container mt-10 mx-auto max-lg:mx-0">
       <DataTable columns={columns} data={data} />
     </div>
   );

@@ -119,7 +119,7 @@ export default function Announcements() {
   const [content, setContent] = useState("");
 
   return (
-    <main className="overflow-hidden flex flex-col items-center w-full">
+    <main className="overflow-hidden flex flex-col items-center w-full mt-10">
       <section className="w-3/4 flex flex-col gap-4">
         <Card>
           <CardHeader className="pb-2">

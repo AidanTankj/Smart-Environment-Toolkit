@@ -80,7 +80,7 @@ export default function CheckIn() {
 
   return (
     <main className="w-full flex flex-col items-center py-7">
-      <h1 className="text-6xl font-bold text-white max-lg:text-3xl">Check-in</h1>
+      <h2 className="mb-10 text-6xl font-bold text-white max-lg:text-3xl">Check-in</h2>
 
       <div className="w-[90%] sm:w-70 max-w-md bg-white bg-opacity-95 p-10 rounded-lg">
         <h2 className="text-2xl font-bold">Check-in Details</h2>
@@ -125,17 +125,19 @@ export default function CheckIn() {
               <SelectValue placeholder="Select a role" />
             </SelectTrigger>
             <SelectContent>
-              {roles && roles.length > 0 ? (
-                roles
-                  .filter((role) => typeof role === "string" && role.trim() !== "") // ✅ Remove empty values
-                  .map((role, index) => (
-                    <SelectItem key={index} value={role}>
-                      {role}
-                    </SelectItem>
-                  ))
-              ) : (
-                <SelectItem disabled value="no-roles">No roles available</SelectItem>
-              )}
+            {roles && roles.length > 0 ? (
+      roles
+        .filter((role) => typeof role === "string" && role.trim() !== "")
+        .map((role, index) => (
+          <SelectItem key={index} value={role}>
+            {role}
+          </SelectItem>
+        ))
+    ) : (
+      <SelectItem disabled value="no-roles">
+        No roles available
+      </SelectItem>
+    )}
             </SelectContent>
           </Select>
 
