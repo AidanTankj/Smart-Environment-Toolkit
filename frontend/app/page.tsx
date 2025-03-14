@@ -42,13 +42,6 @@ const EnvironmentsPage: React.FC = () => {
   const [deleteEnvId, setDeleteEnvId] = useState<number | null>(null);
   const [popoverStates, setPopoverStates] = useState<boolean[]>([]);
   const [open, setOpen] = useState(false);
-  const [renameEnvId, setRenameEnvId] = useState<number | null>(null);
-  const [renameEnvName, setRenameEnvName] = useState<string>("");
-  const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
-
-  const handleOpen = () => {
-    setOpen(true);
-  };
 
   const handleClose = () => {
     setOpen(false);
@@ -132,22 +125,26 @@ const EnvironmentsPage: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen border text-white w-[80%] mx-auto my-5">
-      <div className="bg-black border-b p-12">
-        <h1 className="text-7xl font-semibold text-gray-100 tracking-tight transition-colors duration-300 hover:text-white">
+    <div className="bg-[url(/cheetowebp.webp)] bg-cover pb-10">
+      s
+      <div className="border-50 bg-white border-black rounded-3xl my-7 w-[70%] mx-auto overflow-hidden ">
+
+      
+      <div className="bg-white p-12">
+        <h1 className="text-7xl border-b-4 border-black pb-14 font-semibold text-gray-700 tracking-tight transition-colors duration-300 hover:text-white">
           Your Environments
         </h1>
       </div>
-      <div className="flex-grow bg-white p-24">
+      <div className="flex-grow p-24 pt-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-y-14 gap-20">
           {environments.map((env, index) => (
             <Link href={`${env.id}`} key={env.id}>
               <div
                 key={env.id}
-                className="group relative p-20 max-h-10 bg-black border border-gray-800 rounded hover:bg-opacity-50 cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-5px]" // Added hover effect
+                className="group relative p-20 max-h-10 bg-white border border-gray-800 rounded hover:bg-orange-400 cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-5px]" // Added hover effect
               >
                 <span
-                  className="text-2xl font-medium text-gray-300 transition-colors duration-200 group-hover:text-gray-100"
+                  className="text-2xl font-medium text-gray-700 transition-colors duration-200 group-hover:text-gray-100"
                   style={{ userSelect: "none" }}
                 >
                   {env.name}
@@ -257,6 +254,7 @@ const EnvironmentsPage: React.FC = () => {
           </Dialog>
         </div>
       </div>
+    </div>
     </div>
   );
 };
