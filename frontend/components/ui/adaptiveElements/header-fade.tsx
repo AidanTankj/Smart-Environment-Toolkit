@@ -10,7 +10,7 @@ import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Squash as Hamburger } from "hamburger-react";
 import { routes } from "@/app/airport/components/routes";
-import { LogOut } from "lucide-react";
+import { LogOut, SquareArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_CONFIG, useConfig } from "@/lib/config";
 import { EnvironmentSelector } from "./environment-selector";
@@ -145,7 +145,12 @@ export function HeaderFadeDashboard({
   const [isScrolled, setIsScrolled] = useState(false);
   const { config } = useConfig();
   const [loadingTimeout, setLoadingTimeout] = useState(false);
+  const router = useRouter(); // If using Next.js app router
 
+  const handleClick = () => {
+    router.back(); // Or router.push('/previous-page') with Next.js
+  };
+  
   // ✅ Unconditionally call the timeout effect
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -190,29 +195,40 @@ export function HeaderFadeDashboard({
           } max-lg:w-full `}
       >
         <div className="flex items-center">
-
+          
         </div>
+        <div>
+        <button
+      onClick={handleClick}
+      className="flex items-center justify-center p-2 rounded-full ml-[calc(11rem)] mt-5 bg-gray-200 hover:bg-gray-300 transition-colors duration-200" // Added styling
+      aria-label="Go back" // Add accessibility
+    >
+      <SquareArrowLeft className="w-6 h-6 text-gray-700" /> {/* Adjusted icon size and color */}
+    </button>
+        </div>
+        
         <div className="ml-auto mr-2 flex mt-4 p-2 text-white text-sm rounded-lg">
           <p className="" style={{
-    textShadow: `
-      -1px -1px 0 gray,
-      1px -1px 0 gray,
-      -1px 1px 0 gray,
-      1px 1px 0 gray
-    `,
-  }}>Current Environment: </p>
-        </div>
-        <div className=" mt-4 mr-5">
-          <EnvironmentSelector />
-        </div>
-        <div className="flex space-x-8">
-          <CustomAlertDialog color={highlightColor} />
-        </div>
-        <NavMobile
-          selectedSection={selectedSection}
-          setSelectedSection={setSelectedSection}
-        />
-      </div>
+          textShadow: `
+            -1px -1px 0 gray,
+            1px -1px 0 gray,
+            -1px 1px 0 gray,
+            1px 1px 0 gray
+          `,
+        }}>Current Environment: </p>
+
+              </div>
+              <div className=" mt-4 mr-5">
+                <EnvironmentSelector />
+              </div>
+              <div className="flex space-x-8">
+                <CustomAlertDialog color={highlightColor} />
+              </div>
+              <NavMobile
+                selectedSection={selectedSection}
+                setSelectedSection={setSelectedSection}
+              />
+            </div>
     </header>
   );
 }
