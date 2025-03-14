@@ -13,6 +13,7 @@ import { uploadFile } from "@/app/environments/fileupload";
 import { AudioPlayer } from "../audio-player";
 import { Label } from "../label";
 import { AnnouncementsDropdown } from "./announcements";
+import { Textarea } from "../textarea";
 
 
 const Dialog = DialogPrimitive.Root;
@@ -298,23 +299,36 @@ export function Announcements() {
   const [username, setUsername] = useState("");
   const [open, setOpen] = useState(false); // Manage Dialog state
   const [selectedEntity, setSelectedEntity] = useState("");
+  const [content, setContent] = useState("");
+  const [title, setTitle] = useState("");  
 
   const handleEntitySelection = (entity: string) => {
     setSelectedEntity(entity);
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const announcementText = formData.get('announcementText') as string;
-
-    if (!announcementText.trim() || !selectedEntity) {
+  const handleCreateAnnouncement = async () => {
+    if (!title || !content) {
       alert("Please fill in all fields.");
       return;
     }
 
-    console.log('Announcement:', announcementText, 'For:', selectedEntity);
-    closeDialog();
+    try {
+      const response = await fetch("/api/announcements/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create announcement");
+      }
+
+      setTitle("");
+      setContent("");
+      closeDialog();
+    } catch (error) {
+      console.error("Error creating announcement:", error);
+    }
   };
 
   const closeDialog = () => {
@@ -339,23 +353,27 @@ export function Announcements() {
               Send an announcement to the specified users
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSubmit}>
-            <Label htmlFor="nameInput" className="text-md !mt-10 w-full">
+            <Label htmlFor="nameInput" className="text-md w-full">
               Announcement:
             </Label>
           <Input
             type="text"
-            id="nameInput"  
-            name="announcementText" // Add name attribute
-            placeholder="Enter your announcement"
-            className="p-2 border-black border-t-0 border-r-0 border-l-0 rounded w-[60%] rounded-none mb-4"
+            placeholder="Title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full p-2 border rounded-lg"
+          />
+          <Textarea
+            placeholder="Announcement content..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            className="w-full p-2 border rounded-lg mb-4"
           />
           <div className="flex">
             <span className="mt-1 mr-10">For Who: </span>
             <AnnouncementsDropdown onEntitySelect={handleEntitySelection} />
           </div>
-          <Button className="w-full mt-5" type="submit">Announce</Button>
-        </form>
+          <Button className="w-full mt-5" onClick={handleCreateAnnouncement}>Announce</Button>
       </DialogContent>
     </Dialog>
   );
