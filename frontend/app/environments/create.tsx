@@ -63,10 +63,9 @@ const formSchema = z.object({
       },
       { message: "All map data rows must be filled." },
     ),
-  entitiesData: z
-  .array(
+  entitiesData: z.array(
     z.object({
-      types: z.string().min(1, { message: "Types must be provided."}),
+      types: z.string().min(1, { message: "Types must be provided." }),
     }),
   ),
   alertsData: z
@@ -148,6 +147,10 @@ export default function Create({ closeDialog }: CreateProps) {
       alertsData: [],
     },
   });
+
+  const [mapData, setMapData] = useState<MapTableRowData[]>([]);
+  const [entitiesData, setEntitiesData] = useState<EntitiesTableRowData[]>([]);
+  const [alertsData, setAlertsData] = useState<TableRowData[]>([]);
 
   const [uploading, setUploading] = useState(false);
   const submitButtonRef = useRef<HTMLButtonElement>(null);
@@ -250,6 +253,45 @@ export default function Create({ closeDialog }: CreateProps) {
 
   const [selectedColor, setSelectedColor] = useState("#000000");
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleJSONUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const jsonData: FormValues = JSON.parse(e.target?.result as string);
+        console.log("Loaded JSON Data:", jsonData);
+
+        // ✅ Set form values
+        Object.keys(jsonData).forEach((key) => {
+          form.setValue(
+            key as keyof FormValues,
+            jsonData[key as keyof FormValues],
+          );
+        });
+
+        // ✅ Sync Tables by updating both State and Form Values
+        setMapData(jsonData.mapData ?? []);
+        setEntitiesData(jsonData.entitiesData ?? []);
+        setAlertsData(jsonData.alertsData ?? []);
+
+        form.setValue("mapData", jsonData.mapData ?? []);
+        form.setValue("entitiesData", jsonData.entitiesData ?? []);
+        form.setValue("alertsData", jsonData.alertsData ?? []);
+
+        toast.success("Form populated from JSON file!");
+      } catch (error) {
+        console.error("Invalid JSON file:", error);
+        toast.error("Invalid JSON file. Please check the format.");
+      }
+    };
+
+    reader.readAsText(file);
+  };
+
   const handleColorSelection = (color: string) => {
     setSelectedColor(color);
     form.setValue("highlightColor", color);
@@ -273,6 +315,23 @@ export default function Create({ closeDialog }: CreateProps) {
         onSubmit={form.handleSubmit(onSubmit)}
         className="mx-auto border p-6 text-black"
       >
+        {/* Load JSON File Button */}
+        <div className="mb-4 flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="px-4 py-2 bg-gray-500 text-white rounded"
+          >
+            Load JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            onChange={handleJSONUpload}
+            className="hidden"
+          />
+        </div>
         <FormField
           control={form.control}
           name="name"
@@ -311,7 +370,7 @@ export default function Create({ closeDialog }: CreateProps) {
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <MapTable onDataChange={handleMapDataChange} />
+                  <MapTable data={mapData} onDataChange={handleMapDataChange} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -327,7 +386,10 @@ export default function Create({ closeDialog }: CreateProps) {
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <EntitiesTable onDataChange={handleEntitiesDataChange} />
+                  <EntitiesTable
+                    data={entitiesData}
+                    onDataChange={handleEntitiesDataChange}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -343,7 +405,10 @@ export default function Create({ closeDialog }: CreateProps) {
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <AlertsTable onDataChange={handleAlertsDataChange} />
+                  <AlertsTable
+                    data={alertsData}
+                    onDataChange={handleAlertsDataChange}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -356,7 +421,9 @@ export default function Create({ closeDialog }: CreateProps) {
           name="highlightColor"
           render={({ field }) => (
             <div className="mb-8">
-              <h2 className="underline" style={{ color: selectedColor }}>Environment Color</h2>
+              <h2 className="underline" style={{ color: selectedColor }}>
+                Environment Color
+              </h2>
               <FormControl>
                 <ColorPicker onColorChange={handleColorSelection} />
               </FormControl>
