@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useConfig } from "../lib/config";
+import { useConfig } from "@/lib/config";
 
 interface Device {
   id: string;
