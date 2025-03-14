@@ -7,6 +7,7 @@ interface Entity {
   zoneN: string;
   x?: number;
   y?: number;
+  picoId?: string;
   name?: string;
   surname?: string;
   info?: Record<string, any>;
@@ -20,9 +21,15 @@ const MIN_Y = SAFE_MARGIN;
 
 // Predefined 10 Colors (Looped Over)
 const colorList = [
-  "bg-blue-500", "bg-red-500", "bg-yellow-500",
-  "bg-green-500", "bg-purple-500", "bg-pink-500",
-  "bg-orange-500", "bg-teal-500", "bg-indigo-500",
+  "bg-blue-500",
+  "bg-red-500",
+  "bg-yellow-500",
+  "bg-green-500",
+  "bg-purple-500",
+  "bg-pink-500",
+  "bg-orange-500",
+  "bg-teal-500",
+  "bg-indigo-500",
   "bg-gray-500",
 ];
 
@@ -33,7 +40,9 @@ const getRandomPosition = () => ({
 
 const RoomMap = ({ zoneN }: { zoneN: string }) => {
   const [entities, setEntities] = useState<Record<string, Entity[]>>({});
-  const entityPositionsRef = useRef<Record<string, { x: number; y: number }>>({});
+  const entityPositionsRef = useRef<Record<string, { x: number; y: number }>>(
+    {},
+  );
 
   const { config } = useConfig();
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
@@ -75,20 +84,29 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
             role,
             Array.isArray(roleEntities)
               ? roleEntities
-                  .filter((entity: Entity) => entity.zoneN === zoneN)
-                  .map((entity: Entity) => ({
-                    ...entity,
-                    x: entityPositionsRef.current[entity.id]?.x ?? getRandomPosition().x,
-                    y: entityPositionsRef.current[entity.id]?.y ?? getRandomPosition().y,
-                  }))
+                .filter((entity: Entity) => entity.zoneN === zoneN)
+                .map((entity: Entity) => ({
+                  ...entity,
+                  x:
+                    entityPositionsRef.current[entity.id]?.x ??
+                    getRandomPosition().x,
+                  y:
+                    entityPositionsRef.current[entity.id]?.y ??
+                    getRandomPosition().y,
+                }))
               : [],
-          ])
+          ]),
         );
 
         // Store positions in ref to prevent re-randomization
-        Object.values(filteredEntities).flat().forEach((entity) => {
-          entityPositionsRef.current[entity.id] = { x: entity.x, y: entity.y };
-        });
+        Object.values(filteredEntities)
+          .flat()
+          .forEach((entity) => {
+            entityPositionsRef.current[entity.id] = {
+              x: entity.x,
+              y: entity.y,
+            };
+          });
 
         console.log("Filtered Entities with Positions:", filteredEntities);
         setEntities(filteredEntities);
@@ -114,7 +132,8 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
             `;
 
             // Assign colors dynamically based on index
-            const entityColor = colorList[(roleIndex + entityIndex) % colorList.length];
+            const entityColor =
+              colorList[(roleIndex + entityIndex) % colorList.length];
 
             return (
               <div
@@ -137,6 +156,10 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
                   }}
                 >
                   <p>
+                    <strong>PicoId:</strong> {entity.picoId || "N/A"}
+                  </p>
+
+                  <p>
                     <strong>Type:</strong> {role}
                   </p>
                   <p>
@@ -150,16 +173,19 @@ const RoomMap = ({ zoneN }: { zoneN: string }) => {
                   {entity.info &&
                     Object.entries(entity.info ?? {}).map(([key, value]) => (
                       <p key={key}>
-                        <strong>{key.replace(/([A-Z])/g, " $1")}:</strong> {value}
+                        <strong>{key.replace(/([A-Z])/g, " $1")}:</strong>{" "}
+                        {value}
                       </p>
                     ))}
                 </div>
               </div>
             );
-          })
+          }),
         )
       ) : (
-        <p className="text-center text-gray-500">No entities found for this zone.</p>
+        <p className="text-center text-gray-500">
+          No entities found for this zone.
+        </p>
       )}
     </div>
   );
