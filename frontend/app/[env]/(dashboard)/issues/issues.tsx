@@ -1,5 +1,6 @@
 "use client";
 import { EmergencyAlertDialog } from "@/components/ui/alert-dialog";
+import { useConfig } from "@/lib/config";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,14 +19,16 @@ import { useEffect, useState } from "react";
 import { AddIssue } from "@/components/ui/adaptiveElements/dialog";
 
 export default function Issues() {
+  const { config } = useConfig();
   const fetchIssues = async () => {
     try {
-      const res = await fetch("/api/issues/get-all-issues");
+      const res = await fetch(`/api/issues/get-all-issues?id=${config?.id}`);
       console.log(res);
       if (!res.ok) {
         throw new Error("Failed to fetch issues");
       }
       const data = await res.json();
+      console.log("all issues", data);
       // Order data.issues by issueDate in descending order
       data.issues.sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
 
