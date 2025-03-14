@@ -43,7 +43,7 @@ const EnvironmentsPage: React.FC = () => {
   const [deleteEnvId, setDeleteEnvId] = useState<number | null>(null);
   const [popoverStates, setPopoverStates] = useState<boolean[]>([]);
   const [open, setOpen] = useState(false);
-  const neonColors = ['#758FCA', '#E89C3C', '#57BD7B', '#CB96C4'];
+  const neonColors = ['#E89C3C'];
 
   const getRandomColor = () => {
     const randomIndex = Math.floor(Math.random() * neonColors.length);
