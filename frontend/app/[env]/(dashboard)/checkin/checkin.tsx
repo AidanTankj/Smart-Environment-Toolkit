@@ -1,68 +1,153 @@
-"use client"
-import Image from "next/image";
-import { ProfileForm, ProfileForm2, ProfileForm3 } from "@/components/ui/form";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useConfig, DEFAULT_CONFIG  } from "@/lib/config";
+"use client";
 import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 
+export default function CheckIn() {
+  const [picoId, setPicoId] = useState("");
+  const [roles, setRoles] = useState<string[]>([]);
+  const [selectedRole, setSelectedRole] = useState("");
+  const [activeEnvId, setActiveEnvId] = useState<number | null>(null);
 
-export default function checkin() {
-  const { config } = useConfig();
-  const [loadingTimeout, setLoadingTimeout] = useState(false);
-
+  // Fetch Active Environment ID
   useEffect(() => {
-    if (!config || !config.checkinTabs) {
-      const timeoutId = setTimeout(() => {
-        setLoadingTimeout(true);
-      }, 7000);
+    const fetchActiveEnv = async () => {
+      try {
+        const res = await fetch("/api/env-settings/active");
+        if (!res.ok) throw new Error("Failed to fetch active environment");
 
-      return () => clearTimeout(timeoutId);
-    }
-  }, [config]); // Dependency on config
+        const data = await res.json();
+        setActiveEnvId(data.id);
+      } catch (error) {
+        console.error("Error fetching active environment:", error);
+      }
+    };
 
+    fetchActiveEnv();
+  }, []);
+
+  // Fetch Roles based on Active Environment
   useEffect(() => {
-    if (loadingTimeout && (!config || !config.checkinTabs)) {
-      toast.warning('Default configuration loaded.');
+    if (!activeEnvId) return;
+
+    const fetchRoles = async () => {
+      try {
+        const res = await fetch(`/api/env-settings/entityTypes?envId=${activeEnvId}`);
+        if (!res.ok) throw new Error("Failed to fetch roles");
+
+        const data = await res.json();
+        setRoles(data.roles);
+      } catch (error) {
+        console.error("Error fetching roles:", error);
+      }
+    };
+
+    fetchRoles();
+  }, [activeEnvId]);
+
+  // Handle Role Update in EnvData
+  const handleSubmit = async () => {
+    if (!picoId || !selectedRole || !activeEnvId) {
+      toast.error("Please fill all fields");
+      return;
     }
-  }, [loadingTimeout, config]);
 
-  const checkinTabs =
-    config && config.checkinTabs && !loadingTimeout
-      ? config.checkinTabs
-      : DEFAULT_CONFIG.checkinTabs;
+    try {
+      const response = await fetch("/api/env-data/update-role", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ picoId, role: selectedRole, envId: activeEnvId }),
+      });
 
-  if (!config || (!config.checkinTabs && !loadingTimeout)) {
-    return <div className="rounded border bg-white text-black p-4 h-14">Loading...</div>;
-  }
+      if (!response.ok) throw new Error("Failed to update role");
+
+      toast.success("Role updated successfully!");
+      setPicoId("");
+      setSelectedRole("");
+    } catch (error) {
+      console.error("Error updating role:", error);
+      toast.error("Error updating role");
+    }
+  };
 
   return (
-      <main className="w-full flex flex-col max-lg:gap-5 mr-10 max-lg:mr-0 gap-8 row-start-2 items-center py-7">
-        <div>
-          <h1 className="translate-x-[-5px] text-6xl font-bold text-white max-lg:text-3xl">
-            Check-in
-          </h1>
-        </div>
-        <div className="w-[90%] sm:w-70 max-w-md gap-6">
-        <Tabs defaultValue={checkinTabs[0].value}>
-            <TabsList>
-              {checkinTabs.map((tab) => (
-                <TabsTrigger key={tab.value} value={tab.value}>
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+    <main className="w-full flex flex-col items-center py-7">
+      <h1 className="text-6xl font-bold text-white max-lg:text-3xl">Check-in</h1>
 
-            {checkinTabs.map((checkinTabs) => (
-              <TabsContent key={checkinTabs.value} value={checkinTabs.value} className="text-black bg-white bg-opacity-95 p-10 max-lg:p-7 rounded-lg max-lg:mt-3 ">
-                <h2 className="text-2xl font-bold">{checkinTabs.label}</h2>
-                <p>{checkinTabs.content}</p>
-                <ProfileForm />
-              </TabsContent>
-            ))}
-          </Tabs>
+      <div className="w-[90%] sm:w-70 max-w-md bg-white bg-opacity-95 p-10 rounded-lg">
+        <h2 className="text-2xl font-bold">Check-in Details</h2>
+
+        {/* Pico ID Field */}
+        <div className="mt-4">
+          <label className="text-lg font-medium text-gray-700">Pico ID</label>
+          <Input
+            type="text"
+            value={picoId}
+            onChange={(e) => setPicoId(e.target.value)}
+            placeholder="Enter Pico ID"
+            className="w-full mt-1"
+          />
+        </div>
+
+        {/* Roles Dropdown */}
+        <div className="mt-4">
+          <label className="text-lg font-medium text-gray-700">Select Role</label>
+          {/* <Select onValueChange={setSelectedRole} value={selectedRole}>
+            <SelectTrigger className="w-full mt-1">
+              <SelectValue placeholder="Choose a role" />
+            </SelectTrigger>
+            <SelectContent>
+              {roles.length > 0 ? (
+                roles.map((role, index) => (
+                  <SelectItem key={index} value={role}>
+                    {role}
+                  </SelectItem>
+                ))
+              ) : (
+                <SelectItem disabled value={""}>No roles available</SelectItem>
+              )}
+            </SelectContent>
+          </Select> */}
+
+          <Select
+            onValueChange={setSelectedRole}
+            value={selectedRole || (roles.length > 0 ? roles[0] : "")} // ✅ Ensure default selection
+          >
+            <SelectTrigger className="w-72 h-[60px] bg-[#f3f3f3] rounded-[14px]">
+              <SelectValue placeholder="Select a role" />
+            </SelectTrigger>
+            <SelectContent>
+              {roles && roles.length > 0 ? (
+                roles
+                  .filter((role) => typeof role === "string" && role.trim() !== "") // ✅ Remove empty values
+                  .map((role, index) => (
+                    <SelectItem key={index} value={role}>
+                      {role}
+                    </SelectItem>
+                  ))
+              ) : (
+                <SelectItem disabled value="no-roles">No roles available</SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+
+
 
         </div>
-      </main>
+
+        {/* Submit Button */}
+        <Button className="w-full mt-6 bg-black text-white" onClick={handleSubmit}>
+          Submit
+        </Button>
+      </div>
+    </main>
   );
 }

@@ -17,19 +17,27 @@ import { useEffect, useState } from "react";
 
 import { AddIssue } from "@/components/ui/dialog";
 
+interface Announcement {
+  id: number;
+  title: string;
+  content: string;
+  date: string; // Ensure this is formatted correctly
+}
+
+
 export default function Issues() {
   const fetchAnnouncements = async () => {
     try {
-      const res = await fetch("/api/issues/get-all-issues");
+      const res = await fetch("/api/announcements/");
       console.log(res);
       if (!res.ok) {
-        throw new Error("Failed to fetch issues");
+        throw new Error("Failed to fetch announcements");
       }
       const data = await res.json();
-      // Order data.issues by issueDate in descending order
-      data.issues.sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
+      // Order data.announcements by issueDate in descending order
+      //data.issues.sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
 
-      setIssues(data.issues);
+      setAnnouncements(data.announcements);
     } catch (error) {
       console.error(error);
     } finally {
@@ -39,26 +47,27 @@ export default function Issues() {
 
   // Fetch the list of all the issues raised in the Airport
   useEffect(() => {
-    const interval = setInterval(fetchIssues, 3000);
+    const interval = setInterval(fetchAnnouncements, 3000);
     return () => clearInterval(interval);
   }, []);
 
-  const [issues, setIssues] = useState([]);
+  //const [issues, setIssues] = useState([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
 
   return (
     <main className="overflow-hidden flex flex-col items-center w-full">
       <section className="w-3/4 flex flex-col gap-4">
-        <AddIssue onIssueAdded={fetchIssues} />
+        <AddIssue onIssueAdded={fetchAnnouncements} />
         <Card>
           <CardHeader className="pb-2">
             <div className="flex">
               <CardTitle>
                 <p className="flex text-3xl font-bold pl-1 max-lg:text-2xl max-lg:py-1">
-                  Issues
+                Announcements
                 </p>
               </CardTitle>
-              <AddIssue onIssueAdded={fetchIssues} />
+              <AddIssue onIssueAdded={fetchAnnouncements} />
             </div>
           </CardHeader>
           <CardContent>
@@ -67,7 +76,7 @@ export default function Issues() {
             ) : (
               <Table>
                 <TableCaption>
-                  A list of all the issues raised in the Airport
+                  A list of all the announcements in the envinronment
                 </TableCaption>
                 <TableHeader>
                   <TableRow>
@@ -80,20 +89,19 @@ export default function Issues() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {issues.length > 0 ? (
-                    issues.map((issue) => (
-                      <TableRow key={issue.issueId}>
+                  {announcements.length > 0 ? (
+                    announcements.map((announcement) => (
+                      <TableRow key={announcement.id}>
                         <TableCell className="font-medium">
-                          {issue.issueId}
+                          {announcement.id}
                         </TableCell>
-                        <TableCell>{issue.issueType}</TableCell>
-                        <TableCell>{issue.issueDesc}</TableCell>
-                        <TableCell>{issue.zoneN}</TableCell>
+                        <TableCell>{announcement.title}</TableCell>
+                        <TableCell>{announcement.content}</TableCell>
                         <TableCell>
-                          {new Date(issue.issueDate).toLocaleString()}
+                          {new Date(announcement.date).toLocaleString()}
                         </TableCell>
-                        <TableCell className="m-0">
-                          {issue.alert === true ? (
+                        {/* <TableCell className="m-0">
+                          {announcement.alert === true ? (
                             <Button className="max-lg:hidden px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-opacity-80">
                               Active
                             </Button>
@@ -102,16 +110,16 @@ export default function Issues() {
                               issueId={issue.issueId}
                               issueType={issue.issueType}
                               issueZoneN={issue.zoneN}
-                              onSubmitAlert={fetchIssues}
+                              onSubmitAlert={fetchAnnouncements}
                             />
                           )}
-                        </TableCell>
+                        </TableCell> */}
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center">
-                        No issues reported.
+                        No announcement published.
                       </TableCell>
                     </TableRow>
                   )}

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma"; // Adjust import path if necessary
+import { prisma } from "@/lib/prisma"; // Ensure correct import path
 
 export async function GET(req: NextRequest) {
   try {
@@ -14,12 +14,12 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    console.log(`🔍 Fetching environment settings for ID: ${id}`);
+    console.log(`🔍 Fetching and updating environment settings for ID: ${id}`);
 
-    // Convert the `id` to a number
+    // Convert `id` to a number
     const idAsNumber = parseInt(id, 10);
 
-    // Fetch the environment settings from Prisma
+    // Fetch the environment first
     const environment = await prisma.envSettings.findUnique({
       where: { id: idAsNumber },
     });
@@ -31,9 +31,20 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    return NextResponse.json(environment, { status: 200 });
+    // Update `isActive` to true
+    const updatedEnvironment = await prisma.envSettings.update({
+      where: { id: idAsNumber },
+      data: { isActive: true },
+    });
+
+    console.log(`✅ Successfully updated environment ID ${id} to active`);
+
+    return NextResponse.json(updatedEnvironment, { status: 200 });
   } catch (error) {
-    console.error("❌ Error fetching environment settings:", error);
+    console.error(
+      "❌ Error fetching and updating environment settings:",
+      error,
+    );
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 },

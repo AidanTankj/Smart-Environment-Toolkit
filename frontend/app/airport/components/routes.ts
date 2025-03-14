@@ -27,6 +27,11 @@ export const routes = [
     icon: AlertTriangle
   },
   {
+    title: "Announcements",
+    page: "announcements",
+    icon: AlertTriangle
+  },
+  {
     title: "Graphs",
     page: "graphs",
     icon: ChartLine
