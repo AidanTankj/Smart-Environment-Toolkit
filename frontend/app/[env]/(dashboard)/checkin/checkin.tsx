@@ -126,26 +126,18 @@ export default function CheckIn() {
             </SelectTrigger>
             <SelectContent>
             {roles && roles.length > 0 ? (
-              roles
-                .filter((role) => typeof role === "string" && role.trim() !== "")
-                .map((role, index) => {
-                  const parts = role.split(",");
-                  const secondValue = parts[1] ? parts[1].trim() : null; // Extract and trim
-
-                  if (secondValue) { // Ensure secondValue exists
-                    return (
-                      <SelectItem key={index} value={secondValue}>
-                        {secondValue}
-                      </SelectItem>
-                    );
-                  } else {
-                    return null; // Skip if no second value
-                  }
-                })
-                .filter(Boolean) // Remove nulls from the map.
-            ) : (
-                <SelectItem disabled value="no-roles">No roles available</SelectItem>
-              )}
+      roles
+        .filter((role) => typeof role === "string" && role.trim() !== "")
+        .map((role, index) => (
+          <SelectItem key={index} value={role}>
+            {role}
+          </SelectItem>
+        ))
+    ) : (
+      <SelectItem disabled value="no-roles">
+        No roles available
+      </SelectItem>
+    )}
             </SelectContent>
           </Select>
 

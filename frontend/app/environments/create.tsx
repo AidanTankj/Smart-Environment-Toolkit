@@ -64,27 +64,11 @@ const formSchema = z.object({
       { message: "All map data rows must be filled." },
     ),
   entitiesData: z
-    .array(
-      z.object({
-        id: z.number(),
-        types: z.string().optional(),
-        permission: z.number().optional(),
-        // Add other entity properties as needed
-      }),
-    )
-    .refine(
-      (data) => {
-        if (!data || data.length === 0) {
-          return false;
-        }
-        return data.every((row) => {
-          return Object.values(row).every(
-            (value) => value !== undefined && value !== null && value !== "",
-          );
-        });
-      },
-      { message: "All entities data rows must be filled." },
-    ),
+  .array(
+    z.object({
+      types: z.string().min(1, { message: "Types must be provided."}),
+    }),
+  ),
   alertsData: z
     .array(
       z.object({
