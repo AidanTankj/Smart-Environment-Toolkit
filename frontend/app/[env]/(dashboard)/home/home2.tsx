@@ -113,7 +113,7 @@ export default function HomeOverview() {
   return (
     <div className="w-4/5 grid grid-cols-2 gap-6 p-8 my-auto pt-5 max-lg:grid-cols-1 max-lg:w-[100%] max-lg:mt-4 max-lg:p-4">
       <div className="mr-9">
-        <div className="mt-20 text-6xl font-semibold" // Tailwind classes for size and weight
+        <div className="mt-40 max-lg:mt-7 text-6xl font-semibold" // Tailwind classes for size and weight
           style={{
             color: '#fff',
             fontFamily: "'Work Sans', sans-serif",
@@ -156,24 +156,17 @@ export default function HomeOverview() {
             <CardTitle>Entities</CardTitle>
           </CardHeader>
           <CardContent>
-          {config.entityTypes.map((entityString) => {
-    const entityParts = entityString.split(",");
-    const secondValue = entityParts[1];
-
-    if (secondValue) { // Check if secondValue exists before returning
-      return (
-        <div
-          key={secondValue} className="flex"
-          
-        >
-          <Circle className="w-2 mr-2" />{secondValue}
-        </div>
-      );
-    } else {
-      // Handle cases where entityString doesn't have a second value.
-      return null; // or return a placeholder like: <div key={entityString}>Invalid Entity</div>
-    }
-  })}
+            {config.entityTypes && config.entityTypes.length > 0 ? (
+              config.entityTypes
+                .filter((role) => typeof role === "string" && role.trim() !== "")
+                .map((role, index) => (
+                  <div className="flex" key={index}>
+                    <Circle className="w-2 mr-2" />{role}
+                  </div>
+                ))
+            ) : (
+              <div>No roles available</div>
+            )}
           </CardContent>
         </Card>
 

@@ -159,7 +159,7 @@ export default function Mapspage() {
     <div className="flex flex-col overflow-hidden w-full space-y-6 justify-center items-center py-10">
       <div className="w-screen justify-center items-center overflow-auto">
         <div
-          className="relative max-lg:w-[852px] max-lg:mx-auto ml-[calc(6.3rem)] w-[calc(100%-12rem)] border-2 border-red-500"
+          className="relative max-lg:w-[852px] max-lg:mx-auto ml-[calc(10rem)] w-[calc(100%-14rem)] border-2 border-red-500"
           style={{}}
         >
           {/* Map */}

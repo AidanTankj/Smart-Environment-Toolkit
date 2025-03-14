@@ -117,12 +117,12 @@ export default function Issues() {
 
   return (
     <main className="overflow-hidden flex flex-col items-center w-full">
-      <section className="w-3/4 flex flex-col gap-4">
+      <section className="w-3/4 flex flex-col gap-4 mt-10">
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="pb-4">
             <div className="flex justify-between">
               <CardTitle>
-                <p className="text-3xl font-bold">Issues</p>
+                <p className="text-3xl font-bold text-black">Issues</p>
               </CardTitle>
               <Button onClick={() => setDialogOpen(true)}>Add Issue</Button>
             </div>
