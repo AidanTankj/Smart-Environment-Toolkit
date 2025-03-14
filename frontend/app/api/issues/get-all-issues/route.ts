@@ -10,7 +10,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     // Get all issues from db
     console.log("Getting all issues");
-    const issues = await prisma.issues.findMany();
+    const issues = await prisma.announcements.findMany();
 
     return NextResponse.json(
       {

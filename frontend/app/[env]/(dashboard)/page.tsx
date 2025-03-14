@@ -12,6 +12,7 @@ import Graphs from "./graphs/graphs";
 import Security from "./security/security"
 import React from "react";
 import DashboardClient from "../components/dashboardClient";
+import Announcements from "./announcements/announcements";
 
 export default function Page() {
   return (
@@ -24,6 +25,7 @@ export default function Page() {
         issues: <Issues />,
         graphs: <Graphs />,
         security: <Security />,
+        announcements: <Announcements />
       }}
     />
   );
