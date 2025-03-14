@@ -100,6 +100,10 @@ model Issues {
   alert     Boolean  @default(false)
   issueDate DateTime @default(now())
   createdAt DateTime @default(now())
+  envId     Int?     @default(1)
+
+  // Relation to EnvConfig
+  envSettings envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 
   // Relation to EmergencySettings
   emergencySettings EmergencySettings @relation(fields: [issueType], references: [id], onDelete: Cascade)
@@ -112,7 +116,6 @@ model Movements {
   picoId      Int?
   envId       Int?         @default(1)
   // Updated relation to EnvData   
-  envData     EnvData?     @relation(fields: [envId], references: [id], onDelete: Cascade)
   envSettings envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 }
 
@@ -135,6 +138,7 @@ model envSettings {
   //  Relations
   EnvData   EnvData[]
   Movements Movements[]
+  Issues    Issues[]
 }
 
 model EmergencySettings {
@@ -170,7 +174,6 @@ model EnvData {
 
   //  Relations
   envSettings envSettings @relation(fields: [envId], references: [id])
-  movements   Movements[] // Added relation to Movements
 }
 
 enum Role {
