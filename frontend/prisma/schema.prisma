@@ -112,7 +112,7 @@ model Movements {
   picoId      Int?
   envId       Int?         @default(1)
   // Updated relation to EnvData   
-  envData     EnvData?     @relation(fields: [picoId], references: [picoId], onDelete: Cascade)
+  envData     EnvData?     @relation(fields: [envId], references: [id], onDelete: Cascade)
   envSettings envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 }
 
@@ -165,7 +165,7 @@ model EnvData {
   name    String
   surname String
   role    String
-  picoId  Int?
+  picoId  Int? 
   zoneN   String @default("1")
 
   //  Relations
