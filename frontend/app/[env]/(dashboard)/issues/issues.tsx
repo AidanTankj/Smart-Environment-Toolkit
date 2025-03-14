@@ -90,7 +90,7 @@ export default function Issues() {
     }
 
     try {
-      const response = await fetch("/api/issues/add", {
+      const response = await fetch("/api/issues/new-issue", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -104,7 +104,6 @@ export default function Issues() {
       const data = await response.json();
 
       if (response.ok) {
-        alert("Issue submitted successfully!");
         setDialogOpen(false);
         fetchIssues();
       } else {

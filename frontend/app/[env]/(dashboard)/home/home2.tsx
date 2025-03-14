@@ -5,8 +5,8 @@ import { DEFAULT_CONFIG, useConfig } from "@/lib/config";
 import { Circle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import '@/components/ui/css/fontshadow.css'
-import '@/components/ui/css/gambetta.css'
+import "@/components/ui/css/fontshadow.css";
+import "@/components/ui/css/gambetta.css";
 import { useTemperature } from "./TemperatureContext";
 
 interface Announcement {
@@ -19,7 +19,9 @@ interface Announcement {
 export default function HomeOverview() {
   const { config } = useConfig();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
-  const [passengersData, setPassengersData] = useState<PassengersData | null>(null);
+  const [passengersData, setPassengersData] = useState<PassengersData | null>(
+    null,
+  );
   const [passengersLoading, setPassengersLoading] = useState<boolean>(true);
   const [passengersError, setPassengersError] = useState<string | null>(null);
   console.log("Config coming from home2", config);
@@ -113,18 +115,27 @@ export default function HomeOverview() {
   return (
     <div className="w-4/5 grid grid-cols-2 gap-6 p-8 my-auto pt-5 max-lg:grid-cols-1 max-lg:w-[100%] max-lg:mt-4 max-lg:p-4">
       <div className="mr-9">
-        <div className="mt-40 max-lg:mt-7 text-6xl font-semibold" // Tailwind classes for size and weight
+        <div
+          className="mt-40 max-lg:mt-7 text-6xl font-semibold" // Tailwind classes for size and weight
           style={{
-            color: '#fff',
+            color: "#fff",
             fontFamily: "'Work Sans', sans-serif",
             fontWeight: 900,
-            textShadow: '0 0 2px black, 0 0 2px black, 0 0 2px black, 0 0 2px black', // Black shadow/outline
-            WebkitTextStroke: '1px black', //
-          }} >Welcome to </div>
-        <h1 className="p-2 overflow-hidden text-[clamp(50px,56px,60px)]" style={{
-        textAlign: 'right', // Explicitly set left alignment
-      }}
-      >{name || 'Environment Name'}</h1>
+            textShadow:
+              "0 0 2px black, 0 0 2px black, 0 0 2px black, 0 0 2px black", // Black shadow/outline
+            WebkitTextStroke: "1px black", //
+          }}
+        >
+          Welcome to{" "}
+        </div>
+        <h1
+          className="p-2 overflow-hidden text-[clamp(50px,56px,60px)]"
+          style={{
+            textAlign: "right", // Explicitly set left alignment
+          }}
+        >
+          {name || "Environment Name"}
+        </h1>
       </div>
 
       <div className="col-span-1 flex flex-col gap-6">
@@ -158,10 +169,13 @@ export default function HomeOverview() {
           <CardContent>
             {config.entityTypes && config.entityTypes.length > 0 ? (
               config.entityTypes
-                .filter((role) => typeof role === "string" && role.trim() !== "")
+                .filter(
+                  (role) => typeof role === "string" && role.trim() !== "",
+                )
                 .map((role, index) => (
                   <div className="flex" key={index}>
-                    <Circle className="w-2 mr-2" />{role}
+                    <Circle className="w-2 mr-2" />
+                    {role}
                   </div>
                 ))
             ) : (
@@ -175,16 +189,18 @@ export default function HomeOverview() {
             <CardTitle>Avg Temp</CardTitle>
           </CardHeader>
           <CardContent>
-          {temperatureData.length > 0 ? (
-            <div>
-              Average Temperature:{" "}
-              {temperatureData.reduce((sum, item) => sum + item.temp, 0) /
-                temperatureData.length}
-              °C
-            </div>
-          ) : (
-            <div>No temperature data available.</div>
-          )}
+            {temperatureData.length > 0 ? (
+              <div>
+                Average Temperature:{" "}
+                {(
+                  temperatureData.reduce((sum, item) => sum + item.temp, 0) /
+                  temperatureData.length
+                ).toFixed(2)}
+                °C
+              </div>
+            ) : (
+              <div>No temperature data available.</div>
+            )}
           </CardContent>
         </Card>
       </div>
