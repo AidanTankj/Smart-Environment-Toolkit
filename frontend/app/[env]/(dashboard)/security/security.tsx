@@ -42,7 +42,7 @@ const FileViewer = () => {
             id: "1",
             name: "Audio 1",
             picoid: "1",
-            url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", // Replace with a real audio URL for testing
+            url: "https://bbwpilnshzkzfndzjazh.supabase.co/storage/v1/object/public/voice//Noise00.wav", // Replace with a real audio URL for testing
             timestamp: "2024-10-27T10:00:00Z",
         },
         {
