@@ -6,11 +6,5 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <html lang="en">
-      <body>
-        <TemperatureProvider>{children}</TemperatureProvider>
-      </body>
-    </html>
-  );
+  return <TemperatureProvider>{children}</TemperatureProvider>;
 }
