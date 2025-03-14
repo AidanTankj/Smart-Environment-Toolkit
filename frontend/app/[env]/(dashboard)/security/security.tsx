@@ -22,11 +22,13 @@ interface AudioPlayerProps {
 }
 
 interface AudioFile {
+
     id: string;
     name: string;
     url: string;
     timestamp: string;
     picoid?: string;
+    trigger: string;
 }
 
 const FileViewer = () => {
@@ -43,21 +45,24 @@ const FileViewer = () => {
             name: "Audio 1",
             picoid: "1",
             url: "https://bbwpilnshzkzfndzjazh.supabase.co/storage/v1/object/public/voice//Noise00.wav", // Replace with a real audio URL for testing
-            timestamp: "2024-10-27T10:00:00Z",
+            timestamp: "2025-03-14T12:00:00Z",
+            trigger: "Knife"
         },
         {
             id: "2",
             name: "Audio 2",
             picoid: "2",
             url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-            timestamp: "2024-10-27T11:30:00Z",
+            timestamp: "2025-03-14T11:30:00Z",
+            trigger: "Bomb",
         },
         {
             id: "3",
             name: "Audio 3",
             picoid: "3",
             url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
-            timestamp: "2024-10-27T09:15:00Z",
+            timestamp: "2025-03-14T09:15:00Z",
+            trigger: "Just take it",
         },
         // ... more mock files
     ];
@@ -116,8 +121,11 @@ const FileViewer = () => {
                             <TableRow>
                                 <TableHead className="w-[100px]">Name</TableHead>
                                 <TableHead>Pico ID</TableHead>
+                                <TableHead>Trigger Word</TableHead>
                                 <TableHead>Timestamp</TableHead>
                                 <TableHead>Actions</TableHead>
+                                
+
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -125,10 +133,12 @@ const FileViewer = () => {
                                 <TableRow key={file.id}>
                                     <TableCell>{file.name}</TableCell>
                                     <TableCell>{file.picoid}</TableCell>
+                                    <TableCell>{file.trigger}</TableCell>
                                     <TableCell>{new Date(file.timestamp).toLocaleString()}</TableCell>
                                     <TableCell>
                                         <AudioViewer audioFile={file} />
                                     </TableCell>
+                                    
                                 </TableRow>
                             ))}
                         </TableBody>
