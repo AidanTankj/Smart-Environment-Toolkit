@@ -2,6 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, MoreVertical } from "lucide-react";
+import '@/components/ui/css/fontface.css'
+import '@/components/ui/css/hoverfade.css'; 
 import {
   Popover,
   PopoverContent,
@@ -42,6 +44,12 @@ const EnvironmentsPage: React.FC = () => {
   const [deleteEnvId, setDeleteEnvId] = useState<number | null>(null);
   const [popoverStates, setPopoverStates] = useState<boolean[]>([]);
   const [open, setOpen] = useState(false);
+  const neonColors = ['#758FCA', '#E89C3C', '#57BD7B', '#CB96C4'];
+
+  const getRandomColor = () => {
+    const randomIndex = Math.floor(Math.random() * neonColors.length);
+    return neonColors[randomIndex];
+  };
 
   const handleClose = () => {
     setOpen(false);
@@ -128,12 +136,10 @@ const EnvironmentsPage: React.FC = () => {
     <div className="bg-[url(/cheetowebp.webp)] bg-cover min-h-screen pt-7 pb-16">
       s
       <div className="border-50 bg-white border-black rounded-3xl my-7 w-[70%] mx-auto overflow-hidden ">
-
-      
-      <div className="bg-white p-12">
-        <h1 className="text-7xl border-b-4 border-black pb-14 font-semibold text-gray-700 tracking-tight transition-colors duration-300 hover:text-white">
-          Your Environments
-        </h1>
+        <div className="bg-white p-12">
+          <h1 className="font-meta bg-black pb-5">
+            Your Environments
+      </h1>
       </div>
       <div className="flex-grow p-24 pt-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-y-14 gap-20">
@@ -141,7 +147,10 @@ const EnvironmentsPage: React.FC = () => {
             <Link href={`${env.id}`} key={env.id}>
               <div
                 key={env.id}
-                className="group relative p-20 max-h-10 bg-white border border-gray-800 rounded hover:bg-orange-400 cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-5px]" // Added hover effect
+                className="group relative p-20 max-h-10 bg-white border border-gray-800 rounded cursor-pointer transition-all duration-300 hover:border-gray-700 hover:shadow-md flex items-center justify-center overflow-hidden hover:translate-y-[-5px] hover:bg-[var(--hover-color)]"
+                style={{
+                 "--hover-color": getRandomColor(),
+                } as React.CSSProperties}
               >
                 <span
                   className="text-2xl font-medium text-gray-700 transition-colors duration-200 group-hover:text-gray-100"
