@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { UploadFile } from "@/components/ui/dialog";
 import { EntitiesTable, MapTable } from "./settingstables";
+import Image from "next/image";
 import AlertsTable from "./settingstables";
 import { Switch } from "@/components/ui/switch";
 import UploadCSV from "./UploadCSV";
@@ -19,6 +20,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
+import ColorPicker from "@/components/ui/color-wheel";
 
 const formSchema = z.object({
   name: z
@@ -29,9 +31,13 @@ const formSchema = z.object({
     .max(30, {
       message: "Name must be between 1 and 30 characters",
     }),
+  highlightColor: z.string(),
   picoLinked: z.boolean().default(false),
   securityEnabled: z.boolean().default(false),
   qrUrl: z.string().url({ message: "Invalid URL format" }).optional(),
+  logoImage: z.string().optional(),
+  backgroundImage: z.string().optional(),
+  mapImage: z.string().optional(),
   mapData: z
     .array(
       z.object({
@@ -57,52 +63,38 @@ const formSchema = z.object({
       },
       { message: "All map data rows must be filled." },
     ),
-  entitiesData: z
-    .array(
-      z.object({
-        id: z.number(),
-        types: z.string().optional(),
-        permission: z.number().optional(),
-        // Add other entity properties as needed
-      }),
-    )
-    .refine(
-      (data) => {
-        if (!data || data.length === 0) {
-          return false;
-        }
-        return data.every((row) => {
-          return Object.values(row).every(
-            (value) => value !== undefined && value !== null && value !== "",
-          );
-        });
-      },
-      { message: "All entities data rows must be filled." },
-    ),
-
+  entitiesData: z.array(
+    z.object({
+      types: z.string().min(1, { message: "Types must be provided." }),
+    }),
+  ),
   alertsData: z
     .array(
       z.object({
         id: z.number(),
-        alertName: z.string().optional(),
-        message: z.string().optional(),
-        colorWheel: z.string().optional(),
-        sound: z.boolean().optional(),
-        receiver: z.string().optional(),
-        // Add other alert properties as needed
+        alertName: z.string().min(1, "Alert Name is required"),
+        message: z.string().min(1, "Message is required"),
+        ledColor: z
+          .string()
+          .min(1, "LED Color is required")
+          .default("Red") // ✅ Provide default value if empty
+          .transform((val) => (val.trim() === "" ? "Red" : val)), // ✅ Ensure non-empty value
+        sound: z.boolean(),
+        receiver: z.string().min(1, "Receiver is required"),
       }),
     )
     .refine(
-      (data) => {
-        if (!data || data.length === 0) {
-          return false;
-        }
-        return data.every((row) => {
-          return Object.values(row).every(
-            (value) => value !== undefined && value !== null && value !== "",
-          );
-        });
-      },
+      (data) =>
+        data.length > 0 &&
+        data.every((row) =>
+          Object.entries(row).every(
+            ([key, value]) =>
+              key === "sound" ||
+              (typeof value === "string"
+                ? value.trim() !== ""
+                : value !== undefined),
+          ),
+        ),
       { message: "All alerts data rows must be filled." },
     ),
 });
@@ -123,7 +115,7 @@ interface TableRowData {
   id: number;
   alertName: string;
   message: string;
-  colorWheel: string;
+  ledColor: string;
   sound: boolean;
   receiver: string;
 }
@@ -143,19 +135,58 @@ export default function Create({ closeDialog }: CreateProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
+      highlightColor: "#000000",
       picoLinked: false,
       securityEnabled: false,
       qrUrl: "",
+      logoImage: "",
+      backgroundImage: "",
+      mapImage: "",
       mapData: [],
       entitiesData: [],
       alertsData: [],
     },
   });
 
+  const [mapData, setMapData] = useState<MapTableRowData[]>([]);
+  const [entitiesData, setEntitiesData] = useState<EntitiesTableRowData[]>([]);
+  const [alertsData, setAlertsData] = useState<TableRowData[]>([]);
+
+  const [uploading, setUploading] = useState(false);
   const submitButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Image Upload Function
+  const handleImageUpload = async (
+    file: File,
+    type: "logo" | "background" | "map",
+  ) => {
+    setUploading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("type", type);
+
+    const response = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+    setUploading(false);
+
+    if (response.ok) {
+      form.setValue(`${type}Image`, data.url);
+      toast(`${type} Image uploaded successfully!`);
+    } else {
+      toast("Error uploading image", { description: data.error });
+    }
+  };
 
   const handleButtonClick = async () => {
     await form.trigger(); // Manually trigger validation
+
+    //log all values from form
+    console.log(form.getValues());
+    console.log("Alerts Data: ", form.getValues("alertsData"));
 
     if (Object.keys(form.formState.errors).length > 0) {
       // Check for errors
@@ -171,6 +202,8 @@ export default function Create({ closeDialog }: CreateProps) {
   };
 
   const onSubmit = async (data: FormValues) => {
+    setUploading(true);
+    console.log("Submitting form data:", data);
     try {
       const response = await fetch("api/environment/new", {
         method: "POST",
@@ -180,7 +213,9 @@ export default function Create({ closeDialog }: CreateProps) {
         body: JSON.stringify({
           name: data.name,
           zoneNames: data.mapData.map((row) => Object.values(row).join(",")),
-          mapImageUrl: "https://example.com/map.jpg",
+          mapImageUrl: data.mapImage || "https://example.com/map.jpg",
+          logoImageUrl: data.logoImage || "https://example.com/logo.jpg",
+          backgroundImage: data.backgroundImage || "https://example.com/bg.jpg",
           labelPico: data.picoLinked,
           entityTypes: data.entitiesData.map((row) =>
             Object.values(row).join(","),
@@ -188,7 +223,8 @@ export default function Create({ closeDialog }: CreateProps) {
           emergencyTypes: data.alertsData.map((row) => ({
             label: row.alertName,
             message: row.message,
-            colour: row.colorWheel || "255 0 0",
+            colour:
+              row.ledColor && row.ledColor.trim() !== "" ? row.ledColor : "Red", // ✅ Default to "Red" if empty
             lightOn: row.sound ?? false,
             soundOn: row.sound ?? false,
             receiver: row.receiver,
@@ -202,12 +238,56 @@ export default function Create({ closeDialog }: CreateProps) {
 
       if (response.ok) {
         console.log("Environment created successfully");
+        toast.success("Environment created successfully!"); // ✅ Show success toast
+        closeDialog(); // ✅ Close the dialog/modal
+        form.reset(); // ✅ Reset the form
       } else {
         console.error("Failed to create environment");
       }
     } catch (error) {
       console.error("Error creating environment:", error);
+    } finally {
+      setUploading(false);
     }
+  };
+
+  const [selectedColor, setSelectedColor] = useState("#000000");
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+const handleJSONUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const jsonData: FormValues = JSON.parse(e.target?.result as string);
+      console.log("Loaded JSON Data:", jsonData);
+
+      // ✅ Set form values
+      Object.keys(jsonData).forEach((key) => {
+        form.setValue(key as keyof FormValues, jsonData[key as keyof FormValues]);
+      });
+
+      // ✅ Update Tables
+      setMapData(jsonData.mapData ?? []);
+      setEntitiesData(jsonData.entitiesData ?? []);
+      setAlertsData(jsonData.alertsData ?? []);
+
+      toast.success("Form populated from JSON file!");
+    } catch (error) {
+      console.error("Invalid JSON file:", error);
+      toast.error("Invalid JSON file. Please check the format.");
+    }
+  };
+
+  reader.readAsText(file);
+};
+
+  const handleColorSelection = (color: string) => {
+    setSelectedColor(color);
+    form.setValue("highlightColor", color);
   };
 
   const handleMapDataChange = (data: MapTableRowData[]) => {
@@ -225,9 +305,26 @@ export default function Create({ closeDialog }: CreateProps) {
   return (
     <Form {...form}>
       <form
-        onSubmit={(e) => e.preventDefault()}
+        onSubmit={form.handleSubmit(onSubmit)}
         className="mx-auto border p-6 text-black"
       >
+        {/* Load JSON File Button */}
+        <div className="mb-4 flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="px-4 py-2 bg-gray-500 text-white rounded"
+          >
+            Load JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            onChange={handleJSONUpload}
+            className="hidden"
+          />
+        </div>
         <FormField
           control={form.control}
           name="name"
@@ -253,20 +350,14 @@ export default function Create({ closeDialog }: CreateProps) {
         />
 
         <div className="mb-8">
-          <h2 className="mb-3 underline">Map</h2>
-          <UploadCSV/>
-        </div>
-
-        <div className="mb-8">
           <h2 className="mb-3 underline">Upload your database</h2>
-          <UploadFile />
           <FormField
             control={form.control}
             name="mapData"
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <MapTable onDataChange={handleMapDataChange} />
+                  <MapTable data={mapData} onDataChange={handleMapDataChange} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -282,7 +373,10 @@ export default function Create({ closeDialog }: CreateProps) {
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <EntitiesTable onDataChange={handleEntitiesDataChange} />
+                  <EntitiesTable
+                    data={entitiesData}
+                    onDataChange={handleEntitiesDataChange}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -298,13 +392,31 @@ export default function Create({ closeDialog }: CreateProps) {
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <AlertsTable onDataChange={handleAlertsDataChange} />
+                  <AlertsTable
+                    data={alertsData}
+                    onDataChange={handleAlertsDataChange}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
+
+        <FormField
+          control={form.control}
+          name="highlightColor"
+          render={({ field }) => (
+            <div className="mb-8">
+              <h2 className="underline" style={{ color: selectedColor }}>
+                Environment Color
+              </h2>
+              <FormControl>
+                <ColorPicker onColorChange={handleColorSelection} />
+              </FormControl>
+            </div>
+          )}
+        />
 
         <FormField
           control={form.control}
@@ -367,14 +479,62 @@ export default function Create({ closeDialog }: CreateProps) {
           )}
         />
 
+        {/* Upload Image Fields */}
+        {["logo", "background", "map"].map((type) => (
+          <FormField
+            key={type}
+            control={form.control}
+            name={`${type}Image` as keyof FormValues}
+            render={({ field }) => (
+              <FormItem>
+                <Label>
+                  {type.charAt(0).toUpperCase() + type.slice(1)} Image
+                </Label>
+
+                {/* Ensure FormControl wraps only the Input */}
+                <FormControl>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) =>
+                      e.target.files &&
+                      handleImageUpload(
+                        e.target.files[0],
+                        type as "logo" | "background" | "map",
+                      )
+                    }
+                  />
+                </FormControl>
+
+                {/* Render the Image separately to avoid breaking FormControl */}
+                {field.value && (
+                  <div className="mt-2">
+                    <Image
+                      src={field.value}
+                      alt={`${type} preview`}
+                      width={80}
+                      height={80}
+                      className="w-20 h-20 rounded"
+                      unoptimized
+                    />
+                  </div>
+                )}
+
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ))}
+
         <div className="mt-10 flex">
           <button
             ref={submitButtonRef}
-            type="button"
+            type="submit"
             onClick={handleButtonClick}
-            className="flex px-7 ml-auto rounded border-white-600 cursor-pointer transition-all border duration-300 hover:border-gray-700 hover:shadow-md border-2 p-2"
+            className="mt-4 px-5 py-2 bg-blue-500 text-white rounded"
+            disabled={uploading}
           >
-            <span>Create Environment</span>
+            {uploading ? "Uploading..." : "Create Environment"}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useConfig } from "@/lib/config";
 
 interface Device {
   id: string;
@@ -25,6 +26,8 @@ const RoomMap = ({
 }) => {
   const [devices, setDevices] = useState<Device[]>([]);
 
+  const { config } = useConfig();
+
   useEffect(() => {
     async function fetchDeviceData() {
       console.log(`Fetching device data for Zone ${zoneN} at:`, selectedTime);
@@ -35,7 +38,7 @@ const RoomMap = ({
 
         // Fetch movements at a specific time
         const response = await fetch(
-          `${baseUrl}/api/history/movement-hour?startTime=${formattedTime}&endTime=${formattedTime}`,
+          `${baseUrl}/api/history/movement-hour?startTime=${formattedTime}&endTime=${formattedTime}&id=${config.id}`,
         );
 
         if (!response.ok) throw new Error("Failed to fetch history");

@@ -1,0 +1,32 @@
+@layer demo {
+    .highlighted-text-shadow {
+      text-shadow:
+        0 0.15ch 15px var(--shadow),
+        0 -2px 0 var(--highlight);
+    }
+  }
+  
+  @layer demo.support {
+    :root {
+      --hue: 200;
+      --bg: oklch(35% 0.3 var(--hue));
+      --text: oklch(85% 0.1 var(--hue));
+      --shadow: oklch(25% 0.2 var(--hue));
+      --highlight: oklch(98% 0.05 var(--hue));
+    }
+  
+    .highlight-container {
+      block-size: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-content: center;
+      gap: 10vh;
+    }
+  
+    .highlight-container h1 {
+      font-size: 15vi;
+      letter-spacing: -0.15ch;
+      line-height: 0.75;
+    }
+  }

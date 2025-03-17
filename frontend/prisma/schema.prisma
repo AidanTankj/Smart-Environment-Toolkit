@@ -27,7 +27,6 @@ model Picos {
   picoId     Int         @id @default(autoincrement())
   role       Role        @default(visitor)
   Luggages   Luggages?
-  Movements  Movements[]
   Passengers Passengers?
   Staffs     Staffs?
   Visitors   Visitors?
@@ -101,17 +100,23 @@ model Issues {
   alert     Boolean  @default(false)
   issueDate DateTime @default(now())
   createdAt DateTime @default(now())
+  envId     Int?     @default(1)
+
+  // Relation to EnvConfig
+  envSettings envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 
   // Relation to EmergencySettings
   emergencySettings EmergencySettings @relation(fields: [issueType], references: [id], onDelete: Cascade)
 }
 
 model Movements {
-  movementId Int      @id @default(autoincrement())
-  zoneN      String   @default("1")
-  createdAt  DateTime @default(now())
-  picoId     Int?
-  pico       Picos?   @relation(fields: [picoId], references: [picoId])
+  movementId  Int          @id @default(autoincrement())
+  zoneN       String       @default("1")
+  createdAt   DateTime     @default(now())
+  picoId      Int?
+  envId       Int?         @default(1)
+  // Updated relation to EnvData   
+  envSettings envSettings? @relation(fields: [envId], references: [id], onDelete: Cascade)
 }
 
 model envSettings {
@@ -119,9 +124,11 @@ model envSettings {
   name                     String
   zoneNames                String[]
   mapImageUrl              String
+  logoImageUrl             String              @default("https://static.vecteezy.com/system/resources/thumbnails/023/654/784/small_2x/golden-logo-template-free-png.png")
+  backgroundImage          String              @default("https://www.w3schools.com/w3images/forestbridge.jpg")
   entityTypes              String[]
   isVoiceRecognitionActive Boolean             @default(true)
-  isActive                 Boolean             @default(true)
+  isActive                 Boolean             @default(false)
   createdAt                DateTime            @default(now())
   updatedAt                DateTime?           @default(now()) @updatedAt
   labelPico                Boolean             @default(false)
@@ -129,7 +136,9 @@ model envSettings {
   emergencySettings        EmergencySettings[]
 
   //  Relations
-  EnvData EnvData[]
+  EnvData   EnvData[]
+  Movements Movements[]
+  Issues    Issues[]
 }
 
 model EmergencySettings {
@@ -155,13 +164,13 @@ model announcements {
 }
 
 model EnvData {
-  id       Int     @id @default(autoincrement())
-  envId    Int     // Environment ID
-  name     String
-  surname  String
-  role     Role
-  picoId   Int?    @unique
-  zoneN    String  @default("1")
+  id      Int    @id @default(autoincrement())
+  envId   Int // Environment ID
+  name    String
+  surname String
+  role    String
+  picoId  Int? 
+  zoneN   String @default("1")
 
   //  Relations
   envSettings envSettings @relation(fields: [envId], references: [id])

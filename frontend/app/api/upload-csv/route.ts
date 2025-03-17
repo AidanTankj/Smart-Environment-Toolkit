@@ -54,7 +54,7 @@ export async function POST(req: Request) {
 
         // ✅ Ensure every record has `envId = 1`
         const formattedRecords = records.map((record: { [x: string]: any; }) => ({
-            envId: 1, // Force envId = 1
+            envId: 37, // Force envId = 1
             name: record["name"] || "", 
             surname: record["surname"] || "",
             role: record["role"] || "",
