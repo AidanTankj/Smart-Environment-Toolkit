@@ -13,15 +13,28 @@ import { Input } from "@/components/ui/input";
 import SideBar from "@/components/sideBar";
 import Header from "@/components/header";
 import { useEffect, useState } from "react";
+import UploadCSV from "../../components/UploadCSV";
+import { useColorBlindMode } from "../../ColorBlindModeContext";
+
 
 const activePage = 4;
 
 export default function MapPage() {
 
     const [issueDate, setIncidentDate] = useState("");
-    const [issueType, setIssueType] = useState("");
+    const [issueType, setIssueType] = useState<number | null>(null);
     const [issueDesc, setIssueDesc] = useState("");
 
+    interface EmergencyType {
+            id: number;
+            label: string;
+        }
+    const [emergencyTypes, setEmergencyTypes] = useState<EmergencyType[]>([]);
+
+    const { colorBlindMode } = useColorBlindMode();
+
+    
+    
     const handleSetCurrentDate = () => {
         const now = new Date();
         const formattedDate = now.toLocaleString("en-GB", {
@@ -56,10 +69,12 @@ export default function MapPage() {
                 },
                 body: JSON.stringify({
                     issueDate: formattedDate,
-                    issueType,
+                    issueType:  Number(issueType), // ✅ No more type error
                     issueDesc,
                     zoneN: 1,
                 }),
+                
+                
             });
 
             const data = await response.json();
@@ -74,6 +89,24 @@ export default function MapPage() {
         }
     };
 
+    // ✅ Fetch Emergency Types Based on Active Environment
+    useEffect(() => {
+        const fetchEmergencyTypes = async () => {
+            try {
+                const response = await fetch("/api/emergency-types");
+                if (!response.ok) throw new Error("Failed to fetch emergency types");
+        
+                const data: EmergencyType[] = await response.json(); // ✅ Explicitly define type
+                console.log("Fetched emergency types:", data); // ✅ Debugging log
+                setEmergencyTypes(data);
+            } catch (err) {
+                console.error("Error fetching emergency types:", err);
+            }
+        };
+
+        fetchEmergencyTypes();
+    }, []);
+
 
     return (
         <div className="bg-white flex flex-row justify-center w-full min-h-screen">
@@ -83,6 +116,7 @@ export default function MapPage() {
                 <Header />
 
                 <div className="mt-20 absolute w-[1020px] h-[515px] top-[60px] left-[432px]">
+
                     <h2 className="text-[32px] font-semibold text-[#050024]">
                         Report an Issue Anonymously & Securely
                     </h2>
@@ -108,7 +142,7 @@ export default function MapPage() {
                                 />
 
                                 <button
-                                    className="w-24 h-[60px] bg-[#14004a] mr-[-50px] rounded-r-[14px] text-white"
+                                    className={`${colorBlindMode ? "w-24 h-[60px] bg-[#031618] mr-[-50px] rounded-r-[14px] text-white" : "w-24 h-[60px] bg-[#14004a] mr-[-50px] rounded-r-[14px] text-white"}`}
                                     onClick={handleSetCurrentDate}
                                     type="button"
                                 >
@@ -118,14 +152,17 @@ export default function MapPage() {
                         </div>
                         <div className="mt-1">
                             <label className="text-lg text-[#050024]">Type of accident</label>
-                            <Select onValueChange={(value) => setIssueType(value)}>
+                            <Select onValueChange={(value) => setIssueType(parseInt(value, 10))}>  
+
                                 <SelectTrigger className="w-72 h-[60px] bg-[#f3f3f3] rounded-[14px]">
                                     <SelectValue placeholder="choose from drop list" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="Fire alert">Fire alert</SelectItem>
-                                    <SelectItem value="Life threat">Life threat</SelectItem>
-                                    <SelectItem value="Service needed">Service needed</SelectItem>
+                                    {emergencyTypes.map(({ id, label }) => (
+                                        <SelectItem key={id} value={id.toString()}> 
+                                        {label}
+                                        </SelectItem>
+                                    ))}
                                 </SelectContent>
                             </Select>
                         </div>
@@ -142,7 +179,7 @@ export default function MapPage() {
                             />
                             <Button
                                 type="submit"
-                                className="w-[260px] h-[60px] bg-[#14004a] rounded-[14px] "
+                                className={`${colorBlindMode ? "w-[260px] h-[60px] bg-[#031618] rounded-[14px] " : "w-[260px] h-[60px] bg-[#14004a] rounded-[14px] "}`}
                             >
                                 Submit
                             </Button>

@@ -7,8 +7,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const supabase: SupabaseClient = createClient(
         process.env.SUPABASE_URL as string,
         process.env.SUPABASE_KEY as string
-      ); 
-      
+    );
+
     if (req.method !== "POST") {
         return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
     }
@@ -17,6 +17,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         // Get the request body
         const body = await req.json();
         const { issueDate, issueType, issueDesc, zoneN } = body;
+
+        // ✅ Fetch the active environment
+        const { data: activeEnv, error: envError } = await supabase
+            .from("envSettings")
+            .select("id")
+            .eq("isActive", true)
+            .single();
+
+        if (envError || !activeEnv) {
+            console.error("Error fetching active environment:", envError?.message || "No active environment found");
+            return NextResponse.json({ error: "No active environment found" }, { status: 404 });
+        }
 
         // Validate input
         console.log("Validating issueDate, issueType, issueDesc and zoneN");
@@ -27,9 +39,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             );
         }
 
-        const {error } = await supabase
-        .from("Issues")
-        .insert([{ issueDate, issueType, issueDesc, zoneN }]);
+        const { error } = await supabase
+            .from("Issues")
+            .insert([{ issueDate, issueType, issueDesc, zoneN, envId: activeEnv.id }]);
 
         // Create a new issue
         console.log("Creating a new issue");
@@ -37,7 +49,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             console.error("Error inserting issue:", error.message);
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
-        
+
         return NextResponse.json(
             {
                 message: "Issue created successfully",

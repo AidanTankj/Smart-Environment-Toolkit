@@ -5,14 +5,22 @@ import { Button } from "@/components/ui/button";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 
 const menuItems = [
   { label: "Home", number: 1, href: "/" },
-  { label: "Flight info", number: 2, href: "./flight-info" },
+  { label: "Dashboard", number: 2, href: "./dashboard" },
   { label: "Map", number: 3, href: "./map" },
   { label: "Report accident", number: 4, href: "./report-accident" },
 ];
+
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+
+import SettingsModal from "./SettingsModal";
+import { useColorBlindMode } from "../ColorBlindModeContext";
+
 
 interface SidebarProps {
   activePage: number;
@@ -29,17 +37,30 @@ interface User {
 };
 
 const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
+  const { colorBlindMode } = useColorBlindMode();
   const [user, setUser] = useState<User | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  
 
   useEffect(() => {
     const storedUser = JSON.parse(localStorage.getItem("user") || "null");
     setUser(storedUser);
   }, []);
 
+  useEffect(() => {
+    if (colorBlindMode) {
+      document.body.classList.add("color-blind-mode");
+    } else {
+      document.body.classList.remove("color-blind-mode");
+    }
+  }, [colorBlindMode]);
+  
+
   return (
     <div className="sticky w-[382px] h-[784px] top-4 left-4">
-      <div className="relative w-[368px] h-[784px] bg-[#050023] rounded-[28px]">
+      <div className={`${colorBlindMode ? "relative w-[368px] h-[784px] bg-[#000F10] rounded-[28px] " :  "relative w-[368px] h-[784px] bg-[#050023] rounded-[28px] "}`}>
         <Link href="/">
           <Button
             variant="default"
@@ -62,7 +83,7 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
                 key={item.label}
                 className={`px-8 py-3 text-[26px] font-semibold 
               ${Number(item.number) === activePage
-                    ? "bg-[#130049] text-white"
+                    ? `${colorBlindMode ? "bg-[#fff] text-black" : "bg-[#14004a] text-white"}`
                     : "text-[#ffffff80]"
                   } ${Number(item.number) === activePage ? "rounded-[18px] mx-3.5" : ""}`}
               >
@@ -74,12 +95,12 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
 
 
         <div className="absolute bottom-8 left-8 w-[300px] flex justify-between items-center">
-          <span className="text-[26px] font-light text-[#ffffff80]">
-            Settings
-          </span>
+
+          <SettingsModal/>
+
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-            <button
+              <button
                 className="text-lg font-light text-[#ffffff80] cursor-pointer"
               >
                 Privacy Policy
@@ -94,7 +115,7 @@ const SideBar: React.FC<SidebarProps> = ({ activePage }) => {
               </DialogHeader>
               <div className="mt-8 [font-family: 'Gilroy-Regular', Helvetica] text-[#050024] text-[21px] space-y-4">
                 <p>
-                  We may collect information about you in a variety of ways. <br />
+                  We may collect information about you in a variety of ways . <br />
                   The information we may collect on the Site includes:
                 </p>
                 {/* Privacy policy content */}
