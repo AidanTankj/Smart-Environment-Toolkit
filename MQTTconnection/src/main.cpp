@@ -3,11 +3,11 @@
 #include <PubSubClient.h>
 
 // Wi-Fi credentials
-const char* ssid = "iPhone Danylo XR"; // xD it worked only with iPhone XR for me
-const char* password = "11301729";
+const char* ssid = "Phone1"; // xD it worked only with iPhone XR for me
+const char* password = "nikita12";
 
 // MQTT broker details
-const char* mqttServer = "172.20.10.5"; // My laptops local IP
+const char* mqttServer = "172.20.10.13"; // My laptops local IP
 const int mqttPort = 1883;
 
 // Pico ID
