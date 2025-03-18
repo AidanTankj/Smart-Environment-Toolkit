@@ -1,0 +1,36 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+// Define the API handler
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  if (req.method !== "GET") {
+    return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
+  }
+
+  try {
+    // Fetch the latest movements from all roles (objectTypes)
+    const values = await prisma.$queryRawUnsafe(`
+      SELECT "zoneN", "objectType", "createdAt", "picoId"
+      FROM "Movements"
+      WHERE "createdAt" >= NOW() - INTERVAL '24 HOURS'
+      ORDER BY "zoneN", "createdAt" DESC
+    `);
+
+    // Return the latest values
+    const response = NextResponse.json(
+      {
+        message: "Latest 24 hours movement details",
+        values,
+      },
+      { status: 200 },
+    );
+
+    console.log("Returning latest movement details");
+    return response;
+  } catch (error: unknown) {
+    // Safely handle the error by checking its type
+    const errorMessage =
+      error instanceof Error ? error.message : "An unknown error occurred";
+    return NextResponse.json({ error: errorMessage }, { status: 500 });
+  }
+}
