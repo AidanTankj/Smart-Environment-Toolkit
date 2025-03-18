@@ -15,11 +15,24 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   }
 
   try {
+    // ✅ Fetch the active environment
+    const { data: activeEnv, error: envError } = await supabase
+      .from("envSettings")
+      .select("id")
+      .eq("isActive", true)
+      .single();
+
+    if (envError || !activeEnv) {
+      console.error("Error fetching active environment:", envError?.message || "No active environment found");
+      return NextResponse.json({ error: "No active environment found" }, { status: 404 });
+    }
+
     // Fetch user from Supabase
     const { data: device, error: deviceError } = await supabase
       .from("EnvData")
       .select("picoId, role, name, surname") // Selecting relevant fields
       .eq("picoId", device_id)
+      .eq("envId", activeEnv.id)
       .single();
 
     console.log("Database response:", device, deviceError);

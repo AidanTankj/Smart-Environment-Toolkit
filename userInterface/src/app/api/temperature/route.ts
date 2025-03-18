@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-
-
-
   
 export async function GET(req: Request) {
 
