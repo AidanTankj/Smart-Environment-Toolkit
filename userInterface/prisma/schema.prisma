@@ -95,21 +95,76 @@ model FlightInfo {
 
 model Issues {
   issueId   Int      @id @default(autoincrement())
-  issueType String
+  issueType Int
   issueDesc String
   zoneN     String   @default("1")
   alert     Boolean  @default(false)
   issueDate DateTime @default(now())
   createdAt DateTime @default(now())
+
+  // Relation to EmergencySettings
+  emergencySettings EmergencySettings @relation(fields: [issueType], references: [id], onDelete: Cascade)
 }
 
 model Movements {
   movementId Int      @id @default(autoincrement())
-  role       Role
   zoneN      String   @default("1")
   createdAt  DateTime @default(now())
   picoId     Int?
   pico       Picos?   @relation(fields: [picoId], references: [picoId])
+}
+
+model envSettings {
+  id                       Int                 @id @default(autoincrement())
+  name                     String
+  zoneNames                String[]
+  mapImageUrl              String
+  entityTypes              String[]
+  isVoiceRecognitionActive Boolean             @default(true)
+  isActive                 Boolean             @default(true)
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime?           @default(now()) @updatedAt
+  labelPico                Boolean             @default(false)
+  qrCodeUrl                String              @default("http://localhost:3000")
+  emergencySettings        EmergencySettings[]
+
+  //  Relations
+  EnvData EnvData[]
+}
+
+model EmergencySettings {
+  id            Int          @id @default(autoincrement())
+  label         String
+  message       String
+  lightOn       Boolean      @default(false)
+  soundOn       Boolean      @default(false)
+  receiver      String
+  envSettingsId Int?
+  colour        String       @default("255 0 0")
+  envSettings   envSettings? @relation(fields: [envSettingsId], references: [id], onDelete: Cascade)
+
+  issues Issues[] // This is the relation to all the issues
+}
+
+model announcements {
+  date    DateTime @default(now()) @db.Timestamptz(6)
+  envId   Int?
+  id      Int      @id(map: "announcement_pkey") @default(autoincrement())
+  title   String?
+  content String?
+}
+
+model EnvData {
+  id      Int    @id @default(autoincrement())
+  envId   Int // Environment ID
+  name    String
+  surname String
+  role    Role
+  picoId  Int?   @unique
+  zoneN   String @default("1")
+
+  //  Relations
+  envSettings envSettings @relation(fields: [envId], references: [id])
 }
 
 enum Role {

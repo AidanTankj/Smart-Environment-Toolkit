@@ -2,14 +2,16 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { CloudUpload, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Label } from "@radix-ui/react-label";
 import { Input } from "./input";
 import { Button } from "./button";
 import { useState } from "react";
 import { AddStaffForm, AddIssueForm } from "./form";
+import { uploadFile } from "@/app/environments/fileupload";
+import { AudioPlayer } from "./audio-player";
+
 
 const Dialog = DialogPrimitive.Root;
 
@@ -199,6 +201,93 @@ export function AddIssue({ onIssueAdded }: { onIssueAdded: () => void }) {
     </Dialog>
   );
 }
+
+
+export function UploadFile() {
+  const [open, setOpen] = useState(false); // Manage Dialog state
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+ 
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button className="flex rounded border p-2 my-3">
+          <CloudUpload className="mr-2"/>
+          <span> Upload Image </span>
+        </button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Upload a file</DialogTitle>
+          <DialogDescription>
+         
+          </DialogDescription>
+        </DialogHeader>
+        <form action={uploadFile} className="flex flex-col gap-4">
+      <label>
+        <span>Upload a file</span>
+        <Input type="file" name="file"/>
+      </label>
+      <Button type="submit">Submit</Button>
+    </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
+
+interface AudioFile {
+  id: string;
+  name: string;
+  url: string;
+  timestamp: string;
+  picoid?: string;
+}
+
+interface AudioViewerProps {
+  audioFile: AudioFile;
+
+}
+
+export const AudioViewer: React.FC<AudioViewerProps> = ({ audioFile }) => {
+  const [open, setOpen] = useState(false); // Manage Dialog state
+  const [selectedAudio, setSelectedAudio] = useState<AudioFile | null>(null);
+
+  const handlePreview = (audio: AudioFile) => {
+    setSelectedAudio(audio);
+    setOpen(true);
+  };
+
+  const closeDialog = () => {
+    setOpen(false);
+    setSelectedAudio(null);
+  };
+
+  return (
+    <main>
+      <Button onClick={() => handlePreview(audioFile)} variant="outline" className="ml-auto">
+          Preview Audio
+      </Button>
+
+      <Dialog open={open} onOpenChange={setOpen}> 
+        <DialogContent className="">
+            <DialogHeader>
+                <DialogTitle>{selectedAudio?.name} Preview</DialogTitle>
+            </DialogHeader>
+            {selectedAudio && <AudioPlayer src={selectedAudio.url} name={selectedAudio.name} />}
+            <DialogFooter>
+                <Button onClick={closeDialog}>Close</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </main>
+  );
+};
+
+
 
 export {
   Dialog,

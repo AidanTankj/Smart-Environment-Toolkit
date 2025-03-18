@@ -4,7 +4,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
-import Sidebar from "@/components/ui/sidebar1";
 import {HeaderFade} from "@/components/ui/header-fade";
 import React from "react";
 import type { AppProps } from "next/app";
@@ -25,7 +24,7 @@ const geistMono = Geist_Mono({
 
 export default function RootLayout({ children }: { children: React.ReactNode;}) {
   const pathname = usePathname(); // Get the current route
-  const isRootPage = pathname === "/"; // Check if it's the root page
+  const isRootPage = pathname === "/airport"; // Check if it's the root page
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
   const [selectedSection, setSelectedSection] = useState("home");
 

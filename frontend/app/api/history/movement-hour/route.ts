@@ -9,6 +9,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     const { searchParams } = new URL(req.url);
     const startTime = searchParams.get("startTime");
+    const envId = searchParams.get("id");
 
     if (!startTime) {
       return NextResponse.json(
@@ -29,6 +30,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     const movements = await prisma.movements.findMany({
       where: {
+        envId: parseInt(envId),
         createdAt: {
           gte: start,
           lte: end,

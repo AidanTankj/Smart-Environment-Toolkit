@@ -127,7 +127,11 @@ const AlertDialogCancel = React.forwardRef<
 ));
 AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName;
 
-export const CustomAlertDialog = () => {
+interface CustomAlertDialogProps {
+  color: string;
+}
+
+export const CustomAlertDialog: React.FC<CustomAlertDialogProps> = ({ color }) => {
   const handleConfirm = () => {
     console.log("Confirmed!");
     // confirm logic here
@@ -136,7 +140,9 @@ export const CustomAlertDialog = () => {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button className="max-lg:hidden mt-4 px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-red-800 hover:bg-opacity-80">
+        <Button className="max-lg:hidden mt-4 px-4 py-2 text-white rounded-md hover:bg-red-800 hover:bg-opacity-80"
+          style={{ backgroundColor: color }}
+        >
           Logout
         </Button>
       </AlertDialogTrigger>
@@ -149,7 +155,7 @@ export const CustomAlertDialog = () => {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Link href="/">
+          <Link href="/login">
             <AlertDialogAction className="bg-red-600 hover:bg-red-800">
               Logout
             </AlertDialogAction>

@@ -4,32 +4,25 @@ import logo from "@/components/Aiport Logo6.svg";
 import Link from "next/link";
 import Image from "next/image";
 import { CustomAlertDialog, EmergencyAlertDialog } from "./alert-dialog";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { ProfileForm4 } from "./form";
 import React from "react";
-
-
 import { useClickAway } from "react-use";
 import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Squash as Hamburger } from "hamburger-react";
-import { routes } from "@/app/hamburgerMenu/routes";  
+import { routes } from "@/app/airport/components/routes";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { EnvironmentSelector } from "./environment-selector";
 
 interface NavMobileProps {
   setSelectedSection: (section: string) => void;
   selectedSection: string;
 }
 
-export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, selectedSection }) => {
+export const NavMobile: React.FC<NavMobileProps> = ({
+  setSelectedSection,
+  selectedSection,
+}) => {
   const [isOpen, setOpen] = useState(false);
   const ref = useRef(null);
   const router = useRouter(); // Use useRouter
@@ -38,11 +31,9 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
 
   const logout = () => {
     // Replace logic
-    console.log('User logged out');
-    router.push('/');
-  
+    console.log("User logged out");
+    router.push("/");
   };
-  
 
   return (
     <div ref={ref} className="lg:hidden mt-5">
@@ -71,7 +62,8 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
               className="fixed left-[5%] right-0 top-[13%] p-5 z-50"
             >
               <p className="relative text-[clamp(1.2rem,8vw,3rem)] text-white left-[-1%] mb-7">
-                <span className="text-yellow-400 font-bold">Newcastle</span> Airport<sup>®</sup>
+                <span className="text-yellow-400 font-bold">Newcastle</span>{" "}
+                Airport<sup>®</sup>
               </p>
 
               <ul className="grid gap-2.5">
@@ -80,7 +72,7 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{
-                      type: 'spring',
+                      type: "spring",
                       stiffness: 260,
                       damping: 20,
                       delay: 0.1 + idx / 10,
@@ -98,27 +90,24 @@ export const NavMobile: React.FC<NavMobileProps> = ({ setSelectedSection, select
                       href={"#"}
                     >
                       <span className="flex items-center gap-2 text-[clamp(1.5rem,5vw,1.8rem)] text-white">
-
                         {route.icon && <route.icon size={24} />}
                         {route.title}
                       </span>
                     </a>
-
                   </motion.li>
                 ))}
-                
               </ul>
 
               <motion.button
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{
-                  type: 'spring',
+                  type: "spring",
                   stiffness: 260,
                   damping: 20,
                   delay: 0.1 + routes.length / 10, // Adjust delay
                 }}
-                className="flex items-center justify-between px-2 mt-2 rounded-lg border-white bg-white" 
+                className="flex items-center justify-between px-2 mt-2 rounded-lg border-white bg-white"
                 onClick={() => {
                   logout();
                   setOpen(false);
@@ -175,12 +164,16 @@ export function HeaderFade({
       >
         {/* Left: Logo */}
         <div className="flex items-center">
-          <Image src={logo} alt="Logo" width={250} height={42} />
+          <Image
+            src={logo}
+            alt="logo"
+            width={250}
+            height={42}
+             // Disable optimization for external URLs
+          />
         </div>
 
-
-        
-      {/*   <Sheet>
+        {/*   <Sheet>
           <SheetTrigger className="mt-4 px-4 py-2 bg-gray-500 bg-opacity-40 text-white rounded-md hover:bg-gray-600 hover:bg-opacity-60">
             Staff Login
           </SheetTrigger>
@@ -199,7 +192,15 @@ export function HeaderFade({
   );
 }
 
-export function HeaderFadeDashboard({ isSidebarOpen, selectedSection, setSelectedSection  }: { isSidebarOpen: boolean; selectedSection: string; setSelectedSection: (section: string) => void }) {
+export function HeaderFadeDashboard({
+  isSidebarOpen,
+  selectedSection,
+  setSelectedSection,
+}: {
+  isSidebarOpen: boolean;
+  selectedSection: string;
+  setSelectedSection: (section: string) => void;
+}) {
   const [isScrolled, setIsScrolled] = useState(false);
   useEffect(() => {
     const handleScroll = () => {
@@ -217,29 +218,35 @@ export function HeaderFadeDashboard({ isSidebarOpen, selectedSection, setSelecte
   }, []);
 
   return (
-    <header
-      className="w-full fixed top-0 z-50 transition-all duration-300 ">
+    <header className="w-full fixed top-0 z-50 transition-all duration-300 ">
+      <div
+        className={`fixed transition-all left-[calc(7.2rem)] max-lg:left-0 duration-300 h-24 ${isScrolled
+            ? "bg-black bg-opacity-60 backdrop-blur-md"
+            : "bg-transparent"
+          } ${isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
+          } max-lg:w-full `}
+      ></div>
 
       <div
-        className={`fixed transition-all left-[calc(7.2rem)] max-lg:left-0 duration-300 h-24 ${
-          isScrolled ? "bg-black bg-opacity-60 backdrop-blur-md" : "bg-transparent"
-        } ${ isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
-        } max-lg:w-full `}
-      >
-      </div>
-
-      <div
-        className={`fixed top-0 flex justify-between left-[calc(7.2rem)] max-lg:left-0 items-center px-8 py-2 transition-all duration-300 ${
-          isSidebarOpen ? "w-[calc(100%-16rem)]" :"w-[calc(100%-7.2rem)]"
-        } max-lg:w-full `}
+        className={`fixed top-0 flex justify-between left-[calc(7.2rem)] max-lg:left-0 items-center px-8 py-2 transition-all duration-300 ${isSidebarOpen ? "w-[calc(100%-16rem)]" : "w-[calc(100%-7.2rem)]"
+          } max-lg:w-full `}
       >
         <div className="flex items-center">
           <Image src={logo} alt="Logo" width={250} height={42} />
         </div>
-        <div className="flex space-x-8"> 
-          <CustomAlertDialog />
+        <div className="ml-auto mr-2 flex mt-4 p-2 text-white text-sm rounded-lg">
+          <span>Current Environment: </span>
         </div>
-        <NavMobile selectedSection={selectedSection} setSelectedSection={setSelectedSection}/>
+        <div className=" mt-4 mr-5">
+          <EnvironmentSelector />
+        </div>
+        <div className="flex space-x-8">
+          <CustomAlertDialog color="yellow"/>
+        </div>
+        <NavMobile
+          selectedSection={selectedSection}
+          setSelectedSection={setSelectedSection}
+        />
       </div>
     </header>
   );

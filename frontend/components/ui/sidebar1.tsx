@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import logo from "@/components/logo.png";
 import { Home, ClipboardCheck, MapPin, Users, AlertTriangle } from 'lucide-react'; // Import icons
-import { routes } from "@/app/hamburgerMenu/routes";  
+import { routes } from "@/app/airport/components/routes";  
 
 
 export default function Sidebar({ isOpen, toggleSidebar, selectedSection, setSelectedSection }: { isOpen: boolean; toggleSidebar: () => void; selectedSection: string; setSelectedSection: (section: string) => void }) {
